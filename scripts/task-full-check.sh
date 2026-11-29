@@ -20,6 +20,7 @@ source "$script_dir"/tox-cifs-workdir.sh
 primary_envs=(
     ruff
     pylint
+    mypy
     py311
     py312
     py313
