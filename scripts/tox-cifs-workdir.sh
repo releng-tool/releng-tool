@@ -1,4 +1,7 @@
 #!/usr/bin/env false
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright releng-tool
+#
 # shellcheck shell=sh
 #
 # This script is to be used with various tox helper scripts (e.g. lint) to

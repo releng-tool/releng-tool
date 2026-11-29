@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright releng-tool
 #
 # This is a helper script used to invoke coverage tests with a container.
 # It is designed in a way where the mounted path is from a Windows host,
