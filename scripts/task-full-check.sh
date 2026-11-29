@@ -96,6 +96,7 @@ primary_envs=(
     py313-release
     py314-release
     py315-release
+    spdx
 )
 
 envs=$(IFS=, ; echo "${primary_envs[*]}")

@@ -12,6 +12,7 @@ on:
       - 'releng_tool/**'
       - 'scripts/**'
       - 'tests/**'
+      - '.esspdxignore'
       - '.mypy.ini'
       - '.pylintrc'
       - 'ruff.toml'
@@ -24,6 +25,7 @@ on:
       - 'releng_tool/**'
       - 'scripts/**'
       - 'tests/**'
+      - '.esspdxignore'
       - '.mypy.ini'
       - '.pylintrc'
       - 'ruff.toml'
@@ -42,6 +44,7 @@ jobs:
             - { toxenv:   ruff }
             - { toxenv: pylint }
             - { toxenv:   mypy }
+            - { toxenv:   spdx }
 
     steps:
     - name: Checkout

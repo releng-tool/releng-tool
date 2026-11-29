@@ -4,4 +4,4 @@
 # associated to linting.
 
 . scripts/tox-cifs-workdir.sh
-exec tox -e ruff,mypy,pylint "$@"
+exec tox -e ruff,mypy,pylint,spdx "$@"
