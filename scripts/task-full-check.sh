@@ -18,15 +18,9 @@ source "$script_dir"/tox-cifs-workdir.sh
 
 # invoke environments that can run with modern tox
 primary_envs=(
-    ruff
-    pylint
     mypy
     py311
-    py312
-    py313
-    py314
-    py315
-    pypy3
+    py311-release
     py311-tools
     py311-tools-py-flit
     py311-tools-py-flit-old-installer
@@ -40,6 +34,8 @@ primary_envs=(
     py311-tools-py-poetry-old-installer
     py311-tools-py-setuptools
     py311-tools-py-setuptools-old-installer
+    py312
+    py312-release
     py312-tools
     py312-tools-py-flit
     py312-tools-py-flit-old-installer
@@ -53,6 +49,8 @@ primary_envs=(
     py312-tools-py-poetry-old-installer
     py312-tools-py-setuptools
     py312-tools-py-setuptools-old-installer
+    py313
+    py313-release
     py313-tools
     py313-tools-py-flit
     py313-tools-py-flit-old-installer
@@ -66,6 +64,8 @@ primary_envs=(
     py313-tools-py-poetry-old-installer
     py313-tools-py-setuptools
     py313-tools-py-setuptools-old-installer
+    py314
+    py314-release
     py314-tools
     py314-tools-py-flit
     py314-tools-py-flit-old-installer
@@ -79,6 +79,8 @@ primary_envs=(
     py314-tools-py-poetry-old-installer
     py314-tools-py-setuptools
     py314-tools-py-setuptools-old-installer
+    py315
+    py315-release
     py315-tools
     py315-tools-py-flit
     py315-tools-py-flit-old-installer
@@ -92,11 +94,9 @@ primary_envs=(
     py315-tools-py-poetry-old-installer
     py315-tools-py-setuptools
     py315-tools-py-setuptools-old-installer
-    py311-release
-    py312-release
-    py313-release
-    py314-release
-    py315-release
+    pylint
+    pypy3
+    ruff
     spdx
 )
 
