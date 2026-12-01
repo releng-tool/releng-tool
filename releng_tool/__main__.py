@@ -11,6 +11,7 @@ from releng_tool.exceptions import RelengToolSilentException
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
+from releng_tool.util.log import is_verbose
 from releng_tool.util.log import log
 from releng_tool.util.log import releng_log_configuration
 from releng_tool.util.log import verbose
@@ -163,9 +164,10 @@ def main(launch_args: list[str] | None = None):
 
         # show banner unless we are processing a specific action, since some
         # actions may have no output and it looks weird to just print the
-        # version out
+        # version out; also skip banner on verbose, since a verbose state
+        # would have already printed this information
         show_banner = not args.action
-        if show_banner:
+        if show_banner and not is_verbose():
             log('releng-tool {}', releng_version)
 
         # register any injected entry into the working environment right away
