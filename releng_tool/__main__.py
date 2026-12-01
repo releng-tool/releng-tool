@@ -158,7 +158,7 @@ def main(launch_args: list[str] | None = None):
         #     script/working environment
         new_args, unknown_args = process_args(unknown_args)
         args.action = new_args['action']
-        args.action_exec = new_args['exec']
+        args.action_input = new_args['input']
         args.injected_kv = new_args['entries']
 
         # show banner unless we are processing a specific action, since some
@@ -254,8 +254,8 @@ def process_args(args):
 
     action = None
     entries = {}
-    exec_ = None
-    needs_exec = False
+    input_ = None
+    needs_input = False
     unknown_args = list(args)
 
     for arg in args:
@@ -263,11 +263,11 @@ def process_args(args):
         if arg.startswith('-'):
             continue
 
-        if needs_exec:
-            exec_ = arg.strip()
+        if needs_input:
+            input_ = arg.strip()
             unknown_args.remove(arg)
-            debug('detected package-exec call: {}', exec_)
-            needs_exec = False
+            debug('detected an input action call: {}', input_)
+            needs_input = False
             continue
 
         is_entry = False
@@ -287,16 +287,19 @@ def process_args(args):
             unknown_args.remove(arg)
             debug('detected action: {}', action)
 
-            # if this is assumed to be an `exec`-based package action, consume
-            # the next non-kv entry as the expected command to invoke
-            if action.endswith('-exec'):
-                debug('assuming action is an exec call')
-                needs_exec = True
+            # if this is assumed to be a package action that may accept an
+            # input stream, consume the next non-kv entry as the expected input
+            input_suffixes = (
+                '-exec',
+            )
+            if action.endswith(input_suffixes):
+                debug('assuming action is an input-consuming call')
+                needs_input = True
 
     return {
         'action': action,
         'entries': entries,
-        'exec': exec_,
+        'input': input_,
     }, unknown_args
 
 

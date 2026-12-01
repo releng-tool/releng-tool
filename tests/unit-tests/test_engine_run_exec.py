@@ -22,7 +22,7 @@ class TestEngineExec(RelengToolTestCase):
     def test_engine_run_exec_failed(self):
         config = {
             'action': 'test-exec',
-            'action_exec': f'{PYTHON.tool} fail.py',
+            'action_input': f'{PYTHON.tool} fail.py',
         }
 
         with prepare_testenv(config=config, template='exec') as engine:
@@ -51,7 +51,7 @@ class TestEngineExec(RelengToolTestCase):
     def test_engine_run_exec_flag_set(self):
         config = {
             'action': 'test-exec',
-            'action_exec': f'{PYTHON.tool} noop.py',
+            'action_input': f'{PYTHON.tool} noop.py',
         }
 
         with prepare_testenv(config=config, template='exec-flag') as engine:
@@ -72,7 +72,7 @@ class TestEngineExec(RelengToolTestCase):
     def test_engine_run_exec_success_default_arg(self):
         config = {
             'action': 'test-exec',
-            'action_exec': f'{PYTHON.tool} success.py',
+            'action_input': f'{PYTHON.tool} success.py',
         }
 
         with prepare_testenv(config=config, template='exec') as engine:

@@ -109,7 +109,7 @@ class RelengEngineOptions:
         symbols_dir: directory container for symbols content
         sysroot_prefix: system root prefix
         target_action: the specific package to work on (if any)
-        target_action_exec: package-specific executable command (if any)
+        target_action_input: a target action input (if any)
         target_dir: directory container for target content
         url_mirror: mirror base site for url fetches
         urlopen_context: context to apply for all url open calls
@@ -170,7 +170,7 @@ class RelengEngineOptions:
         self.symbols_dir = None
         self.sysroot_prefix = DEFAULT_SYSROOT_PREFIX
         self.target_action = None
-        self.target_action_exec = None
+        self.target_action_input = None
         self.target_dir = None
         self.url_mirror = None
         self.urlopen_context = None
@@ -312,10 +312,10 @@ class RelengEngineOptions:
                         break
 
                 if self.pkg_action == PkgAction.EXEC:
-                    if args.action_exec:
-                        self.target_action_exec = args.action_exec
+                    if args.action_input:
+                        self.target_action_input = args.action_input
                     elif self.forward_args:
-                        self.target_action_exec = self.forward_args
+                        self.target_action_input = self.forward_args
                 elif not self.pkg_action:
                     target_action = args.action
 

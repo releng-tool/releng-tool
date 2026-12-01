@@ -546,7 +546,7 @@ class RelengPackagePipeline:
             RelengToolMissingExecCommand: when no command is provided
         """
 
-        exec_cmd = self.opts.target_action_exec
+        exec_cmd = self.opts.target_action_input
         if not exec_cmd:
             raise RelengToolMissingExecCommand(pkg.name)
 
