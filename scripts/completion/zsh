@@ -15,6 +15,7 @@ function _releng_tool {
         'printpkgs'
         'printvars'
         'punch'
+        'query'
         'sbom'
         'state'
     )

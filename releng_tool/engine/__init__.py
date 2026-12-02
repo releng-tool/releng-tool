@@ -44,6 +44,7 @@ from releng_tool.packages.manager import RelengPackageManager
 from releng_tool.packages.pipeline import PipelineResult
 from releng_tool.packages.pipeline import RelengPackagePipeline
 from releng_tool.prerequisites import RelengPrerequisites
+from releng_tool.query import query
 from releng_tool.registry import RelengRegistry
 from releng_tool.stats import RelengStats
 from releng_tool.tool.python import PYTHON
@@ -150,11 +151,14 @@ class RelengEngine:
         if gaction == GlobalAction.INIT:
             return initialize_sample(opts)
 
-        # share detected forward argument, unless this is an exec call
-        forward_args = [] if pa == PkgAction.EXEC else opts.forward_args
+        # share detected forward argument, unless this action takes input
+        if GlobalAction.takes_input(gaction) or PkgAction.takes_input(pa):
+            forward_args = []
+        else:
+            forward_args = opts.forward_args
 
         start_time = datetime.now().replace(microsecond=0)  # noqa: DTZ005
-        gbls = {
+        gbls: dict[str, Any] = {
             'releng_args': forward_args,
             'releng_version': releng_version,
         }
@@ -449,6 +453,10 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                         break
 
             return lint(opts, pkgs_to_lint)
+
+        # check if a user wants to query something
+        if gaction == GlobalAction.QUERY or pa == PkgAction.QUERY:
+            return query(opts, script_env)
 
         # remove any packages flagged for only-devmode when not in devmode
         for pkg in pkgs[:]:

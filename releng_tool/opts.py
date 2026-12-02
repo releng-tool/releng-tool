@@ -311,12 +311,7 @@ class RelengEngineOptions:
                         target_action = args.action[:idx]
                         break
 
-                if self.pkg_action == PkgAction.EXEC:
-                    if args.action_input:
-                        self.target_action_input = args.action_input
-                    elif self.forward_args:
-                        self.target_action_input = self.forward_args
-                elif not self.pkg_action:
+                if not self.pkg_action:
                     target_action = args.action
 
                 # if a provided action starts with a "package/" prefix
@@ -330,6 +325,16 @@ class RelengEngineOptions:
                     .removesuffix('/')
 
                 self.target_action = target_action
+
+            # if an action that takes input, populate the input from the
+            # detected action input; or, if set, fallback to the forwarded
+            # arguments
+            if GlobalAction.takes_input(self.gbl_action) or \
+                    PkgAction.takes_input(self.pkg_action):
+                if args.action_input:
+                    self.target_action_input = args.action_input
+                elif self.forward_args:
+                    self.target_action_input = self.forward_args
 
     def _handle_environment_opts(self):
         """

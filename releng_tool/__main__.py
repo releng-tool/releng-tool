@@ -4,6 +4,8 @@
 from __future__ import annotations
 from releng_tool import __version__ as releng_version
 from releng_tool.apimode import API_STATE
+from releng_tool.defs import GlobalAction
+from releng_tool.defs import PkgAction
 from releng_tool.defs import SbomFormatType
 from releng_tool.engine import RelengEngine
 from releng_tool.exceptions import RelengToolException
@@ -289,12 +291,16 @@ def process_args(args):
             unknown_args.remove(arg)
             debug('detected action: {}', action)
 
-            # if this is assumed to be a package action that may accept an
-            # input stream, consume the next non-kv entry as the expected input
-            input_suffixes = (
-                '-exec',
-            )
-            if action.endswith(input_suffixes):
+            # check if this action is assumed to accept an input
+            #
+            # A subset of actions may accept an input string to be consumed in
+            # the action itself. For example, a "libfoo-exec" can take the next
+            # argument string and use it for the executable action to use. If
+            # we are detecting an action that will process something based on
+            # an input string, here will will flag to consume the next input
+            # which we can later use in an action.
+            _, _, pa = action.rpartition('-')
+            if GlobalAction.takes_input(action) or PkgAction.takes_input(pa):
                 debug('assuming action is an input-consuming call')
                 needs_input = True
 

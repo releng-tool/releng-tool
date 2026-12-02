@@ -15,6 +15,7 @@ __releng_tool_has_action()
         '-lint'
         '-patch'
         '-printvars'
+        '-query'
         '-rebuild'
         '-rebuild-only'
         '-reconfigure'
@@ -33,6 +34,7 @@ __releng_tool_has_action()
         'printpkgs'
         'printvars'
         'punch'
+        'query'
         'sbom'
         'state'
     )
@@ -63,6 +65,7 @@ __releng_tool_is_reserved()
         'printpkgs'
         'printvars'
         'punch'
+        'query'
         'sbom'
         'state'
     )
@@ -102,6 +105,7 @@ _releng_tool_module()
         return 0
         ;;
     *-exec | \
+    *-query | \
     '--help' | '-h' | \
     '--help-quirks' | \
     '--jobs' | '-j' | \
@@ -169,6 +173,7 @@ _releng_tool_module()
             '${pkg}-lint'
             '${pkg}-patch'
             '${pkg}-printvars'
+            '${pkg}-query'
             '${pkg}-rebuild'
             '${pkg}-rebuild-only'
             '${pkg}-reconfigure'
@@ -195,6 +200,7 @@ _releng_tool_module()
             'printpkgs'
             'printvars'
             'punch'
+            'query'
             'sbom'
             'state'
         )

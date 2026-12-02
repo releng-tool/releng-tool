@@ -177,6 +177,7 @@ class TestEngineScriptEnv(RelengToolTestCase):
         self.opts.pkg_action = PkgAction.EXEC
         env = {}
         prepare_script_environment(env, self.opts)
+        self.assertTrue(env['RELENG_INPUT_ACTION'])
         self.assertTrue(env['RELENG_EXEC'])
 
     def test_engine_scriptenv_env_releng_force(self):
@@ -296,6 +297,24 @@ class TestEngineScriptEnv(RelengToolTestCase):
             'two',
             'three',
         ])
+
+    def test_engine_scriptenv_env_releng_query(self):
+        env = {}
+        prepare_script_environment(env, self.opts)
+        self.assertIn('RELENG_QUERY', env)
+        self.assertFalse(env['RELENG_QUERY'])
+
+        self.opts.gbl_action = GlobalAction.QUERY
+        env = {}
+        prepare_script_environment(env, self.opts)
+        self.assertTrue(env['RELENG_INPUT_ACTION'])
+        self.assertTrue(env['RELENG_QUERY'])
+
+        self.opts.pkg_action = PkgAction.QUERY
+        env = {}
+        prepare_script_environment(env, self.opts)
+        self.assertTrue(env['RELENG_INPUT_ACTION'])
+        self.assertTrue(env['RELENG_QUERY'])
 
     def test_engine_scriptenv_env_releng_rebuild(self):
         env = {}

@@ -14,6 +14,7 @@ function __fish__releng_tool_has_action
         -lint \
         -patch \
         -printvars \
+        -query \
         -rebuild \
         -rebuild-only \
         -reconfigure \
@@ -32,6 +33,7 @@ function __fish__releng_tool_has_action
         printpkgs \
         printvars \
         punch \
+        query \
         sbom \
         state
 
@@ -92,6 +94,9 @@ complete --command releng-tool --arguments 'printvars' \
 complete --command releng-tool --arguments 'punch' \
     --no-files --condition __fish__releng_tool_has_action \
     --description 'full run with a forced re-run on all processed packages'
+complete --command releng-tool --arguments 'query' \
+    --no-files --condition __fish__releng_tool_has_action \
+    --description 'query information about a project'
 
 complete --command releng-tool --long-option='assets-dir' \
     --require-parameter \

@@ -72,9 +72,11 @@ def prepare_script_environment(env, opts):
     env['RELENG_HOST_OS_LINUX'] = sys.platform.startswith('linux')
     env['RELENG_HOST_OS_MACOS'] = sys.platform == 'darwin'
     env['RELENG_HOST_OS_WINDOWS'] = sys.platform == 'win32'
+    env['RELENG_INPUT_ACTION'] = None
     env['RELENG_LOCALSRCS'] = None
     env['RELENG_MRPROPER'] = None
     env['RELENG_PROFILES'] = []
+    env['RELENG_QUERY'] = None
     env['RELENG_REBUILD'] = None
     env['RELENG_RECONFIGURE'] = None
     env['RELENG_REINSTALL'] = None
@@ -150,8 +152,16 @@ def prepare_script_environment(env, opts):
             env_['RELENG_CLEAN'] = True  # also set clean flag
             env_['RELENG_MRPROPER'] = True
 
+        if GlobalAction.takes_input(opts.gbl_action) or \
+                PkgAction.takes_input(opts.pkg_action):
+            env_['RELENG_INPUT_ACTION'] = True
+
         if opts.pkg_action == PkgAction.EXEC:
             env_['RELENG_EXEC'] = True
+
+        if opts.gbl_action == GlobalAction.QUERY or \
+                opts.pkg_action == PkgAction.QUERY:
+            env_['RELENG_QUERY'] = True
 
         if opts.pkg_action in (PkgAction.RECONFIGURE, PkgAction.REBUILD,
                 PkgAction.REBUILD_ONLY):

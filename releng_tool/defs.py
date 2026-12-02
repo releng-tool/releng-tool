@@ -295,6 +295,7 @@ class GlobalAction(StrCcEnum):
         PRINTPKGS: print package names of the active configuration state
         PRINTVARS: print known variables applicable for the project
         PUNCH: process all packages with a forced re-configuration
+        QUERY: query information about the project
         SBOM: generate sbom files for the project
         STATE: dump configuration state information
     """
@@ -311,8 +312,13 @@ class GlobalAction(StrCcEnum):
     PRINTPKGS = 'printpkgs'
     PRINTVARS = 'printvars'
     PUNCH = 'punch'
+    QUERY = 'query'
     SBOM = 'sbom'
     STATE = 'state'
+
+    @classmethod
+    def takes_input(cls, member: 'GlobalAction | str') -> bool:
+        return member == cls.QUERY
 
 
 class PkgAction(StrCcEnum):
@@ -342,6 +348,7 @@ class PkgAction(StrCcEnum):
         LINT: lint a package project for quality issues
         PATCH: process a package till end of the patch stage
         PRINTVARS: print known variables applicable for the package
+        QUERY: query information about the package
         REBUILD: perform a re-build of a package
         REBUILD_ONLY: perform a re-build of a package and stop
         RECONFIGURE: perform a re-configuration of a package
@@ -362,11 +369,19 @@ class PkgAction(StrCcEnum):
     LINT = 'lint'
     PATCH = 'patch'
     PRINTVARS = 'printvars'
+    QUERY = 'query'
     REBUILD = 'rebuild'
     REBUILD_ONLY = 'rebuild_only'
     RECONFIGURE = 'reconfigure'
     RECONFIGURE_ONLY = 'reconfigure_only'
     REINSTALL = 'reinstall'
+
+    @classmethod
+    def takes_input(cls, member: 'PkgAction | str') -> bool:
+        return member in {
+            cls.EXEC,
+            cls.QUERY,
+        }
 
 
 class PackageType(StrCcEnum):
