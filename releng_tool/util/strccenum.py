@@ -23,8 +23,12 @@ else:
             return item in cls.__iter__()  # pylint: disable=E1120
 
         def __iter__(cls):
-            return iter(
-                [getattr(cls, a) for a in vars(cls) if not a.startswith('_')])
+            return iter([
+                val for name, val in vars(cls).items()
+                if not name.startswith('_')
+                and not isinstance(val, (classmethod, staticmethod))
+                and not callable(val)
+            ])
 
     """
     basic enum class
