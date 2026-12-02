@@ -21,6 +21,7 @@ from releng_tool.util.log import warn
 from releng_tool.util.runner import detect_ci_runner_debug_mode
 from releng_tool.util.win32 import enable_ansi as enable_ansi_win32
 import argparse
+import contextlib
 import os
 import sys
 
@@ -226,7 +227,32 @@ def main(launch_args: list[str] | None = None):
     # if we were operating in an api mode, dump the api state
     if api_mode:
         API_STATE['code'] = 1 if retval else 0
-        print(API_STATE)  # noqa: T201
+
+        try:
+            print(API_STATE, flush=True)  # noqa: T201
+        except OSError:
+            if sys.platform != 'win32' or 'MSYSTEM' not in os.environ:
+                raise
+
+            # In this state, stdout can no longer be written to. However, after
+            # completing our mainline, Python can still attempt to flush
+            # causing an error. To prevent this, pre-close the standard output
+            # stream.
+            with contextlib.suppress(BaseException):
+                sys.stdout.close()
+
+            err('''\
+failed to output to stream; bad pipe?
+
+Detected an attempt to write API state to the standard output stream but a
+broken pipe was detected. This is most likely due to the use of an emulated
+asynchronous POSIX pipe when trying to interact with a native Windows
+executable expecting a synchronous pipe. Users can try to work around by using
+the following:
+
+    cmd //c releng-tool <command> | <pipe-command>
+        (or)
+    cmd //c py -m releng-tool <command> | <pipe-command>''')
 
     return retval
 
