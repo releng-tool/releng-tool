@@ -6,7 +6,6 @@ from datetime import datetime
 from difflib import get_close_matches
 from pathlib import Path
 from releng_tool import __version__ as releng_version
-from releng_tool.apimode import API_STATE
 from releng_tool.defs import ConfKey
 from releng_tool.defs import GBL_LSRCS
 from releng_tool.defs import GlobalAction
@@ -28,6 +27,7 @@ from releng_tool.engine.sbom import SbomManager
 from releng_tool.engine.script_env import prepare_script_environment
 from releng_tool.engine.settings import get_package_names
 from releng_tool.engine.settings import process_settings
+from releng_tool.engine.state import output_state
 from releng_tool.engine.suggest import suggest
 from releng_tool.engine.verbanner import package_versions_banner
 from releng_tool.engine.vsdevcmd import vsdevcmd_initialize
@@ -241,7 +241,7 @@ class RelengEngine:
 
         # dump state information to the standard output stream
         if gaction == GlobalAction.STATE:
-            self._dump_state()
+            output_state(self.opts)
             return True
 
         # inform the user of any active running modes
@@ -744,51 +744,6 @@ has failed. Ensure the following path is accessible for this user:
         self.stats.generate()
 
         return True
-
-    def _dump_state(self):
-        log('releng-tool {}', releng_version)
-        log('Python {}', sys.version)
-        log('Tool: {}', self._base_dir)
-        log('Root: {}', self.opts.root_dir)
-
-        api_data = API_STATE['state'].fetch()
-        api_data['python'] = sys.version
-        api_data['root'] = Path(self.opts.root_dir).as_posix()
-        api_data['tool'] = Path(self._base_dir).as_posix()
-
-        if self.opts.devmode:
-            if self.opts.devmode is True:
-                postfix = ''
-            else:
-                postfix = f' ({self.opts.devmode})'
-            log('Development mode: Enabled' + postfix)
-            log(' (invoke `releng-tool --development unset` to unconfigure)')
-            api_data['devmode'] = self.opts.devmode
-        else:
-            log('Development mode: Disabled')
-            api_data['devmode'] = False
-
-        if self.opts.local_srcs:
-            log('Local-sources mode: Enabled')
-            api_localsrcs = api_data['localsrcs'].fetch()
-
-            for key, val in sorted(self.opts.local_srcs.items()):
-                if not val:
-                    val = '<parent>' if key == GBL_LSRCS else '<unset>'
-                else:
-                    val = Path(val).as_posix()
-
-                entry = val
-                if key != GBL_LSRCS and not os.path.exists(val):
-                    entry += warn_wrap('  (path does not exist)')
-
-                log(' {}: {}', key, entry)
-                api_localsrcs[key] = val
-
-            log(' (invoke `releng-tool --local-sources unset` to unconfigure)')
-        else:
-            log('Local-sources mode: Disabled')
-            api_data['localsrcs'] = False
 
     def _stage_init(self, pkg):
         """
