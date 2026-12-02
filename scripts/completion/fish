@@ -97,6 +97,12 @@ complete --command releng-tool --arguments 'punch' \
 complete --command releng-tool --arguments 'query' \
     --no-files --condition __fish__releng_tool_has_action \
     --description 'query information about a project'
+complete --command releng-tool --arguments 'sbom' \
+    --no-files --condition __fish__releng_tool_has_action \
+    --description 'generate a software bill of materials'
+complete --command releng-tool --arguments 'state' \
+    --no-files --condition __fish__releng_tool_has_action \
+    --description 'output the active state information for a project'
 
 complete --command releng-tool --long-option='assets-dir' \
     --require-parameter \
