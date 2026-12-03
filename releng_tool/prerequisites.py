@@ -267,7 +267,7 @@ class RelengPrerequisites:
             msg += '\n'
             for entry in sorted_missing:
                 msg += f' {entry}\n'
-            err(msg)
+            err(msg.rstrip())
 
         return len(missing) == 0
 
