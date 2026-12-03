@@ -85,7 +85,10 @@ def prepare_script_environment(env, opts):
     env['RELENG_VERBOSE'] = None
 
     #: default lib container directory
-    nprefix = os.path.normpath(opts.sysroot_prefix)
+    if opts.sysroot_prefix:
+        nprefix = os.path.normpath(opts.sysroot_prefix)
+    else:
+        nprefix = ''
     host_pdir = os.path.normpath(opts.host_dir + nprefix)
     staging_pdir = os.path.normpath(opts.staging_dir + nprefix)
     target_pdir = os.path.normpath(opts.target_dir + nprefix)
