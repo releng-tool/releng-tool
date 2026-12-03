@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-from configparser import ConfigParser
+from pathlib import Path
 from releng_tool.defs import VcsType
 from releng_tool.tool.cargo import CARGO
 from releng_tool.util.io_wd import wd
@@ -10,6 +10,7 @@ from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 import os
 import posixpath
+import tomllib
 
 
 # folder name (under build) where all cargo packages will target
@@ -123,12 +124,13 @@ def cargo_register_pkg_paths(pkgs):
     cargo_deps = {}
 
     for pkg in cargo_pkgs:
-        parser = ConfigParser()
-        cmf = os.path.join(pkg.build_tree, CARGO_MANIFEST)
+        cmf = Path(pkg.build_tree) / CARGO_MANIFEST
+        with cmf.open('rb') as f:
+            data = tomllib.load(f)
 
-        parser.read(cmf)
-        if parser.has_section('dependencies'):
-            for dependency in parser.options('dependencies'):
+        dependencies = data.get('dependencies', {})
+        if dependencies:
+            for dependency in dependencies:
                 cargo_deps.setdefault(pkg.cargo_name, []).append(dependency)
 
             if pkg.cargo_name in cargo_deps:
