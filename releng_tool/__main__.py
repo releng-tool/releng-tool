@@ -412,6 +412,7 @@ def usage():
  printpkgs                 Print names of packages for the configured state
  printvars                 Print known variables for a project
  punch                     Full run with a forced re-run on all packages
+ query [<query>]           Query information about a project
  sbom                      Generate a software bill of materials
  state                     Output the active state information for a project
  <pkg>                     Perform all stages for the package
@@ -429,6 +430,7 @@ def usage():
  <pkg>-lint                Lint a package for quality issues
  <pkg>-patch               Perform patch stage for the package
  <pkg>-printvars           Print known variables for the package
+ <pkg>-query [<query>]     Query information about a package
  <pkg>-rebuild             Force a re-build of a specific package
  <pkg>-rebuild-only        Force a re-build of a specific package and stop
  <pkg>-reconfigure         Force a re-configure of a specific package
@@ -484,8 +486,8 @@ def usage():
  --version                 Show the version
  --werror, -Werror         Treat warnings as errors
 
-Using only "--" as an argument can forward remaining arguments into a
-<pkg>-exec invoke or into the releng-tool project (if configured to accept).
+Using only "--" as an argument can forward remaining arguments into a query or
+<pkg>-exec invoke; or into the releng-tool project (if configured to accept).
 
 For more help on using releng-tool, head to: https://docs.releng.io
 """
