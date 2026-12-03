@@ -530,6 +530,9 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
             if not prerequisites.check(exclude=exclude_host_check):
                 return False
 
+        if gaction == GlobalAction.PREREQUISITES:
+            return True
+
         # verify any release mode checks (if applicable)
         release_mode_check(self, pkgs)
 

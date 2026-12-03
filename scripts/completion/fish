@@ -30,6 +30,7 @@ function __fish__releng_tool_has_action
         lint \
         mrproper \
         patch \
+        prerequisites \
         printpkgs \
         printvars \
         punch \
@@ -85,6 +86,9 @@ complete --command releng-tool --arguments 'mrproper' \
 complete --command releng-tool --arguments 'patch' \
     --no-files --condition __fish__releng_tool_has_action \
     --description 'process all packages up to the patch phase'
+complete --command releng-tool --arguments 'prerequisites' \
+    --no-files --condition __fish__releng_tool_has_action \
+    --description 'perform only prerequisites checks'
 complete --command releng-tool --arguments 'printpkgs' \
     --no-files --condition __fish__releng_tool_has_action \
     --description 'print names of packages for the configured state'

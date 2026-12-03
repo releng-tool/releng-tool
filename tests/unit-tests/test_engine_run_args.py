@@ -91,6 +91,14 @@ class TestEngineRunArgs(RelengToolTestCase):
         with prepare_testenv(config=config) as engine:
             self.assertEqual(engine.opts.gbl_action, GlobalAction.PATCH)
 
+    def test_engine_run_args_action_global_prerequisites(self):
+        config = {
+            'action': 'prerequisites',
+        }
+
+        with prepare_testenv(config=config) as engine:
+            self.assertEqual(engine.opts.gbl_action, GlobalAction.PREREQUISITES)
+
     def test_engine_run_args_action_global_printpkgs(self):
         config = {
             'action': 'printpkgs',

@@ -294,6 +294,7 @@ class GlobalAction(StrCcEnum):
         LINT: lint the project for quality issues
         MRPROPER: pristine state clean (e.g. configurations)
         PATCH: process all packages through patch stage
+        PREREQUISITES: perform only prerequisite checks
         PRINTPKGS: print package names of the active configuration state
         PRINTVARS: print known variables applicable for the project
         PUNCH: process all packages with a forced re-configuration
@@ -311,6 +312,7 @@ class GlobalAction(StrCcEnum):
     LINT = 'lint'
     MRPROPER = 'mrproper'
     PATCH = 'patch'
+    PREREQUISITES = 'prerequisites'
     PRINTPKGS = 'printpkgs'
     PRINTVARS = 'printvars'
     PUNCH = 'punch'
