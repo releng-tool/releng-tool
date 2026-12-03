@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from releng_tool.packages.exceptions import RelengToolInvalidPackageKeyValue
+from releng_tool.packages.exceptions import RelengToolUnknownGitObjectFormat
 from tests.support.pkg_config_test import TestPkgConfigsBase
 
 
@@ -56,6 +57,22 @@ class TestPkgConfigsGit(TestPkgConfigsBase):
     def test_pkgconfig_git_depth_valid_zero(self):
         pkg = self.LOAD('git-depth-valid-zero').package
         self.assertEqual(pkg.git_depth, 0)
+
+    def test_pkgconfig_git_object_format_invalid_type(self):
+        with self.assertRaises(RelengToolInvalidPackageKeyValue):
+            self.LOAD('git-object-format-invalid-type')
+
+    def test_pkgconfig_git_object_format_invalid_value(self):
+        with self.assertRaises(RelengToolUnknownGitObjectFormat):
+            self.LOAD('git-object-format-invalid-value')
+
+    def test_pkgconfig_git_object_format_missing(self):
+        pkg = self.LOAD('missing').package
+        self.assertIsNone(pkg.git_object_format)
+
+    def test_pkgconfig_git_object_format_valid(self):
+        pkg = self.LOAD('git-object-format-valid').package
+        self.assertEqual(pkg.git_object_format, 'sha256')
 
     def test_pkgconfig_git_refspecs_invalid(self):
         with self.assertRaises(RelengToolInvalidPackageKeyValue):

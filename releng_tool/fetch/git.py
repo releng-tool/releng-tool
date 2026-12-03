@@ -35,6 +35,21 @@ class GitExistsType(StrCcEnum):
     MISSING = 'missing'
     MISSING_HASH = 'missing_hash'
 
+
+class GitObjectFormat(StrCcEnum):
+    """
+    support git object formats
+
+    Enumeration of Git object format types supported.
+
+    Attributes:
+        SHA1: SHA-1 object format
+        SHA256: SHA-256 object format
+    """
+    SHA1 = 'sha1'
+    SHA256 = 'sha256'
+
+
 # types indicating a revision exists
 REVISION_EXISTS = [
     GitExistsType.EXISTS_BRANCH,
@@ -118,7 +133,7 @@ def fetch_default(opts):
         if not mkdir(cache_dir):
             return None
 
-        if not _create_bare_git_repo(cache_dir):
+        if not _create_bare_git_repo(opts, cache_dir, opts.site):
             return None
 
     # ensure configuration is properly synchronized
@@ -326,7 +341,7 @@ def revision_exists(git_dir, revision):
     return GitExistsType.EXISTS_BRANCH
 
 
-def _create_bare_git_repo(cache_dir):
+def _create_bare_git_repo(opts, cache_dir, site: str):
     """
     create a bare git repository
 
@@ -335,7 +350,9 @@ def _create_bare_git_repo(cache_dir):
     will be generated and this method will return ``False``.
 
     Args:
+        opts: fetch options
         cache_dir: the cache/bare repository
+        site: the origin of this repository
 
     Returns:
         ``True`` if the repository could be created; ``False`` otherwise
@@ -343,7 +360,55 @@ def _create_bare_git_repo(cache_dir):
 
     git_dir = '--git-dir=' + cache_dir
 
-    if GIT.execute([git_dir, 'init', '--bare', '--quiet'], cwd=cache_dir):
+    # We are about to create a bare repository. However, a bare repository
+    # much match the object format of the remote is plans to bind to. If a
+    # user explicitly indicates the object format to use, use it. For all
+    # other cases, we will attempt to query the site for this information.
+    object_format = opts._git_object_format
+
+    if not object_format and 'releng.git.no_object_format' not in opts._quirks:
+        # query the remote's HEAD state with tracing enabled to help detected
+        # the object format
+        output: list[str] = []
+        if GIT.execute(
+                ['ls-remote', site, 'HEAD'],
+                capture=output,
+                env={'GIT_TRACE_PACKET': '1'},
+                quiet=True,
+            ):
+
+            # parse output for any server response object format
+            for line in output:
+                if 'ls-remote< object-format=' in line:
+                    raw_of = line.strip().split('object-format=')[1]
+                    if raw_of in GitObjectFormat:
+                        verbose(f'detected git object format: {raw_of}')
+                        object_format = raw_of
+                    else:
+                        verbose(f'unsupported git object format: {raw_of}')
+
+                    break
+        else:
+            err('failed to query git object format\n' + '\n'.join(output))
+            return False
+    elif object_format:
+        debug(f'using explicit git object format: {object_format}')
+
+    if not object_format:
+        verbose('unknown git object format to use; using default')
+
+    # prepare arguments to initialize the new local git repository
+    git_init_args = [
+        git_dir,
+        'init',
+        '--bare',
+        '--quiet',
+    ]
+
+    if object_format:
+        git_init_args.append(f'--object-format={object_format}')
+
+    if GIT.execute(git_init_args, cwd=cache_dir):
         # After preparing the bare repository, remove the bare flag from the
         # configuration. This is to later allow interaction with this cache
         # for developers who may wish to interact with a Git file system
@@ -576,7 +641,7 @@ def _fetch_submodule(opts, name, cache_dir, revision, site):
         if not mkdir(cache_dir):
             return False
 
-        if not _create_bare_git_repo(cache_dir):
+        if not _create_bare_git_repo(opts, cache_dir, site):
             return False
 
     # ensure configuration is properly synchronized

@@ -9,21 +9,30 @@ from releng_tool.util.io_temp_dir import temp_dir
 from releng_tool.util.io_touch import touch
 from releng_tool.util.io_wd import wd
 from tests.support.site_tool_test import TestSiteToolBase
+from typing import TYPE_CHECKING
 import os
 import sys
 import unittest
 import uuid
 
 
+if TYPE_CHECKING:
+    _Base = TestSiteToolBase
+else:
+    _Base = object
+
+
 DEFAULT_BRANCH = 'test'
 
 
-class TestToolGit(TestSiteToolBase):
+class TestToolGitBase(_Base):
+    OBJECT_MODE = None
+
     def prepare_defconfig(self, defconfig):
         self.defconfig_add('VCS_TYPE', 'git')
 
     def prepare_repo_dir(self, repo_dir):
-        self._git_repo('init', repo_dir)
+        self._git_repo('init', f'--object-format={self.OBJECT_MODE}', repo_dir)
         self._git_repo('checkout', '-B', DEFAULT_BRANCH, repo=repo_dir)
         self._git_repo('config', 'user.email', 'test@releng.io', repo=repo_dir)
         self._git_repo('config', 'user.name', 'Unit Test', repo=repo_dir)
@@ -316,6 +325,13 @@ class TestToolGit(TestSiteToolBase):
 
         current_hash = self._git_cache('rev-parse', 'HEAD')
         self.assertEqual(current_hash, second_hash)
+
+    def test_tool_git_explicit_object_format(self):
+        hash_ = self._create_commit()
+        self.defconfig_add('GIT_OBJECT_FORMAT', self.OBJECT_MODE)
+        self.defconfig_add('VERSION', hash_)
+        rv = self.engine.run()
+        self.assertTrue(rv)
 
     def test_tool_git_remote_tag_change(self):
         tag_name = 'my-tag'
@@ -630,3 +646,11 @@ class TestToolGit(TestSiteToolBase):
 
     def _delete_tag(self, tag, repo=None):
         self._git_repo('tag', '-d', tag, repo=repo)
+
+
+class TestToolGitOmSha1(TestToolGitBase, TestSiteToolBase):
+    OBJECT_MODE = 'sha1'
+
+
+class TestToolGitOmSha256(TestToolGitBase, TestSiteToolBase):
+    OBJECT_MODE = 'sha256'

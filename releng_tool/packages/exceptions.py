@@ -140,6 +140,17 @@ unknown extract type value provided
 '''.strip().format(**args))
 
 
+class RelengToolUnknownGitObjectFormat(RelengToolInvalidPackageConfiguration):
+    """
+    raised when a package defined an unknown git object format
+    """
+    def __init__(self, args):
+        super().__init__('''\
+unknown git object format provided
+ (package: {pkg_name}, key: {pkg_key})
+'''.strip().format(**args))
+
+
 class RelengToolUnknownInstallType(RelengToolInvalidPackageConfiguration):
     """
     raised when a package defined an unknown install type

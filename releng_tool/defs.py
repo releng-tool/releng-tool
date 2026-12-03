@@ -126,6 +126,7 @@ class Rpk(StrCcEnum):
         FORCE_REVISION: force a revision value over any other configuration
         GIT_CONFIG: git configurations to set (if any)
         GIT_DEPTH: git fetch depth (if any)
+        GIT_OBJECT_FORMAT: git object format to use (if any)
         GIT_REFSPECS: additional git refspecs to fetch (if any)
         GIT_SUBMODULES: fetch any submodules (if any)
         GIT_VERIFY_REVISION: verify signed revisions
@@ -207,6 +208,7 @@ class Rpk(StrCcEnum):
     FORCE_REVISION = 'FORCE_REVISION'
     GIT_CONFIG = 'GIT_CONFIG'
     GIT_DEPTH = 'GIT_DEPTH'
+    GIT_OBJECT_FORMAT = 'GIT_OBJECT_FORMAT'
     GIT_REFSPECS = 'GIT_REFSPECS'
     GIT_SUBMODULES = 'GIT_SUBMODULES'
     GIT_VERIFY_REVISION = 'GIT_VERIFY_REVISION'

@@ -38,6 +38,7 @@ class RelengPackage:
         fixed_jobs: fixed job count for this specific package
         git_config: git config options to apply (if applicable)
         git_depth: git fetch depth (if applicable)
+        git_object_format: git object format to use (if configured)
         git_refspecs: additional git refspecs to fetch (if applicable)
         git_submodules: fetch any git submodules (if applicable)
         git_verify_revision: verify signed git revisions
@@ -190,6 +191,7 @@ class RelengPackage:
         # (other - git)
         self.git_config = None
         self.git_depth = None
+        self.git_object_format = None
         self.git_refspecs = None
         self.git_submodules = None
         self.git_verify_revision = None

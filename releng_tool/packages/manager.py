@@ -19,6 +19,7 @@ from releng_tool.engine.post import POST_SCRIPT
 from releng_tool.engine.script.build import BUILD_SCRIPT
 from releng_tool.engine.script.configure import CONFIGURE_SCRIPT
 from releng_tool.engine.script.install import INSTALL_SCRIPT
+from releng_tool.fetch.git import GitObjectFormat
 from releng_tool.packages import PkgKeyType
 from releng_tool.packages import pkg_cache_key
 from releng_tool.packages import pkg_key
@@ -34,6 +35,7 @@ from releng_tool.packages.exceptions import RelengToolMissingPackageScript
 from releng_tool.packages.exceptions import RelengToolMissingPackageSite
 from releng_tool.packages.exceptions import RelengToolPathPackageTraversal
 from releng_tool.packages.exceptions import RelengToolUnknownExtractType
+from releng_tool.packages.exceptions import RelengToolUnknownGitObjectFormat
 from releng_tool.packages.exceptions import RelengToolUnknownInstallType
 from releng_tool.packages.exceptions import RelengToolUnknownPackageType
 from releng_tool.packages.exceptions import RelengToolUnknownPythonSetupType
@@ -151,6 +153,7 @@ class RelengPackageManager:
             (Rpk.FORCE_REVISION, PkgKeyType.STR),
             (Rpk.GIT_CONFIG, PkgKeyType.DICT_STR_PSTR),
             (Rpk.GIT_DEPTH, PkgKeyType.INT_NONNEGATIVE),
+            (Rpk.GIT_OBJECT_FORMAT, PkgKeyType.STR),
             (Rpk.GIT_REFSPECS, PkgKeyType.STRS),
             (Rpk.GIT_SUBMODULES, PkgKeyType.BOOL),
             (Rpk.GIT_VERIFY_REVISION, PkgKeyType.BOOL),
@@ -719,6 +722,18 @@ explicit url vcs-type with files is deprecated: {}
         # git-depth
         pkg_git_depth = self._fetch(Rpk.GIT_DEPTH)
 
+        # git-object-format
+        pkg_git_object_format = None
+        pkg_git_object_format_raw = self._fetch(Rpk.GIT_OBJECT_FORMAT)
+        if pkg_git_object_format_raw:
+            pkg_git_object_format = pkg_git_object_format_raw.lower()
+
+            if pkg_git_object_format not in GitObjectFormat:
+                raise RelengToolUnknownGitObjectFormat({
+                    'pkg_name': name,
+                    'pkg_key': pkg_key(name, Rpk.GIT_OBJECT_FORMAT),
+                })
+
         # git-refspecs
         pkg_git_refspecs = self._fetch(Rpk.GIT_REFSPECS)
 
@@ -1007,6 +1022,7 @@ explicit url vcs-type with files is deprecated: {}
         pkg.extract_type = pkg_extract_type
         pkg.git_config = pkg_git_config
         pkg.git_depth = pkg_git_depth
+        pkg.git_object_format = pkg_git_object_format
         pkg.git_refspecs = pkg_git_refspecs
         pkg.git_submodules = pkg_git_submodules
         pkg.git_verify_revision = pkg_git_verify_revision
