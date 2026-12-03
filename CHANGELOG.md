@@ -7,6 +7,7 @@
 - Improve support processing Cargo package definitions
 - Introduce the `RELENG_INPUT_ACTION` environment/script variable
 - Introduce the `RELENG_QUERY` environment/script variable
+- Introduce the `prerequisites` action to only perform a prerequisites check
 - Introduce the `query` and `libfoo-query` actions
 - Prevent warnings with an empty `LIBFOO_FORCE_REVISION` when in a release mode
 - Support Git object formats (i.e. SHA-256)
