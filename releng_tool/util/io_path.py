@@ -31,11 +31,15 @@ def path_input(path: str | bytes | os.PathLike) -> Path:
 
 
 def releng_register_env_path(dir_: str | bytes | os.PathLike,
-        *, critical: bool = True, prepend: bool = False):
+        *, critical: bool = True, force: bool = False, prepend: bool = False):
     """
     register a provided directory into the environment path
 
     .. versionadded:: 4.2
+
+    .. versionchanged:: 4.4
+
+        Added the ``force`` argument.
 
     This call will register a provided path into the environment path
     (``PATH``). This can be useful for registering custom paths for host
@@ -55,6 +59,7 @@ def releng_register_env_path(dir_: str | bytes | os.PathLike,
     Args:
         dir_: the directory to register
         critical (optional): whether or not to stop execution on failure
+        force (optional): force add even if the directory does not exist
         prepend (optional): whether this path should be prepended
 
     Returns:
@@ -67,7 +72,7 @@ def releng_register_env_path(dir_: str | bytes | os.PathLike,
     success = False
 
     path = path_input(dir_)
-    if path.is_dir():
+    if path.is_dir() or force:
         path_str = str(path)
         paths = os.environ['PATH'].split(os.pathsep)
         if path_str not in paths:
@@ -87,7 +92,7 @@ def releng_register_env_path(dir_: str | bytes | os.PathLike,
 
 
 def releng_register_python_path(dir_: str | bytes | os.PathLike,
-        *, critical: bool = True, prepend: bool = False):
+        *, critical: bool = True, force: bool = False, prepend: bool = False):
     """
     register a provided directory into python's module search path
 
@@ -99,6 +104,10 @@ def releng_register_python_path(dir_: str | bytes | os.PathLike,
     .. versionchanged:: 4.2
 
         Added the ``prepend`` argument.
+
+    .. versionchanged:: 4.4
+
+        Added the ``force`` argument.
 
     This call will register a provided path into the Python module search path
     (``sys.path``). This can be useful for situations when trying to load a
@@ -119,6 +128,7 @@ def releng_register_python_path(dir_: str | bytes | os.PathLike,
     Args:
         dir_: the directory to register
         critical (optional): whether or not to stop execution on failure
+        force (optional): force add even if the directory does not exist
         prepend (optional): whether this path should be prepended
 
     Returns:
@@ -131,7 +141,7 @@ def releng_register_python_path(dir_: str | bytes | os.PathLike,
     success = False
 
     path = path_input(dir_)
-    if path.is_dir():
+    if path.is_dir() or force:
         path_str = str(path)
         if path_str not in sys.path:
             if prepend:
