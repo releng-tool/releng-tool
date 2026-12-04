@@ -18,7 +18,7 @@ def expand(obj, kv=None):
     substrings which do not have a matching variable value, the substrings will
     be replaced with an empty value. If a dictionary is provided, keys and
     values will be checked if they can be expanded on. If a list/set is
-    provided, each value which be checked if it can be expanded on. If a
+    provided, each value will be checked if it can be expanded on. If a
     dictionary key is expanded to match another key, a key-value pair can be
     dropped. If a set may result in a smaller set if expanded values result in
     duplicate entries.

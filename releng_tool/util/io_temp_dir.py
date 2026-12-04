@@ -28,7 +28,7 @@ def temp_dir(dir_: str | bytes | os.PathLike | None = None,
     Creates a temporary directory in the provided directory ``dir_`` (or system
     default, is not provided). This is a context-supported call and will
     automatically remove the directory when completed. If the provided
-    directory does not exist, it will created. If the directory could not be
+    directory does not exist, it will be created. If the directory could not be
     created, an ``FailedToPrepareBaseDirectoryError`` exception will be thrown.
 
     An example when using in the context of script helpers is as follows:

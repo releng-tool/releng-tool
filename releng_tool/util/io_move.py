@@ -131,8 +131,8 @@ def path_move_into(src: str | bytes | os.PathLike,
 
     This call will attempt to move a provided file, directory's contents or
     directory itself (if ``nested`` is ``True``); defined by ``src`` into a
-    destination directory defined by ``dst``. If a target directory directory
-    does not exist, it will be automatically created.
+    destination directory defined by ``dst``. If a target directory does not
+    exist, it will be automatically created.
 
     In the event that a file or directory could not be moved, an error message
     will be output to standard error (unless ``quiet`` is set to ``True``). If

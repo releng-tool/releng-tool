@@ -16,8 +16,8 @@ def platform_exit(msg: str | None = None, code: int | None = None):
 
     Provides a convenience method to help invoke a system exit call without
     needing to explicitly use ``sys``. A caller can provide a message to
-    indicate the reason for the exit. The provide message will output to
-    standard error. The exit code, if not explicit set, will vary on other
+    indicate the reason for the exit. The provided message will output to
+    standard error. The exit code, if not explicitly set, will vary on other
     arguments. If a message is provided to this call, the default exit code will
     be ``1``. If no message is provided, the default exit code will be ``0``.
     In any case, if the caller explicitly sets a code value, the provided code

@@ -32,7 +32,7 @@ def cat(file: str | bytes | os.PathLike,
         *args (optional): additional files to include
 
     Returns:
-        ``True`` if all the files exists and were printed to the standard
+        ``True`` if all the files exist and were printed to the standard
         output; ``False`` if one or more files could not be read
     """
 

@@ -21,7 +21,7 @@ def wd(dir_: str | bytes | os.PathLike) -> Iterator[str]:
 
     Moves the current context into the provided working directory ``dir``. When
     returned, the original working directory will be restored. If the provided
-    directory does not exist, it will created. If the directory could not be
+    directory does not exist, it will be created. If the directory could not be
     created, an ``FailedToPrepareWorkingDirectoryError`` exception will be
     thrown.
 
