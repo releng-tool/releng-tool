@@ -495,7 +495,7 @@
 - Fetch from an already cached package's site if the fetch is explicitly
   requested
 - Fixed an issue with registry failing to import on Python 2.7
-- Fixed issue where build/install definitions where not used in in their
+- Fixed issue where build/install definitions where not used in their
   respective stages
 - Fixed issue where mercurial packages fetched using the version option instead
   of the revision option
