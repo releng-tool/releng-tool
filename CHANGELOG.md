@@ -11,6 +11,7 @@
 - Introduce the `query` and `libfoo-query` actions
 - Prevent warnings with an empty `LIBFOO_FORCE_REVISION` when in a release mode
 - Support Git object formats (i.e. SHA-256)
+- Support a `force` argument for `releng_register_*_path` helpers
 
 ## 4.3 (2026-11-01)
 
