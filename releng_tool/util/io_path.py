@@ -50,7 +50,7 @@ def releng_register_env_path(dir_: str | bytes | os.PathLike,
 
     .. code-block:: python
 
-        releng_register_path(ROOT_DIR.parent / 'my-other-folder')
+        releng_register_env_path(ROOT_DIR.parent / 'my-other-folder')
 
     Args:
         dir_: the directory to register
