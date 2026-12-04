@@ -47,7 +47,8 @@ RUN pyenv install 3.14
 RUN pyenv install 3.14t
 RUN pyenv install 3.15
 RUN pyenv install 3.15t
+RUN pyenv install 3.16.0a2
 RUN pyenv install pypy3
 
-RUN pyenv local 3.11 3.12 3.13 3.14 3.14t 3.15 3.15t pypy3
+RUN pyenv local 3.11 3.12 3.13 3.14 3.14t 3.15 3.15t 3.16.0a2 pypy3
 ENV PATH="$PATH:/home/default/.pyenv/shims"

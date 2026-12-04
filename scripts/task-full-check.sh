@@ -94,6 +94,24 @@ primary_envs=(
     py315-tools-py-poetry-old-installer
     py315-tools-py-setuptools
     py315-tools-py-setuptools-old-installer
+    py316
+    py316-release
+    # disabled until cffi support available
+    # py316-tools
+    py316-tools-py-flit
+    py316-tools-py-flit-old-installer
+    # disabled until cffi support available
+    # py316-tools-py-hatch
+    # py316-tools-py-hatch-old-installer
+    py316-tools-py-pdm
+    py316-tools-py-pdm-old-installer
+    py316-tools-py-pep517
+    py316-tools-py-pep517-old-installer
+    # disabled until cffi support available
+    # py316-tools-py-poetry
+    # py316-tools-py-poetry-old-installer
+    py316-tools-py-setuptools
+    py316-tools-py-setuptools-old-installer
     pylint
     pypy3
     ruff
