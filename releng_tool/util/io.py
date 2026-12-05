@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from releng_tool.support import releng_script_envs
 from releng_tool.util.critical import critical_handler
+from releng_tool.util.io_path import path_input
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import is_debug
@@ -287,7 +288,8 @@ def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
             args = prepend_shebang_interpreter(args)
 
         if is_verbose():
-            debug('(wd) {}', Path(cwd or os.getcwd()).as_posix())
+            debug('(wd) {}', Path(
+                path_input(cwd) if cwd else os.getcwd()).as_posix())
             cmd_str = cmd_args_to_str(args)
             verbose('invoking: ' + cmd_str)
             AT_LEAST_THREE_ARGS = 3
