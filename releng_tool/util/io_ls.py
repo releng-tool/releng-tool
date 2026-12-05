@@ -8,8 +8,11 @@ from releng_tool.util.log import log
 import os
 
 
-def ls(dir_: str | bytes | os.PathLike | None = None,
-        *, recursive: bool = False) -> bool:
+def ls(
+    dir_: str | bytes | os.PathLike | None = None,
+    *,
+    recursive: bool = False,
+) -> bool:
     """
     list a directory's contents
 
@@ -20,9 +23,9 @@ def ls(dir_: str | bytes | os.PathLike | None = None,
     .. versionchanged:: 3.1 Directories always output POSIX path separators.
     .. versionchanged:: 3.1 Directory is optional (using working directory).
 
-    Attempts to read a directory for its contents and prints this information
-    to the configured standard output stream. If no directory is provided,
-    the working directory will be used.
+    Attempt to read a directory for its contents and prints this information
+    to the configured output stream. If no directory is provided, the working
+    directory will be used.
 
     An example when using in the context of script helpers is as follows:
 
@@ -43,9 +46,12 @@ def ls(dir_: str | bytes | os.PathLike | None = None,
         # another-dir/sub-dir/file-b.txt
         # file-c.txt
 
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
+
     Args:
-        dir_ (optional): the directory or the working directory
-        recursive (optional): recursive search of entries
+        dir\\_: the directory or the working directory
+        recursive: recursive search of entries
 
     Returns:
         ``True`` if the directory could be read and its contents have been
