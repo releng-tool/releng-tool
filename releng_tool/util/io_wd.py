@@ -35,7 +35,7 @@ def wd(dir_: str | bytes | os.PathLike) -> Iterator[str]:
         # invoked in original working directory
 
     Args:
-        dir_: the target working directory
+        dir\\_: the target working directory
 
     Raises:
         FailedToPrepareWorkingDirectoryError: the working directory does not
