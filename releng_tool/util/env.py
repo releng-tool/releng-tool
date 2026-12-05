@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from collections.abc import Iterable
+from typing import Any
 import os
 import types
 
@@ -89,10 +90,15 @@ def extend_script_env(env, extra):
 
 
 # unique default helper for env_value
-__ENV_VALUE_DEFAULT = object()
+__ENV_VALUE_DEFAULT: Any = object()
 
 
-def env_value(key, value=__ENV_VALUE_DEFAULT, *, overwrite=True):
+def env_value(
+    key: str,
+    value: str = __ENV_VALUE_DEFAULT,
+    *,
+    overwrite: bool = True,
+) -> str | None:
     """
     helper to easily fetch or configure an environment variable
 
@@ -122,8 +128,8 @@ def env_value(key, value=__ENV_VALUE_DEFAULT, *, overwrite=True):
 
     Args:
         key: the environment key
-        value (optional): the environment value to set
-        overwrite (optional): whether to overwrite an environment variable
+        value: the environment value to set
+        overwrite: whether to overwrite an environment variable
 
     Returns:
         the value of the environment variable
