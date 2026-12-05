@@ -4,6 +4,7 @@
 from releng_tool.util import global_define
 from releng_tool.util import nullish_coalescing
 from tests import RelengToolTestCase
+from unittest.mock import patch
 
 
 class TestUtilCommon(RelengToolTestCase):
@@ -42,6 +43,11 @@ class TestUtilCommon(RelengToolTestCase):
 
         # cleanup
         del globals()['RELENG_TOOL_TEST_GD']
+
+    def test_util_global_define_unsupported(self):
+        with patch('inspect.currentframe', return_value=None):
+            value = global_define('RELENG_TOOL_TEST_GD', default='new-value')
+            self.assertIsNone(value)
 
     def test_util_nullish_coalescing(self):
         # using provided value

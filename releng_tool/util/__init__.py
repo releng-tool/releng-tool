@@ -31,7 +31,15 @@ def global_define(var, default=None):
         the set value for this define
     """
 
-    caller_globals = inspect.currentframe().f_back.f_globals
+    current_frame = inspect.currentframe()
+    if not current_frame:
+        return None
+
+    previous_frame = current_frame.f_back
+    if not previous_frame:
+        return None
+
+    caller_globals = previous_frame.f_globals
 
     if var not in caller_globals:
         caller_globals[var] = default
