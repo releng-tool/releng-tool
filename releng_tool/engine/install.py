@@ -20,6 +20,8 @@ from releng_tool.util.io_wd import wd
 from releng_tool.util.log import err
 from releng_tool.util.log import note
 from releng_tool.util.log import verbose
+import importlib
+import sys
 
 
 def stage(engine, pkg, script_env):
@@ -140,5 +142,21 @@ def stage(engine, pkg, script_env):
         installed = installer(install_opts)
         if not installed:
             return False
+
+    # if this is a host package, force clear any cached python state to ensure
+    # it can re-evaluate any newly added modules (if applicable)
+    if pkg_install_type == PackageInstallType.HOST:
+        cache = sys.path_importer_cache
+
+        # clear any specific "FileFinder" instances from anything inside
+        # the host directory
+        for path in list(cache):
+            if cache[path] is None or path.startswith(engine.opts.host_dir):
+                cache.pop(path, None)
+
+        # we also perform a generic cache invalidation, to prevent any other
+        # cache instances that hold a reference to anything in our host
+        # directory
+        importlib.invalidate_caches()
 
     return True

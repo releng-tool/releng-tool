@@ -1,7 +1,10 @@
 # dump (to help with debugging)
 # print(f'HOST_DIR: {HOST_DIR}')
 # releng_ls(HOST_DIR, recursive=True)
-# print(releng_env('PATH'))
+# print('environment paths:')
+# print(' ' + '\n '.join(releng_env('PATH').split(os.pathsep)))
+# print('python paths:')
+# print(' ' + '\n '.join(sys.path))
 
 # verify we can run the installed binary (installer)
 releng_execute(['releng-tool-test-hello-module'])
