@@ -17,8 +17,11 @@ import inspect
 import os
 
 
-def releng_include(file_path: str | bytes | os.PathLike,
-        *, source: bool = False) -> None:
+def releng_include(
+    file_path: str | bytes | os.PathLike,
+    *,
+    source: bool = False,
+) -> None:
     """
     include/execute a script
 
@@ -51,7 +54,7 @@ def releng_include(file_path: str | bytes | os.PathLike,
 
     Args:
         file_path: the script to invoke
-        source (optional): import globals into invoking script
+        source: import globals into invoking script
     """
 
     caller_stack = inspect.stack()[1]
