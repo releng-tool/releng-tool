@@ -3,8 +3,6 @@ lint.select = [
 ]
 
 lint.ignore = [
-    # ignore shadowed modules at this time
-    'A005',
     # ignore annotations requirement for now until we can complete them
     'ANN',
     # ignore various unused arguments in api definitions
