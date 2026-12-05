@@ -2,8 +2,8 @@
 # Copyright releng-tool
 
 from pathlib import Path
-from releng_tool.util.io import _execute
-from releng_tool.util.io import execute
+from releng_tool.util.io_execute import _execute
+from releng_tool.util.io_execute import execute
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import verbose

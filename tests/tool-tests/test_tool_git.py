@@ -2,8 +2,8 @@
 # Copyright releng-tool
 
 from releng_tool.defs import GlobalAction
-from releng_tool.util.io import execute
-from releng_tool.util.io import execute_rv
+from releng_tool.util.io_execute import execute
+from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_temp_dir import temp_dir
 from releng_tool.util.io_touch import touch

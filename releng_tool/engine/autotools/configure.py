@@ -2,9 +2,9 @@
 # Copyright releng-tool
 
 from releng_tool.tool.autoreconf import AUTORECONF
-from releng_tool.util.io import execute
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import execute
 from releng_tool.util.log import err
 from releng_tool.util.log import verbose
 from releng_tool.util.string import expand

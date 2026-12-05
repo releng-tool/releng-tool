@@ -3,7 +3,7 @@
 
 from pathlib import Path
 from releng_tool.tool import RelengTool
-from releng_tool.util.io import execute_rv
+from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.log import debug
 import os
 

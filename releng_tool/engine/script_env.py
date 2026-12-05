@@ -12,11 +12,11 @@ from releng_tool.support import require_version
 from releng_tool.util import global_define
 from releng_tool.util.env import env_value
 from releng_tool.util.env import env_wrap
-from releng_tool.util.io import execute
-from releng_tool.util.io import execute_rv
 from releng_tool.util.io_cat import cat
 from releng_tool.util.io_copy import path_copy
 from releng_tool.util.io_copy import path_copy_into
+from releng_tool.util.io_execute import execute
+from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.io_exists import path_exists
 from releng_tool.util.io_ls import ls
 from releng_tool.util.io_mkdir import mkdir

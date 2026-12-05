@@ -3,8 +3,8 @@
 
 from releng_tool.exceptions import RelengToolOutsidePathError
 from releng_tool.tool.tar import TAR
-from releng_tool.util.io import execute
 from releng_tool.util.io import interpret_stem_extension
+from releng_tool.util.io_execute import execute
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import debug
 from releng_tool.util.log import err

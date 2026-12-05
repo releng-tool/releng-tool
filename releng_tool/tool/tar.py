@@ -2,7 +2,7 @@
 # Copyright releng-tool
 
 from releng_tool.tool import RelengTool
-from releng_tool.util.io import execute_rv
+from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.log import debug
 
 #: executable used to run tar commands

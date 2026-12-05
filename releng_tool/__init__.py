@@ -30,8 +30,8 @@ from releng_tool.support import releng_include as releng_include
 from releng_tool.support import require_version as releng_require_version
 from releng_tool.util import global_define as releng_define
 from releng_tool.util.env import env_value as releng_env
-from releng_tool.util.io import execute as releng_execute
-from releng_tool.util.io import execute_rv as releng_execute_rv
+from releng_tool.util.io_execute import execute as releng_execute
+from releng_tool.util.io_execute import execute_rv as releng_execute_rv
 from releng_tool.util.io_cat import cat as releng_cat
 from releng_tool.util.io_copy import path_copy as releng_copy
 from releng_tool.util.io_copy import path_copy_into as releng_copy_into

@@ -4,7 +4,7 @@
 from pathlib import Path
 from releng_tool.exceptions import RelengToolMissingVsDevCmdError
 from releng_tool.tool.vswhere import VSWHERE
-from releng_tool.util.io import execute_rv
+from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.log import debug
 from releng_tool.util.log import verbose
 import os

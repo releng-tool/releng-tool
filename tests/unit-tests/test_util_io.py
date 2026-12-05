@@ -3,13 +3,13 @@
 
 from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.tool.python import PYTHON
-from releng_tool.util.io import execute
-from releng_tool.util.io import execute_rv
 from releng_tool.util.io import interpret_stem_extension as ise
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
 from releng_tool.util.io import prepend_shebang_interpreter as psi
 from releng_tool.util.io import run_script
+from releng_tool.util.io_execute import execute
+from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.log import is_verbose
 from tests import RelengToolTestCase
 from tests import prepare_workdir

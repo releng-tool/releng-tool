@@ -4,7 +4,7 @@
 from pathlib import Path
 from releng_tool.tool import RelengTool
 from releng_tool.util.env import insert_env_path
-from releng_tool.util.io import execute
+from releng_tool.util.io_execute import execute
 from releng_tool.util.log import debug
 from releng_tool.util.win32 import find_win32_python_interpreter
 import os

@@ -3,9 +3,9 @@
 
 from releng_tool.engine.script.configure import configure as configure_script
 from releng_tool.tool.make import MAKE
-from releng_tool.util.io import execute
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import execute
 from releng_tool.util.log import err
 from releng_tool.util.log import verbose
 from releng_tool.util.string import expand

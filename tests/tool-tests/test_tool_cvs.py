@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-from releng_tool.util.io import execute
+from releng_tool.util.io_execute import execute
 from releng_tool.util.io_temp_dir import temp_dir
 from tests.support.site_tool_test import TestSiteToolBase
 import os
