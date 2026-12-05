@@ -35,7 +35,7 @@ def path_remove(path: str | bytes | os.PathLike, quiet=False) -> bool:
 
     Args:
         path: the path to remove
-        quiet (optional): whether or not to suppress output
+        quiet: whether or not to suppress output
 
     Returns:
         ``True`` if the path was removed or does not exist; ``False`` if the
