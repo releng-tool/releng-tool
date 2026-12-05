@@ -42,16 +42,15 @@ def releng_register_env_path(
     register a provided directory into the environment path
 
     .. versionadded:: 4.2
-
-    .. versionchanged:: 4.4
-
-        Added the ``force`` argument.
+    .. versionchanged:: 4.4 Added the ``force`` argument.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     This call will register a provided path into the environment path
     (``PATH``). This can be useful for registering custom paths for host
     tooling already setup in user's build environments. If ``critical`` is set
     to ``True`` and the specified directory could not be registered for any
-    reason, this call will issue a system exit (``SystemExit``).
+    reason, this call will issue a critical exit.
 
     If the provided path is already registered, the call is ignored and will
     return as if a registration was made (``True``).
@@ -63,17 +62,18 @@ def releng_register_env_path(
         releng_register_env_path(ROOT_DIR.parent / 'my-other-folder')
 
     Args:
-        dir_: the directory to register
-        critical (optional): whether or not to stop execution on failure
-        force (optional): force add even if the directory does not exist
-        prepend (optional): whether this path should be prepended
+        dir\\_: the directory to register
+        critical: whether or not to stop execution on failure
+        force: force add even if the directory does not exist
+        prepend: whether this path should be prepended
 
     Returns:
         ``True`` if the path has been registered; ``False`` if the registration
         has failed
 
     Raises:
-        SystemExit: if the registration fails with ``critical=True``
+        RelengToolCriticalException: if the registration fails with
+            ``critical=True``
     """
     success = False
 
@@ -108,24 +108,19 @@ def releng_register_python_path(
     register a provided directory into python's module search path
 
     .. versionadded:: 2.7
-    .. versionchanged:: 4.2
-
-        This call was originally named ``releng_register_path``.
-
-    .. versionchanged:: 4.2
-
-        Added the ``prepend`` argument.
-
-    .. versionchanged:: 4.4
-
-        Added the ``force`` argument.
+    .. versionchanged:: 4.2 This call was originally named
+        ``releng_register_path``.
+    .. versionchanged:: 4.2 Added the ``prepend`` argument.
+    .. versionchanged:: 4.4 Added the ``force`` argument.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     This call will register a provided path into the Python module search path
     (``sys.path``). This can be useful for situations when trying to load a
     local/relative folder containing extensions or other enhancements a
     developer wants to use/import. If ``critical`` is set to ``True`` and the
     specified directory could not be registered for any reason, this call will
-    issue a system exit (``SystemExit``).
+    issue a critical exit.
 
     If the provided path is already registered, the call is ignored and will
     return as if a registration was made (``True``).
@@ -137,17 +132,18 @@ def releng_register_python_path(
         releng_register_python_path(ROOT_DIR.parent / 'my-other-folder')
 
     Args:
-        dir_: the directory to register
-        critical (optional): whether or not to stop execution on failure
-        force (optional): force add even if the directory does not exist
-        prepend (optional): whether this path should be prepended
+        dir\\_: the directory to register
+        critical: whether or not to stop execution on failure
+        force: force add even if the directory does not exist
+        prepend: whether this path should be prepended
 
     Returns:
         ``True`` if the path has been registered; ``False`` if the registration
         has failed
 
     Raises:
-        SystemExit: if the registration fails with ``critical=True``
+        RelengToolCriticalException: if the registration fails with
+            ``critical=True``
     """
     success = False
 
