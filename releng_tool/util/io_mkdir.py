@@ -10,8 +10,12 @@ import os
 
 
 @critical_handler()
-def mkdir(dir_: str | bytes | os.PathLike, *args: str | bytes | os.PathLike,
-        **kwargs) -> Path | None:
+def mkdir(
+    dir_: str | bytes | os.PathLike,
+    *args: str | bytes | os.PathLike,
+    critical: bool = False,  # noqa: ARG001
+    quiet: bool = False,
+) -> Path | None:
     """
     ensure the provided directory exists
 
@@ -21,12 +25,14 @@ def mkdir(dir_: str | bytes | os.PathLike, *args: str | bytes | os.PathLike,
     .. versionchanged:: 1.3 Returns the created path.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided directory will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
-    Attempts to create the provided directory. If the directory already exists,
-    this method has no effect. If the directory does not exist and could not be
-    created, this method will return ``None``. Also, if an error has been
-    detected, an error message will be output to standard error (unless
-    ``quiet`` is set to ``True``).
+    Create the provided directory. If the directory already exists, this method
+    has no effect. If the directory does not exist and could not be created,
+    this method will return ``None`` when ``critical=True``. For error
+    scenarios, an error message will be pushed to the output stream (unless
+    ``quiet=True``).
 
     An example when using in the context of script helpers is as follows:
 
@@ -45,18 +51,19 @@ def mkdir(dir_: str | bytes | os.PathLike, *args: str | bytes | os.PathLike,
             log('directory was not created')
 
     Args:
-        dir_: the directory
-        *args (optional): additional components of the directory
-        **quiet (optional): whether or not to suppress output (defaults
-            to ``False``)
-        **critical (optional): whether or not to stop execution on
-            failure (defaults to ``False``)
+        dir\\_: the directory
+        *args: additional components of the directory
+        critical: whether or not to stop execution on failure
+        quiet: whether or not to suppress output
 
     Returns:
         the directory that exists; ``None`` if the directory could not
         be created
+
+    Raises:
+        RelengToolCriticalException: if the directory could not be created
+            when ``critical=True``
     """
-    quiet = kwargs.get('quiet')
 
     final_dir = Path(path_input(dir_), *map(path_input, args))
     try:
