@@ -19,7 +19,7 @@ from releng_tool.util.io_execute import execute
 from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.io_exists import path_exists
 from releng_tool.util.io_ls import ls
-from releng_tool.util.io_mkdir import mkdir
+from releng_tool.util.io_mkdir import releng_mkdir
 from releng_tool.util.io_move import path_move
 from releng_tool.util.io_move import path_move_into
 from releng_tool.util.io_path import releng_register_env_path
@@ -222,7 +222,7 @@ def prepare_script_environment(env, opts):
     env['releng_is_verbose_mode'] = is_verbose
     env['releng_join'] = os.path.join
     env['releng_ls'] = ls
-    env['releng_mkdir'] = mkdir
+    env['releng_mkdir'] = releng_mkdir
     env['releng_move'] = path_move
     env['releng_move_into'] = path_move_into
     env['releng_path'] = Path

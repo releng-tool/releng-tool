@@ -37,7 +37,7 @@ from releng_tool.util.io_copy import path_copy as releng_copy
 from releng_tool.util.io_copy import path_copy_into as releng_copy_into
 from releng_tool.util.io_exists import path_exists as releng_exists
 from releng_tool.util.io_ls import ls as releng_ls
-from releng_tool.util.io_mkdir import mkdir as releng_mkdir
+from releng_tool.util.io_mkdir import releng_mkdir as releng_mkdir
 from releng_tool.util.io_move import path_move as releng_move
 from releng_tool.util.io_move import path_move_into as releng_move_into
 from releng_tool.util.io_path import releng_register_env_path as releng_register_env_path

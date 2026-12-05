@@ -4,7 +4,7 @@
 from __future__ import annotations
 from pathlib import Path
 from releng_tool.util.critical import critical_handler
-from releng_tool.util.io_mkdir import mkdir
+from releng_tool.util.io_mkdir import releng_mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.io_remove import path_remove
 from releng_tool.util.log import err
@@ -113,7 +113,8 @@ def symlink(
     if dst_file.is_symlink():
         if not path_remove(dst_file, quiet=quiet):
             return symlink_failure(f'failed to remove symlink: {dst_file}')
-    elif base_dir and not mkdir(base_dir, quiet=quiet, critical=critical):
+    elif base_dir and \
+            not releng_mkdir(base_dir, quiet=quiet, critical=critical):
         return False
 
     if relative:

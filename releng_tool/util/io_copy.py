@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from releng_tool.util.critical import critical_handler
 from releng_tool.util.io_mkdir import mkdir
+from releng_tool.util.io_mkdir import releng_mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.io_remove import path_remove
 from releng_tool.util.log import err
@@ -238,7 +239,7 @@ def _copy_tree(src_folder: Path, dst_folder: Path, *,
             ``critical=True``
     """
 
-    if not mkdir(dst_folder, quiet=quiet, critical=critical):
+    if not releng_mkdir(dst_folder, quiet=quiet, critical=critical):
         return False
 
     for src in src_folder.iterdir():
