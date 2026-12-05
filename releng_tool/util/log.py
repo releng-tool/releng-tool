@@ -31,42 +31,51 @@ RELENG_LOG_VERBOSE_FLAG = False
 RELENG_LOG_WERROR_FLAG = False
 
 
-def log(msg: str = '', *args, end: str = '\n', expand: bool = True):
+def log(msg: str = '', *args, end: str = '\n', expand: bool = True) -> None:
     """
     log a message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
     .. versionchanged:: 2.10 Added support for ``end`` and ``expand``.
 
-    Logs a (normal) message to standard out with a trailing new line.
+    Logs a (normal) message to the output stream with a trailing new line.
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     .. code-block:: python
 
         log('this is a message')
 
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
+
     Args:
-        msg (optional): the message
+        msg: the message
         *args: an arbitrary set of positional and keyword arguments used when
             generating a formatted message
-        end (optional): the end character to print
-        expand (optional): whether the message will perform variable expansion
+        end: the end character to print
+        expand: whether the message will perform variable expansion
     """
     __log('', '', msg, *args, end=end, expand=expand)
 
 
-def debug(msg: str, *args):
+def debug(msg: str, *args) -> None:
     """
     log a debug message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
 
-    Logs a debug message to standard out with a trailing new line. By default,
-    debug messages will not be output to standard out unless the instance is
+    Logs a debug message to the output stream with a trailing new line. By
+    default, debug messages will not be logged unless the instance is
     configured with debugging enabled.
 
     .. code-block:: python
 
         debug('this is a debug message')
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     Args:
         msg: the message
@@ -77,13 +86,13 @@ def debug(msg: str, *args):
         __log('(debug) ', '\033[2m', msg, *args)
 
 
-def debug_extended(msg: str, *args):
+def debug_extended(msg: str, *args) -> None:
     """
     log an extended debug message
 
-    Logs an "extended" debug message to standard out with a trailing new line.
-    By default, extended debug messages will not be output to standard out
-    unless the instance is configured with extended debugging enabled.
+    Logs an "extended" debug message to the output stream with a trailing new
+    line. By default, extended debug messages will not be logged unless the
+    instance is configured with extended debugging enabled.
 
     Args:
         msg: the message
@@ -94,18 +103,21 @@ def debug_extended(msg: str, *args):
         __log('(debug-extended) ', '\033[2m', msg, *args)
 
 
-def err(msg: str, *args):
+def err(msg: str, *args) -> None:
     """
     log an error message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
 
-    Logs an error message to standard error with a trailing new line and (if
+    Logs an error message to the output stream with a trailing new line and (if
     enabled) a red colorization.
 
     .. code-block:: python
 
         err('this is an error message')
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     Args:
         msg: the message
@@ -115,7 +127,7 @@ def err(msg: str, *args):
     __log('(error) ', '\033[1;31m', msg, *args)
 
 
-def hint(msg: str, *args):
+def hint(msg: str, *args) -> None:
     """
     log a hint message
 
@@ -123,12 +135,15 @@ def hint(msg: str, *args):
     .. versionchanged:: 1.4 Ensure availability in script helpers.
     .. versionchanged:: 2.7 Provided message will now expand variables.
 
-    Logs a hint message to standard out with a trailing new line and (if
+    Logs a hint message to the output stream with a trailing new line and (if
     enabled) a cyan colorization.
 
     .. code-block:: python
 
         hint('this is a hint message')
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     Args:
         msg: the message
@@ -166,7 +181,7 @@ def is_colorized() -> bool:
     return not RELENG_LOG_NOCOLOR_FLAG
 
 
-def is_debug(tag: str | None = None):
+def is_debug(tag: str | None = None) -> bool:
     """
     report if the instance is configured with debug messaging
 
@@ -175,7 +190,7 @@ def is_debug(tag: str | None = None):
     Allows a caller to determine whether or not the instance is actively
     configured with debug messaging. This allow a caller to have the option to
     decide whether or not it needs to prepare a message for a ``debug`` call,
-    if the message to be built may include a performance cost.
+    if the message to be built may incur a performance cost.
 
     .. code-block:: python
 
@@ -184,7 +199,7 @@ def is_debug(tag: str | None = None):
             debug(msg)
 
     Args:
-        tag (optional): check if a provided log tag is set
+        tag: check if a provided log tag is set
 
     Returns:
         whether or not the instance is configured with debug messaging
@@ -213,7 +228,7 @@ def is_verbose(tag: str | None = None) -> bool:
             verbose(msg)
 
     Args:
-        tag (optional): check if a provided log tag is set
+        tag: check if a provided log tag is set
 
     Returns:
         whether or not the instance is configured with verbose messaging
@@ -224,18 +239,21 @@ def is_verbose(tag: str | None = None) -> bool:
     return RELENG_LOG_VERBOSE_FLAG
 
 
-def note(msg: str, *args):
+def note(msg: str, *args) -> None:
     """
     log a notification message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
 
-    Logs a notification message to standard out with a trailing new line and (if
-    enabled) an inverted colorization.
+    Logs a notification message to the output stream with a trailing new line
+    and (if enabled) an inverted colorization.
 
     .. code-block:: python
 
         note('this is a note message')
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     Args:
         msg: the message
@@ -245,18 +263,21 @@ def note(msg: str, *args):
     __log('', '\033[7m', msg, *args)
 
 
-def success(msg: str, *args):
+def success(msg: str, *args) -> None:
     """
     log a success message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
 
-    Logs a success message to standard error with a trailing new line and (if
+    Logs a success message to the output stream with a trailing new line and (if
     enabled) a green colorization.
 
     .. code-block:: python
 
         success('this is a success message')
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     Args:
         msg: the message
@@ -266,19 +287,22 @@ def success(msg: str, *args):
     __log('(success) ', '\033[1;32m', msg, *args)
 
 
-def verbose(msg: str, *args):
+def verbose(msg: str, *args) -> None:
     """
     log a verbose message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
 
-    Logs a verbose message to standard out with a trailing new line and (if
+    Logs a verbose message to the output stream with a trailing new line and (if
     enabled) an inverted colorization. By default, verbose messages will not be
-    output to standard out unless the instance is configured with verbosity.
+    logged unless the instance is configured with verbosity.
 
     .. code-block:: python
 
         verbose('this is a verbose message')
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     Args:
         msg: the message
@@ -289,18 +313,23 @@ def verbose(msg: str, *args):
         __log('(verbose) ', '\033[2m', msg, *args)
 
 
-def warn(msg: str, *args):
+def warn(msg: str, *args) -> None:
     """
     log a warning message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
-    Logs a warning message to standard error with a trailing new line and (if
+    Logs a warning message to the output stream with a trailing new line and (if
     enabled) a purple colorization.
 
     .. code-block:: python
 
         warn('this is a warning message')
+
+    The default output stream is standard output unless the runtime is
+    configured in an API mode.
 
     Args:
         msg: the message
@@ -316,7 +345,7 @@ def warn(msg: str, *args):
     __log('(warn) ', '\033[1;35m', msg, *args)
 
 
-def warn_wrap(msg: str):
+def warn_wrap(msg: str) -> str:
     """
     wrap a message with a warning color hint
 
@@ -341,8 +370,14 @@ def warn_wrap(msg: str):
     return f'{color}{msg}{post}'
 
 
-def __log(prefix: str, color: str, msg: str, *args,
-        end: str = '\n', expand: bool = True):
+def __log(
+    prefix: str,
+    color: str,
+    msg: str,
+    *args,
+    end: str = '\n',
+    expand: bool = True,
+) -> None:
     """
     utility logging method
 
@@ -354,8 +389,8 @@ def __log(prefix: str, color: str, msg: str, *args,
         msg: the message
         *args: an arbitrary set of positional and keyword arguments used when
             generating a formatted message
-        end (optional): the end character to print
-        expand (optional): whether the message will perform variable expansion
+        end: the end character to print
+        expand: whether the message will perform variable expansion
     """
     if RELENG_LOG_QUIET_FLAG:
         return
@@ -375,15 +410,16 @@ def __log(prefix: str, color: str, msg: str, *args,
     )
 
 
-def releng_log_configuration(*,
-        apimode: bool,
-        debug_: bool,
-        debug_extended: bool,
-        nocolor: bool,
-        quiet: bool,
-        verbose_: bool,
-        werror: bool,
-    ):
+def releng_log_configuration(
+    *,
+    apimode: bool,
+    debug_: bool,
+    debug_extended: bool,
+    nocolor: bool,
+    quiet: bool,
+    verbose_: bool,
+    werror: bool,
+) -> None:
     """
     configure the global logging state of the running instance
 
@@ -420,7 +456,7 @@ def releng_log_configuration(*,
     RELENG_LOG_TAGS.clear()
 
 
-def releng_log_tag(tag: str, *, remove: bool = False):
+def releng_log_tag(tag: str, *, remove: bool = False) -> None:
     """
     configure a logging tag
 
@@ -430,7 +466,7 @@ def releng_log_tag(tag: str, *, remove: bool = False):
 
     Args:
         tag: the tag to register
-        remove (optional): instead of adding a tag, remove it if set
+        remove: instead of adding a tag, remove it if set
     """
     if not remove:
         RELENG_LOG_TAGS.add(tag)
