@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.util.io_wd import FailedToPrepareWorkingDirectoryError
 from releng_tool.util.io_wd import wd
 from tests import RelengToolTestCase
 import os
@@ -68,6 +69,14 @@ class TestUtilIoWd(RelengToolTestCase):
             self.assertEqual(Path(workdir), self._fetch_cwd())
             self.assertEqual(Path(workdir), self.work_dir)
             self.assertTrue(self.test_file_name.is_file())
+
+    def test_utilio_wd_invalid(self):
+        dummy_file = self.work_dir / 'test-file'
+        dummy_file.touch()
+
+        with self.assertRaises(FailedToPrepareWorkingDirectoryError):
+            with wd(dummy_file):
+                pass
 
     def _fetch_cwd(self):
         cwd = Path.cwd()
