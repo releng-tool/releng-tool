@@ -195,7 +195,7 @@ def execute_rv(command, *args, **kwargs):
     return rv, kwargs.get('newline', '\n').join(out)
 
 
-@critical_handler()
+@critical_handler(invert=True)
 def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
         critical=True, capture=None, expand=True,
         args_str=False, ignore_stderr=False):

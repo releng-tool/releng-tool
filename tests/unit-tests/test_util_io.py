@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.tool.python import PYTHON
 from releng_tool.util.io import execute
 from releng_tool.util.io import execute_rv
@@ -24,12 +25,18 @@ class TestUtilIo(RelengToolTestCase):
         result = execute(None, quiet=True, critical=False)
         self.assertFalse(result)
 
+        with self.assertRaises(RelengToolCriticalException):
+            execute(None)
+
         rv, out = execute_rv(None)
         self.assertEqual(rv, 1)
         self.assertFalse(out)
 
         result = execute([], quiet=True, critical=False)
         self.assertFalse(result)
+
+        with self.assertRaises(RelengToolCriticalException):
+            execute([])
 
         test_cmd = [PYTHON.tool, '-c', 'print("Hello")']
         result = execute(test_cmd, quiet=True, critical=False)
@@ -49,6 +56,9 @@ class TestUtilIo(RelengToolTestCase):
 
         result = execute(['an_unknown_command'], quiet=True, critical=False)
         self.assertFalse(result)
+
+        with self.assertRaises(RelengToolCriticalException):
+            execute(['an_unknown_command'], quiet=True)
 
         rv, out = execute_rv('an_unknown_command')
         self.assertEqual(rv, 1)
