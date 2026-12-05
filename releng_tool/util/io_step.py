@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 from collections.abc import Iterator
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.file_flags import FileFlag
 from releng_tool.util.file_flags import check_file_flag
 from releng_tool.util.file_flags import process_file_flag
@@ -25,6 +26,8 @@ def step(
     invoke the scoped implementation once for a step/build
 
     .. versionadded:: 3.1
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     The following is a helper generator that aims to act like a context manager
     for invoking a step of commands once across re-invokes. This may
@@ -68,7 +71,7 @@ def step(
             # invoked only once on success
 
     If a directory cannot be detected for use of the file flag, a
-    ``FailedToPrepareStepError`` exception will be thrown.
+    ``RelengToolCriticalException`` exception will be thrown.
 
     Args:
         key: name for the file flag
@@ -76,7 +79,7 @@ def step(
         force: force run the step
 
     Raises:
-        FailedToPrepareStepError: the step context could not be prepared
+        RelengToolCriticalException: the step context could not be prepared
     """
 
     simple_key = re.sub(r'[^\w.-]', '-', key).strip('.')
@@ -124,7 +127,7 @@ def step(
         warn(f'failed to setup step file flag: {file_flag}')
 
 
-class FailedToPrepareStepError(Exception):
+class FailedToPrepareStepError(RelengToolCriticalException):
     """
     raised when a step context could not be prepared
     """

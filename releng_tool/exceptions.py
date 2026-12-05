@@ -139,7 +139,7 @@ unknown action or package: {action}{extra}
 '''.strip().format(**args))
 
 
-class RelengToolWarningAsError(RelengToolException):
+class RelengToolWarningAsError(RelengToolCriticalException):
     """
     exception thrown for a warning being triggered as an error
     """

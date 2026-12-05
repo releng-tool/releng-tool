@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.log import warn
@@ -18,6 +19,8 @@ def wd(dir_: str | bytes | os.PathLike) -> Iterator[str]:
 
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided directory will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     Moves the current context into the provided working directory ``dir``. When
     returned, the original working directory will be restored. If the provided
@@ -38,8 +41,8 @@ def wd(dir_: str | bytes | os.PathLike) -> Iterator[str]:
         dir\\_: the target working directory
 
     Raises:
-        FailedToPrepareWorkingDirectoryError: the working directory does not
-            exist and could not be created
+        RelengToolCriticalException: the working directory does not exist and
+            could not be created
     """
 
     owd = Path.cwd()
@@ -59,7 +62,7 @@ def wd(dir_: str | bytes | os.PathLike) -> Iterator[str]:
             warn(f'unable to restore original working directory: {owd}')
 
 
-class FailedToPrepareWorkingDirectoryError(Exception):
+class FailedToPrepareWorkingDirectoryError(RelengToolCriticalException):
     """
     raised when a working directory could not be prepared
     """

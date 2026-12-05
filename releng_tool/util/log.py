@@ -337,7 +337,7 @@ def warn(msg: str, *args) -> None:
             generating a formatted message
 
     Raises:
-        RelengToolWarningAsError: when warnings-are-errors is configured
+        RelengToolCriticalException: when warnings-are-errors is configured
     """
     if RELENG_LOG_WERROR_FLAG:
         raise RelengToolWarningAsError(msg.format(*args))

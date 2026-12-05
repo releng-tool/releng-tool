@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.io_remove import path_remove
@@ -27,12 +28,14 @@ def temp_dir(
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.2 Add support for ``*args`` and ``wd``.
     .. versionchanged:: 2.7 Provided directory will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     Creates a temporary directory in the provided directory ``dir_`` (or system
     default, is not provided). This is a context-supported call and will
     automatically remove the directory when completed. If the provided
     directory does not exist, it will be created. If the directory could not be
-    created, an ``FailedToPrepareBaseDirectoryError`` exception will be thrown.
+    created, a ``RelengToolCriticalException`` exception will be thrown.
 
     An example when using in the context of script helpers is as follows:
 
@@ -70,7 +73,7 @@ def temp_dir(
         wd: whether to use the temporary directory as the working directory
 
     Raises:
-        FailedToPrepareBaseDirectoryError: the base directory does not exist and
+        RelengToolCriticalException: the base directory does not exist and
             could not be created
     """
 
@@ -96,7 +99,7 @@ def temp_dir(
                      '    {}', tmp_dir, e)
 
 
-class FailedToPrepareBaseDirectoryError(Exception):
+class FailedToPrepareBaseDirectoryError(RelengToolCriticalException):
     """
     raised when a base directory could not be prepared
     """
