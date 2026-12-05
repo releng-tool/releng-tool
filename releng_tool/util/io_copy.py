@@ -15,9 +15,15 @@ import os
 
 
 @critical_handler()
-def path_copy(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
-    *, quiet: bool = False, critical: bool = True, dst_dir: bool | None = None,
-    nested: bool = False) -> bool:
+def path_copy(
+    src: str | bytes | os.PathLike,
+    dst: str | bytes | os.PathLike,
+    *,
+    critical: bool = True,
+    dst_dir: bool | None = None,
+    nested: bool = False,
+    quiet: bool = False,
+) -> bool:
     """
     copy a file or directory into a target file or directory
 
@@ -25,6 +31,8 @@ def path_copy(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
     .. versionchanged:: 1.4 Add support for ``nested``.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided paths will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     This call will attempt to copy a provided file, directory's contents or
     directory itself (if ``nested`` is ``True``); defined by ``src`` into a
@@ -36,7 +44,7 @@ def path_copy(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
     copied, an error message will be output to standard error (unless ``quiet``
     is set to ``True``). If ``critical`` is set to ``True`` and the specified
     file/directory could not be copied for any reason, this call will issue a
-    system exit (``SystemExit``).
+    critical exit.
 
     An example when using in the context of script helpers is as follows:
 
@@ -63,17 +71,18 @@ def path_copy(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
     Args:
         src: the source directory or file
         dst: the destination directory or file\\* (\\*if ``src`` is a file)
-        quiet (optional): whether or not to suppress output
-        critical (optional): whether or not to stop execution on failure
-        dst_dir (optional): force hint that the destination is a directory
-        nested (optional): nest a source directory into the destination
+        critical: whether or not to stop execution on failure
+        dst_dir: force hint that the destination is a directory
+        nested: nest a source directory into the destination
+        quiet: whether or not to suppress output
 
     Returns:
         ``True`` if the copy has completed with no error; ``False`` if the copy
         has failed
 
     Raises:
-        SystemExit: if the copy operation fails with ``critical=True``
+        RelengToolCriticalException: if the copy operation fails with
+            ``critical=True``
     """
     success = False
     errmsg = None
@@ -137,9 +146,14 @@ def path_copy(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
     return success
 
 
-def path_copy_into(src: str | bytes | os.PathLike,
-    dst: str | bytes | os.PathLike, *, quiet: bool = False,
-    critical: bool = True, nested: bool = False) -> bool:
+def path_copy_into(
+    src: str | bytes | os.PathLike,
+    dst: str | bytes | os.PathLike,
+    *,
+    critical: bool = True,
+    nested: bool = False,
+    quiet: bool = False,
+) -> bool:
     """
     copy a file or directory into a target directory
 
@@ -147,6 +161,8 @@ def path_copy_into(src: str | bytes | os.PathLike,
     .. versionchanged:: 1.4 Add support for ``nested``.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided paths will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     This call will attempt to copy a provided file, directory's contents or
     directory itself (if ``nested`` is ``True``); defined by ``src`` into a
@@ -155,7 +171,7 @@ def path_copy_into(src: str | bytes | os.PathLike,
     directory could not be copied, an error message will be output to
     standard error (unless ``quiet`` is set to ``True``). If ``critical``
     is set to ``True`` and the specified file/directory could not be copied
-    for any reason, this call will issue a system exit (``SystemExit``).
+    for any reason, this call will issue a critical exit.
 
     An example when using in the context of script helpers is as follows:
 
@@ -182,16 +198,17 @@ def path_copy_into(src: str | bytes | os.PathLike,
     Args:
         src: the source directory or file
         dst: the destination directory
-        quiet (optional): whether or not to suppress output
-        critical (optional): whether or not to stop execution on failure
-        nested (optional): nest a source directory into the destination
+        critical: whether or not to stop execution on failure
+        nested: nest a source directory into the destination
+        quiet: whether or not to suppress output
 
     Returns:
         ``True`` if the copy has completed with no error; ``False`` if the copy
         has failed
 
     Raises:
-        SystemExit: if the copy operation fails with ``critical=True``
+        RelengToolCriticalException: if the copy operation fails with
+            ``critical=True``
     """
 
     return path_copy(src, dst, quiet=quiet, critical=critical, dst_dir=True,
@@ -209,15 +226,16 @@ def _copy_tree(src_folder: Path, dst_folder: Path, *,
     Args:
         src_folder: the source directory or file
         dst_folder: the destination directory
-        quiet (optional): whether to suppress output
-        critical (optional): whether to stop execution on failure
+        quiet: whether to suppress output
+        critical: whether to stop execution on failure
 
     Returns:
         ``True`` if the copy has completed with no error; ``False`` if the copy
         has failed
 
     Raises:
-        SystemExit: if the tree copy fails with ``critical=True``
+        RelengToolCriticalException: if the tree copy fails with
+            ``critical=True``
     """
 
     if not mkdir(dst_folder, quiet=quiet, critical=critical):
