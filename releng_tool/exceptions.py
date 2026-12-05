@@ -4,17 +4,6 @@
 class RelengToolException(Exception):
     """
     base exception for all non-critical custom releng-tool exceptions
-
-    This is a base exception used for all non-critical releng-tool exceptions.
-
-    An example when using in the context of script helpers is as follows:
-
-    .. code-block:: python
-
-        try:
-            # invoking a releng-tool call that might throw an exception
-        except RelengToolException:
-            # handle the exception case
     """
 
 

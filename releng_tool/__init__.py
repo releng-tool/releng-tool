@@ -26,7 +26,6 @@ __version__ = '4.3.0'
 from os.path import join as releng_join
 from pathlib import Path as releng_path
 from releng_tool.exceptions import RelengToolCriticalException as RelengToolCriticalException
-from releng_tool.exceptions import RelengToolException as RelengToolException
 from releng_tool.support import releng_include as releng_include
 from releng_tool.support import require_version as releng_require_version
 from releng_tool.util import global_define as releng_define
