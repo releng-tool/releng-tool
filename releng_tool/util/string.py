@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import Any
 import os
 import re
 
 
-def expand(obj, kv=None):
+def expand(
+    obj: Any,
+    kv: Mapping[str, str] | None = None,
+) -> Any:
     """
     perform variable expansion on strings
 
@@ -37,11 +41,15 @@ def expand(obj, kv=None):
 
     Args:
         obj: the object
-        kv (optional): key-values pairs to use
+        kv: key-values pairs to use
 
     Returns:
         the expanded object
     """
+
+    final_kv: Mapping[str, str]
+    rv: Any
+
     if isinstance(obj, str):
         try:
             idx = obj.index('$')
