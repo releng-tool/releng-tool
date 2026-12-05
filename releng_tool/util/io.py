@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from collections.abc import Mapping
 from pathlib import Path
 from releng_tool.support import releng_script_envs
 from releng_tool.util.critical import critical_handler
@@ -16,6 +17,7 @@ from releng_tool.util.log import warn
 from releng_tool.util.string import expand as expand_util
 from runpy import run_path
 from shlex import quote
+from typing import cast
 import io
 import os
 import subprocess
@@ -35,15 +37,29 @@ MULTIPART_EXTENSIONS = [
 ]
 
 
-def execute(args, cwd=None, env=None, env_update=None, quiet=None,
-        critical=True, poll=False, capture=None, expand=True,
-        args_str=False, ignore_stderr=False):
+def execute(
+    args: str | list[str],
+    *,
+    args_str: bool = False,
+    capture: list[str] | None = None,
+    critical: bool = True,
+    cwd: str | bytes | os.PathLike | None = None,
+    env: Mapping[str, str] | None = None,
+    env_update: Mapping[str, str] | None = None,
+    expand: bool = True,
+    ignore_stderr: bool = False,
+    poll: bool = False,
+    quiet: bool | None = None,
+) -> bool:
     """
     execute the provided command/arguments
 
     .. versionchanged:: 1.13 Add support for ``expand``.
     .. versionchanged:: 1.14 Add support for ``args_str``.
     .. versionchanged:: 2.0 Add support for ``ignore_stderr``.
+    .. versionchanged:: 4.4 All optional arguments are now keyword arguments.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     Runs the command described by ``args`` until completion. A caller can adjust
     the working directory of the executed command by explicitly setting the
@@ -68,8 +84,8 @@ def execute(args, cwd=None, env=None, env_update=None, quiet=None,
     instead of the original environment of the caller.
 
     If ``critical`` is set to ``True`` and the execution fails for any reason,
-    this call will issue a system exit (``SystemExit``). By default, the
-    critical flag is enabled (i.e. ``critical=True``).
+    this call will issue a critical exit. By default, the critical flag is
+    enabled (``critical=True``).
 
     A caller may wish to capture the provided output from a process for
     examination. If a list is provided in the call argument ``capture``, the
@@ -83,25 +99,24 @@ def execute(args, cwd=None, env=None, env_update=None, quiet=None,
 
     Args:
         args: the list of arguments to execute
-        cwd (optional): working directory to use
-        env (optional): environment variables to use for the process
-        env_update (optional): environment variables to append for the process
-        quiet (optional): whether or not to suppress output (defaults to
-            ``False``)
-        critical (optional): whether or not to stop execution on failure
-            (defaults to ``True``)
-        poll (optional): obsolete/ignored argument
-        capture (optional): list to capture output into
-        expand (optional): perform variable expansion on arguments
-        args_str (optional): invoke arguments as a single string
-        ignore_stderr (optional): ignore any stderr output
+        args_str: invoke arguments as a single string
+        capture: list to capture output into
+        critical: whether or not to stop execution on failure
+        cwd: working directory to use
+        env: environment variables to use for the process
+        env_update: environment variables to append for the process
+        expand: perform variable expansion on arguments
+        ignore_stderr: ignore any stderr output
+        poll: obsolete/ignored argument
+        quiet: whether or not to suppress output
 
     Returns:
         ``True`` if the execution has completed with no error; ``False`` if the
         execution has failed
 
     Raises:
-        SystemExit: if the execution operation fails with ``critical=True``
+        RelengToolCriticalException: if the execution operation fails with
+            ``critical=True``
     """
 
     if poll:
@@ -109,20 +124,29 @@ def execute(args, cwd=None, env=None, env_update=None, quiet=None,
 
     rv = _execute(
         args,
+        args_str=args_str,
         capture=capture,
         critical=critical,
         cwd=cwd,
         env=env,
         env_update=env_update,
         expand=expand,
-        quiet=quiet,
-        args_str=args_str,
         ignore_stderr=ignore_stderr,
+        quiet=quiet,
     )
     return rv == 0
 
-
-def execute_rv(command, *args, **kwargs):
+def execute_rv(
+    command: str,
+    *args: str,
+    args_str: bool = False,
+    cwd: str | bytes | os.PathLike | None = None,
+    env: Mapping[str, str] | None = None,
+    env_update: Mapping[str, str] | None = None,
+    expand: bool = True,
+    ignore_stderr: bool = False,
+    newline: str = '\n',
+) -> tuple[int, str]:
     """
     execute the provided command/arguments
 
@@ -143,7 +167,7 @@ def execute_rv(command, *args, **kwargs):
     .. code-block:: python
 
         rv, out = releng_execute_rv('echo', '1', '2', '3')
-        # rv: 1
+        # rv: 0
         # out: 1 2 3
 
     The environment variables used on execution can be manipulated in two ways.
@@ -167,39 +191,49 @@ def execute_rv(command, *args, **kwargs):
 
     Args:
         command: the command to invoke
-        *args (optional): arguments to add to the command
-        **cwd: working directory to use
-        **env: environment variables to use for the process
-        **env_update: environment variables to append for the process
-        **expand: perform variable expansion on arguments
-        **args_str: invoke arguments as a single string
-        **ignore_stderr: ignore any stderr output
-        **newline: newline value to use or defaults to ``\\n``
+        *args: arguments to add to the command
+        args_str: invoke arguments as a single string
+        cwd: working directory to use
+        env: environment variables to use for the process
+        env_update: environment variables to append for the process
+        expand: perform variable expansion on arguments
+        ignore_stderr: ignore any stderr output
+        newline: newline value to use or defaults to ``\\n``
 
     Returns:
         the return code and output of the execution request
     """
 
-    out = []
+    out: list[str] = []
     rv = _execute(
         [command, *list(args)],
+        args_str=args_str,
         capture=out,
         critical=False,
-        cwd=kwargs.get('cwd'),
-        env=kwargs.get('env'),
-        env_update=kwargs.get('env_update'),
-        expand=kwargs.get('expand', True),
-        args_str=kwargs.get('args_str'),
-        ignore_stderr=kwargs.get('ignore_stderr'),
+        cwd=cwd,
+        env=env,
+        env_update=env_update,
+        expand=expand,
+        ignore_stderr=ignore_stderr,
         quiet=True,
     )
-    return rv, kwargs.get('newline', '\n').join(out)
+    return rv, newline.join(out)
 
 
 @critical_handler(invert=True)
-def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
-        critical=True, capture=None, expand=True,
-        args_str=False, ignore_stderr=False):
+def _execute(
+    args: str | list[str],
+    *,
+    args_str: bool = False,
+    capture: list[str] | None = None,
+    critical: bool = True,
+    cwd: str | bytes | os.PathLike | None = None,
+    env: Mapping[str, str] | None = None,
+    env_update: Mapping[str, str] | None = None,
+    expand: bool = True,
+    ignore_stderr: bool = False,
+    quiet: bool | None = None,
+) -> int:
     """
     execute the provided command/arguments
 
@@ -223,8 +257,8 @@ def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
     instead of the original environment of the caller.
 
     If ``critical`` is set to ``True`` and the execution fails for any reason,
-    this call will issue a system exit (``SystemExit``). By default, the
-    critical flag is enabled (i.e. ``critical=True``).
+    this call will issue a critical exit. By default, the critical flag is
+    enabled (``critical=True``).
 
     A caller may wish to capture the provided output from a process for
     examination. If a list is provided in the call argument ``capture``, the
@@ -232,23 +266,22 @@ def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
 
     Args:
         args: the list of arguments to execute
-        cwd (optional): working directory to use
-        env (optional): environment variables to use for the process
-        env_update (optional): environment variables to append for the process
-        quiet (optional): whether or not to suppress output (defaults to
-            ``False``)
-        critical (optional): whether or not to stop execution on failure
-            (defaults to ``True``)
-        capture (optional): list to capture output into
-        expand (optional): perform variable expansion on arguments
-        args_str (optional): invoke arguments as a single string
-        ignore_stderr (optional): ignore any stderr output
+        args_str: invoke arguments as a single string
+        capture: list to capture output into
+        critical: whether or not to stop execution on failure
+        cwd: working directory to use
+        env: environment variables to use for the process
+        env_update: environment variables to append for the process
+        expand: perform variable expansion on arguments
+        ignore_stderr: ignore any stderr output
+        quiet: whether or not to suppress output
 
     Returns:
         the return code of the execution request
 
     Raises:
-        SystemExit: if the execution operation fails with ``critical=True``
+        RelengToolCriticalException: if the execution operation fails with
+            ``critical=True``
     """
 
     # flexible execute request
@@ -320,7 +353,8 @@ def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
                 stderr=stderr,
                 stdout=subprocess.PIPE,
             )
-            buffered_stdout = io.BufferedReader(proc.stdout)
+            assert proc.stdout is not None
+            buffered_stdout = io.BufferedReader(cast(io.RawIOBase, proc.stdout))
 
             line = bytearray()
             while True:
@@ -514,7 +548,7 @@ def prepare_definitions(defs, prefix=None):
 
     Args:
         defs: the arguments to process
-        prefix (optional): prefix value to prefix each definition
+        prefix: prefix value to prefix each definition
 
     Returns:
         list of arguments
@@ -583,9 +617,9 @@ def run_script(script, globals_, subject=None, catch=True, ignore=None):
     Args:
         script: the script
         globals_: dictionary to pre-populate script's globals
-        subject (optional): subject value to enhance a final error message
-        catch (optional): whether or not to catch any exceptions
-        ignore (optional): exceptions to not catch
+        subject: subject value to enhance a final error message
+        catch: whether or not to catch any exceptions
+        ignore: exceptions to not catch
 
     Returns:
         resulting globals module; ``None`` if an execution error occurs
