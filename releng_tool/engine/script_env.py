@@ -6,6 +6,8 @@ from releng_tool import __version__ as releng_version
 from releng_tool.defs import DEFAULT_ENTRY
 from releng_tool.defs import GlobalAction
 from releng_tool.defs import PkgAction
+from releng_tool.exceptions import RelengToolCriticalException
+from releng_tool.exceptions import RelengToolException
 from releng_tool.support import releng_include
 from releng_tool.support import require_version
 from releng_tool.util import global_define
@@ -199,6 +201,8 @@ def prepare_script_environment(env, opts):
             env_['RELENG_VERBOSE'] = True
 
     # utility methods (if adjusting, see also `releng_tool.__init__`)
+    env['RelengToolCriticalException'] = RelengToolCriticalException
+    env['RelengToolException'] = RelengToolException
     env['debug'] = debug
     env['err'] = err
     env['hint'] = hint
