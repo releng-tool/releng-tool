@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from collections.abc import Iterator
 from releng_tool.util.file_flags import FileFlag
 from releng_tool.util.file_flags import check_file_flag
 from releng_tool.util.file_flags import process_file_flag
@@ -14,8 +15,12 @@ import os
 import re
 
 
-def step(key: str, *, force: bool | None = None,
-        dir_: str | bytes | os.PathLike | None = None):
+def step(
+    key: str,
+    *,
+    dir_: str | bytes | os.PathLike | None = None,
+    force: bool | None = None,
+) -> Iterator[None]:
     """
     invoke the scoped implementation once for a step/build
 
@@ -67,8 +72,8 @@ def step(key: str, *, force: bool | None = None,
 
     Args:
         key: name for the file flag
-        force (optional): force run the step
-        dir_ (optional): the directory to store the file flag
+        dir\\_: the directory to store the file flag
+        force: force run the step
 
     Raises:
         FailedToPrepareStepError: the step context could not be prepared
