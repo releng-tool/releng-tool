@@ -7,8 +7,10 @@ from releng_tool.util.io_path import path_input
 import os
 
 
-def path_exists(path: str | bytes | os.PathLike,
-        *args: str | bytes | os.PathLike) -> bool:
+def path_exists(
+    path: str | bytes | os.PathLike,
+    *args: str | bytes | os.PathLike,
+) -> bool:
     """
     return whether or not the path exists
 
@@ -27,9 +29,19 @@ def path_exists(path: str | bytes | os.PathLike,
         else:
             log('the file does not exist')
 
+    The path can be provided in parts. For example, to check for a file under
+    ``my-folder/my-file``, the following could be used:
+
+    .. code-block:: python
+
+        if releng_exists('my-folder', 'my-file'):
+            log('the file exists')
+        else:
+            log('the file does not exist')
+
     Args:
         path: the path
-        *args (optional): additional components of the file
+        *args: additional components of the path
 
     Returns:
         ``True`` if the path exists; ``False`` otherwise
