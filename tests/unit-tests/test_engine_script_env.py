@@ -11,6 +11,7 @@ from tests import RelengToolTestCase
 import ast
 import os
 import platform
+import types
 
 
 class TestEngineScriptEnv(RelengToolTestCase):
@@ -455,7 +456,7 @@ class TestEngineScriptEnv(RelengToolTestCase):
         self.assertIn('ROOT_DIR', env)
         self.assertEqual(env['ROOT_DIR'], 'example-root-path')
 
-    def test_engine_scriptenv_verify_utility_methods(self):
+    def test_engine_scriptenv_verify_utility_helpers(self):
         # prepare a script environment
         env = {}
         prepare_script_environment(env, self.opts)
@@ -466,6 +467,7 @@ class TestEngineScriptEnv(RelengToolTestCase):
         self.assertTrue(rtm.is_file())
 
         # read this file and extract all import aliases
+        names = set()
         rtm_contents = rtm.read_text()
         tree = ast.parse(rtm_contents)
         for node in ast.walk(tree):
@@ -477,3 +479,11 @@ class TestEngineScriptEnv(RelengToolTestCase):
                 self.assertIsNotNone(
                     alias.asname, f'missing as for {alias.name}')
                 self.assertIn(alias.asname, env)
+                names.add(alias.asname)
+
+        # check the reverse
+        for k, v in env.items():
+            if isinstance(v, type) and issubclass(v, BaseException):
+                self.assertIn(k, names)
+            elif isinstance(v, types.FunctionType):
+                self.assertIn(k, names)
