@@ -12,10 +12,15 @@ import os
 
 
 @critical_handler()
-def symlink(target: str | bytes | os.PathLike,
-        link_path: str | bytes | os.PathLike, *,
-        quiet: bool = False, critical: bool = True,
-        lpd: bool = False, relative: bool = True) -> bool:
+def symlink(
+    target: str | bytes | os.PathLike,
+    link_path: str | bytes | os.PathLike,
+    *,
+    critical: bool = True,
+    lpd: bool = False,
+    quiet: bool = False,
+    relative: bool = True,
+) -> bool:
     """
     create a symbolic link to a target at a provided link path
 
@@ -27,6 +32,8 @@ def symlink(target: str | bytes | os.PathLike,
     .. versionadded:: 1.4
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided paths will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     This call will attempt to create a symbolic link to a ``target`` path.
     A provided ``link_path`` determines where the symbolic link will be
@@ -70,17 +77,18 @@ def symlink(target: str | bytes | os.PathLike,
     Args:
         target: the source path to link to
         link_path: the symbolic link path
-        quiet (optional): whether to suppress output
-        critical (optional): whether to stop execution on failure
-        lpd (optional): hint that the link is a directory to create in
-        relative (optional): whether to build a relative link
+        critical: whether to stop execution on failure
+        lpd: hint that the link is a directory to create in
+        quiet: whether to suppress output
+        relative: whether to build a relative link
 
     Returns:
         ``True`` if the symbolic link has been created; ``False`` if the
         symbolic link could not be created
 
     Raises:
-        SystemExit: if the symbolic link operation fails with ``critical=True``
+        RelengToolCriticalException: if the symbolic link operation fails
+            with ``critical=True``
     """
 
     def symlink_failure(msg):
