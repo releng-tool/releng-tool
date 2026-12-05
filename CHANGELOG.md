@@ -3,6 +3,8 @@
 - **(note)** Support for Python 3.10 (EOL) has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_CONFIG` has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_SCRIPTS` has been dropped
+- Ensure Python import library cache is cleared after installing host packages
+- Expose releng-tool base exceptions in imports/script environments
 - Fixed broken staging/target sub-directory path helpers in Windows
 - Improve support processing Cargo package definitions
 - Introduce the `RELENG_INPUT_ACTION` environment/script variable
