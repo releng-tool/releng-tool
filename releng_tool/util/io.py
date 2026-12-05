@@ -85,7 +85,7 @@ def execute(
 
     If ``critical`` is set to ``True`` and the execution fails for any reason,
     this call will issue a critical exit. By default, the critical flag is
-    enabled (``critical=True``).
+    enabled (``critical=True``) which differs from ``releng_execute_rv``.
 
     A caller may wish to capture the provided output from a process for
     examination. If a list is provided in the call argument ``capture``, the
@@ -140,6 +140,7 @@ def execute_rv(
     command: str,
     *args: str,
     args_str: bool = False,
+    critical: bool = False,
     cwd: str | bytes | os.PathLike | None = None,
     env: Mapping[str, str] | None = None,
     env_update: Mapping[str, str] | None = None,
@@ -156,11 +157,16 @@ def execute_rv(
     .. versionchanged:: 2.0 Add support for ``ignore_stderr``.
     .. versionchanged:: 3.1 Correct support for expansion by default.
     .. versionchanged:: 3.1 Add support for ``newline``.
+    .. versionchanged:: 4.4 Add support for ``critical``.
 
     Runs the command ``command`` with provided ``args`` until completion. A
     caller can adjust the working directory of the executed command by
     explicitly setting the directory in ``cwd``. The execution request will
     return the command's return code as well as any captured output.
+
+    If ``critical`` is set to ``True`` and the execution fails for any reason,
+    this call will issue a critical exit. By default, the critical flag is
+    disabled (``critical=False``) which differs from ``releng_execute``.
 
     An example when using in the context of script helpers is as follows:
 
@@ -193,6 +199,7 @@ def execute_rv(
         command: the command to invoke
         *args: arguments to add to the command
         args_str: invoke arguments as a single string
+        critical: whether or not to stop execution on failure
         cwd: working directory to use
         env: environment variables to use for the process
         env_update: environment variables to append for the process
@@ -202,6 +209,10 @@ def execute_rv(
 
     Returns:
         the return code and output of the execution request
+
+    Raises:
+        RelengToolCriticalException: if the execution operation fails with
+            ``critical=True``
     """
 
     out: list[str] = []
@@ -209,7 +220,7 @@ def execute_rv(
         [command, *list(args)],
         args_str=args_str,
         capture=out,
-        critical=False,
+        critical=critical,
         cwd=cwd,
         env=env,
         env_update=env_update,
