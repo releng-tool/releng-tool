@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from pathlib import Path
-from releng_tool.util.critical import raise_for_critical
+from releng_tool.util.critical import critical_handler
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.io_remove import path_remove
@@ -11,6 +11,7 @@ from releng_tool.util.log import err
 import os
 
 
+@critical_handler()
 def symlink(target: str | bytes | os.PathLike,
         link_path: str | bytes | os.PathLike, *,
         quiet: bool = False, critical: bool = True,
@@ -86,8 +87,6 @@ def symlink(target: str | bytes | os.PathLike,
         if not quiet:
             err('unable to create symbolic link\n'
                 '    {}', msg)
-
-        raise_for_critical(critical)
         return False
 
     link_path_entry = path_input(link_path)

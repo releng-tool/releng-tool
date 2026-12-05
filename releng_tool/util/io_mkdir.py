@@ -3,12 +3,13 @@
 
 from __future__ import annotations
 from pathlib import Path
-from releng_tool.util.critical import raise_for_critical
+from releng_tool.util.critical import critical_handler
 from releng_tool.util.io_path import path_input
 from releng_tool.util.log import err
 import os
 
 
+@critical_handler()
 def mkdir(dir_: str | bytes | os.PathLike, *args: str | bytes | os.PathLike,
         **kwargs) -> Path | None:
     """
@@ -56,7 +57,6 @@ def mkdir(dir_: str | bytes | os.PathLike, *args: str | bytes | os.PathLike,
         be created
     """
     quiet = kwargs.get('quiet')
-    critical = kwargs.get('critical')
 
     final_dir = Path(path_input(dir_), *map(path_input, args))
     try:
@@ -65,7 +65,6 @@ def mkdir(dir_: str | bytes | os.PathLike, *args: str | bytes | os.PathLike,
         if not quiet:
             err('unable to create directory: {}\n'
                 '    {}', final_dir, e)
-        raise_for_critical(critical)
         return None
 
     return final_dir

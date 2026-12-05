@@ -4,7 +4,7 @@
 from __future__ import annotations
 from pathlib import Path
 from releng_tool.support import releng_script_envs
-from releng_tool.util.critical import raise_for_critical
+from releng_tool.util.critical import critical_handler
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import is_debug
@@ -195,6 +195,7 @@ def execute_rv(command, *args, **kwargs):
     return rv, kwargs.get('newline', '\n').join(out)
 
 
+@critical_handler()
 def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
         critical=True, capture=None, expand=True,
         args_str=False, ignore_stderr=False):
@@ -366,9 +367,6 @@ def _execute(args, cwd=None, env=None, env_update=None, quiet=None,
         if critical:
             cmd_str = cmd_args_to_str(args) if args else '<empty>'
             err('failed to issue command ({}): {}', rv, cmd_str)
-
-            # trigger a hard stop
-            raise_for_critical()
         elif args:
             debug('failed to issue last command ({})', rv)
         else:

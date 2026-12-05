@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from pathlib import Path
-from releng_tool.util.critical import raise_for_critical
+from releng_tool.util.critical import critical_handler
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
@@ -30,8 +30,14 @@ def path_input(path: str | bytes | os.PathLike) -> Path:
     return Path(expand(os.fsdecode(path)))
 
 
-def releng_register_env_path(dir_: str | bytes | os.PathLike,
-        *, critical: bool = True, force: bool = False, prepend: bool = False):
+@critical_handler()
+def releng_register_env_path(
+    dir_: str | bytes | os.PathLike,
+    *,
+    critical: bool = True,  # noqa: ARG001
+    force: bool = False,
+    prepend: bool = False,
+):
     """
     register a provided directory into the environment path
 
@@ -87,12 +93,17 @@ def releng_register_env_path(dir_: str | bytes | os.PathLike,
         err('unable to register missing directory into module search path\n'
             f'    {path}')
 
-    raise_for_critical(not success and critical)
     return success
 
 
-def releng_register_python_path(dir_: str | bytes | os.PathLike,
-        *, critical: bool = True, force: bool = False, prepend: bool = False):
+@critical_handler()
+def releng_register_python_path(
+    dir_: str | bytes | os.PathLike,
+    *,
+    critical: bool = True,  # noqa: ARG001
+    force: bool = False,
+    prepend: bool = False,
+):
     """
     register a provided directory into python's module search path
 
@@ -154,5 +165,4 @@ def releng_register_python_path(dir_: str | bytes | os.PathLike,
         err('unable to register missing directory into module search path\n'
             f'    {path}')
 
-    raise_for_critical(not success and critical)
     return success

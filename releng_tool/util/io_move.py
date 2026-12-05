@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from pathlib import Path
-from releng_tool.util.critical import raise_for_critical
+from releng_tool.util.critical import critical_handler
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.io_remove import path_remove
@@ -13,9 +13,16 @@ import os
 import stat
 
 
-def path_move(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
-    *, quiet: bool = False, critical: bool = True, dst_dir: bool | None = None,
-    nested: bool = False) -> bool:
+@critical_handler()
+def path_move(
+    src: str | bytes | os.PathLike,
+    dst: str | bytes | os.PathLike,
+    *,
+    quiet: bool = False,
+    critical: bool = True,  # noqa: ARG001
+    dst_dir: bool | None = None,
+    nested: bool = False,
+) -> bool:
     """
     move a file or directory into a target file or directory
 
@@ -96,7 +103,6 @@ def path_move(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
         if not quiet:
             err('unable to move source contents to target location\n'
                 '    attempt to move directory into a child subdirectory')
-        raise_for_critical(critical)
         return False
 
     if success:
@@ -114,7 +120,6 @@ def path_move(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
                 err('unable to move source contents to target location\n'
                     '    {}', e)
 
-    raise_for_critical(not success and critical)
     return success
 
 

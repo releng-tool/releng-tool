@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 from pathlib import Path
-from releng_tool.util.critical import raise_for_critical
+from releng_tool.util.critical import critical_handler
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.io_remove import path_remove
@@ -14,6 +14,7 @@ from shutil import copystat
 import os
 
 
+@critical_handler()
 def path_copy(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
     *, quiet: bool = False, critical: bool = True, dst_dir: bool | None = None,
     nested: bool = False) -> bool:
@@ -133,7 +134,6 @@ def path_copy(src: str | bytes | os.PathLike, dst: str | bytes | os.PathLike,
         err('unable to copy source contents to target location\n'
             '    {}', errmsg)
 
-    raise_for_critical(not success and critical)
     return success
 
 
