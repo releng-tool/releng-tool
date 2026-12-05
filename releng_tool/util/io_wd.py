@@ -45,6 +45,7 @@ def wd(dir_: str | bytes | os.PathLike) -> Iterator[str]:
     owd = Path.cwd()
 
     target_dir = path_input(dir_)
+
     if not mkdir(target_dir):
         raise FailedToPrepareWorkingDirectoryError(target_dir)
 
