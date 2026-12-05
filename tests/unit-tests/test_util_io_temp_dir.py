@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.util.io_temp_dir import FailedToPrepareBaseDirectoryError
 from releng_tool.util.io_temp_dir import temp_dir
 from tests import RelengToolTestCase
 import os
@@ -26,6 +27,14 @@ class TestUtilIoTempDir(RelengToolTestCase):
             self.assertIn(base_dir, new_dir.parents)
 
         self.assertFalse(new_dir.is_dir())
+
+    def test_utilio_tempdir_error(self):
+        dummy_file = self.work_dir / 'test-file'
+        dummy_file.touch()
+
+        with self.assertRaises(FailedToPrepareBaseDirectoryError):
+            with temp_dir(dummy_file):
+                pass
 
     def test_utilio_tempdir_expanded_encoded(self):
         base_dir = self.work_dir / 'base-dir'
