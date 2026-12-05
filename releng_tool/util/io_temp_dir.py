@@ -8,7 +8,7 @@ from pathlib import Path
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_path import path_input
 from releng_tool.util.io_remove import path_remove
-from releng_tool.util.io_wd import wd
+from releng_tool.util.io_wd import wd as work_dir
 from releng_tool.util.log import warn
 import errno
 import os
@@ -16,13 +16,16 @@ import tempfile
 
 
 @contextmanager
-def temp_dir(dir_: str | bytes | os.PathLike | None = None,
-        *args: str | bytes | os.PathLike, **kwargs) -> Iterator[str]:
+def temp_dir(
+    dir_: str | bytes | os.PathLike | None = None,
+    *args: str | bytes | os.PathLike,
+    wd: bool = False,
+) -> Iterator[str]:
     """
     generate a context-supported temporary directory
 
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
-    .. versionchanged:: 2.2 Add support for ``*args`` and ``**wd``.
+    .. versionchanged:: 2.2 Add support for ``*args`` and ``wd``.
     .. versionchanged:: 2.7 Provided directory will now expand variables.
 
     Creates a temporary directory in the provided directory ``dir_`` (or system
@@ -38,8 +41,7 @@ def temp_dir(dir_: str | bytes | os.PathLike | None = None,
         with releng_tmpdir() as dir_:
             log(dir_)
 
-    An example of a temporary directory being configured as the working
-    directory:
+    To use the temporary directory as the working directory:
 
     .. code-block:: python
 
@@ -48,10 +50,24 @@ def temp_dir(dir_: str | bytes | os.PathLike | None = None,
 
         # invoked in original working directory
 
+    To create a temporary directory inside a base folder:
+
+    .. code-block:: python
+
+        with releng_tmpdir(OUTPUT_DIR) as dir_:
+            log(dir_)
+
+    The base directory can also be provided in parts:
+
+    .. code-block:: python
+
+        with releng_tmpdir(OUTPUT_DIR, 'sub-folder') as dir_:
+            log(dir_)
+
     Args:
-        dir_ (optional): the directory to create the temporary directory in
-        **wd (optional): whether to use the temporary directory as the
-                          working directory (defaults to ``False``)
+        dir\\_: the directory path to create the temporary directory in
+        *args: additional components of the directory path
+        wd: whether to use the temporary directory as the working directory
 
     Raises:
         FailedToPrepareBaseDirectoryError: the base directory does not exist and
@@ -66,8 +82,8 @@ def temp_dir(dir_: str | bytes | os.PathLike | None = None,
 
     tmp_dir = tempfile.mkdtemp(prefix='.releng-tmp-', dir=base_dir)
     try:
-        if kwargs.get('wd'):
-            with wd(tmp_dir):
+        if wd:
+            with work_dir(tmp_dir):
                 yield tmp_dir
         else:
             yield tmp_dir
