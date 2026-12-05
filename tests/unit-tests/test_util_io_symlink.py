@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.io_symlink import symlink
 from releng_tool.util.io_temp_dir import temp_dir
 from tests import RelengToolTestCase
@@ -75,7 +76,7 @@ class TestUtilIoSymlink(RelengToolTestCase):
             with open('already-exists', 'w'):
                 pass
 
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(RelengToolCriticalException):
                 symlink('target', 'already-exists')
 
             created = symlink('target', 'already-exists', critical=False)

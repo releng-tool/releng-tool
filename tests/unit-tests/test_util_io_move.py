@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.io_move import path_move
 from releng_tool.util.io_move import path_move_into
 from tests import RelengToolTestCase
@@ -290,7 +291,7 @@ class TestUtilIoMove(RelengToolTestCase):
         self.assertFalse(result)
 
         # attempt to into a parent folder into a child folder (critical)
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RelengToolCriticalException):
             path_move_into(src_dir, dst_dir)
 
     def test_utilio_move_missing(self):
@@ -301,7 +302,7 @@ class TestUtilIoMove(RelengToolTestCase):
         self.assertFalse(result)
 
         # attempt to move a missing path (critical)
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RelengToolCriticalException):
             path_move(missing_path, target)
 
     def test_utilio_move_overwrite(self):

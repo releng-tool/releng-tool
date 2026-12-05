@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.io_path import releng_register_env_path
 from releng_tool.util.io_temp_dir import temp_dir
 from tests import RelengToolTestCase
@@ -17,7 +18,7 @@ class TestUtilIoPathRegisterEnvPath(RelengToolTestCase):
             self.assertIn(pending_subdir, os.environ['PATH'])
 
     def test_utilio_path_register_env_path_invalid_critical(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RelengToolCriticalException):
             releng_register_env_path('RELENG_TOOL_TEST_BADPATH')
 
     def test_utilio_path_register_env_path_invalid_noncritical(self):

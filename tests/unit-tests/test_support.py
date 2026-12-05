@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from releng_tool import __version__ as releng_version
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.support import require_version
 from unittest.mock import patch
 from tests import RelengToolTestCase
@@ -73,7 +74,7 @@ class TestSupport(RelengToolTestCase):
 
     def test_support_require_version_future_critical(self):
         # fail version check on a future version which does not exist (critical)
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RelengToolCriticalException):
             require_version('999999')
 
     def test_support_require_version_max_older_case01(self):
@@ -102,5 +103,5 @@ class TestSupport(RelengToolTestCase):
         self.assertTrue(result)
 
     def test_support_require_version_invalid_value(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(RelengToolCriticalException):
             require_version('some-odd-value')

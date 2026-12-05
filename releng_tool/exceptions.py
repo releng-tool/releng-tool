@@ -3,7 +3,13 @@
 
 class RelengToolException(Exception):
     """
-    base exception for all custom releng-tool exceptions
+    base exception for all non-critical custom releng-tool exceptions
+    """
+
+
+class RelengToolCriticalException(SystemExit):
+    """
+    base exception for all critical custom releng-tool exceptions
     """
 
 

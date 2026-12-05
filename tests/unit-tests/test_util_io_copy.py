@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.io_copy import path_copy
 from releng_tool.util.io_copy import path_copy_into
 from releng_tool.util.io_temp_dir import temp_dir
@@ -144,7 +145,7 @@ class TestUtilIoCopy(RelengToolTestCase):
             self.assertFalse(result)
 
             # attempt to copy a missing path (critical)
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(RelengToolCriticalException):
                 path_copy(missing_path, target)
 
     def test_utilio_copy_self(self):
@@ -158,11 +159,11 @@ class TestUtilIoCopy(RelengToolTestCase):
             shutil.copyfile(src_file, dst_file)
 
             # attempt to copy a directory to itself
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(RelengToolCriticalException):
                 path_copy(work_dir, work_dir)
 
             # attempt to copy a file to itself
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(RelengToolCriticalException):
                 path_copy(dst_file, dst_file)
 
     def test_utilio_copy_symlink_dir_nested(self):
@@ -392,7 +393,7 @@ class TestUtilIoCopy(RelengToolTestCase):
             self.assertExists(work_dir, 'copy-check-01', 'test-file-b')
             self.assertExists(work_dir, 'copy-check-01', 'test-file-x')
 
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(RelengToolCriticalException):
                 path_copy_into(check_dir_02, bad_target)
 
     def test_utilio_copy_types(self):

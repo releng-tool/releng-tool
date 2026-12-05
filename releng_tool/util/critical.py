@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.exceptions import RelengToolCriticalException
 from typing import Any
 
 
@@ -23,4 +24,4 @@ def raise_for_critical(flag: Any = True) -> None:
     """
 
     if flag:
-        raise SystemExit(1)
+        raise RelengToolCriticalException(1)
