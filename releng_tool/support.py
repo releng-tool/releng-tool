@@ -105,7 +105,13 @@ def releng_script_envs(script, ctxenv):
                 os.environ.pop(k, None)
 
 
-def require_version(minver=None, **kwargs):
+def require_version(
+    minver: str | None = None,
+    *,
+    maxver: str | None = None,
+    critical: bool = True,
+    quiet: bool = False,
+) -> bool:
     """
     perform a required-version check
 
@@ -129,20 +135,18 @@ def require_version(minver=None, **kwargs):
 
     Args:
         minver: dotted-separated minimum version string
-        **quiet (optional): whether or not to suppress output
-        **critical (optional): whether or not to stop execution on failure
-        **maxver (optional): dotted-separated maximum version string
+        maxver: dotted-separated maximum version string
+        critical: whether or not to stop execution on failure
+        quiet: whether or not to suppress output
 
     Returns:
         ``True`` if the version check is met; ``False`` if the version check
         has failed
 
     Raises:
-        SystemExit: if the version check fails with ``critical=True``
+        RelengToolCriticalException: if the version check fails with
+            ``critical=True``
     """
-    critical = kwargs.get('critical', True)
-    maxver = kwargs.get('maxver')
-    quiet = kwargs.get('quiet')
 
     rv = True
 
