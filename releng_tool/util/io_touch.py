@@ -7,8 +7,10 @@ from releng_tool.util.io_path import path_input
 import os
 
 
-def touch(file: str | bytes | os.PathLike,
-        *args: str | bytes | os.PathLike) -> bool:
+def touch(
+    file: str | bytes | os.PathLike,
+    *args: str | bytes | os.PathLike,
+) -> bool:
     """
     update a file's access/modifications times
 
@@ -25,13 +27,23 @@ def touch(file: str | bytes | os.PathLike,
     .. code-block:: python
 
         if releng_touch('my-file'):
-            log('file was created')
+            log('file was created/updated')
         else:
-            log('file was not created')
+            log('file was not created/updated')
+
+    The path can be provided in parts. For example, to touch a file under
+    ``my-folder/my-file``, the following could be used:
+
+    .. code-block:: python
+
+        if releng_touch('my-folder', 'my-file'):
+            log('file was created/updated')
+        else:
+            log('file was not created/updated')
 
     Args:
-        file: the file
-        *args (optional): additional components of the file
+        file: the file path
+        *args: additional components of the file path
 
     Returns:
         ``True`` if the file was created/updated; ``False`` if the file could
