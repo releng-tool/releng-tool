@@ -8,11 +8,13 @@ import inspect
 import sys
 
 
-def platform_exit(msg: str | None = None, code: int | None = None):
+def platform_exit(msg: str | None = None, code: int | None = None) -> None:
     """
     exit out of the releng-tool process
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     Provides a convenience method to help invoke a system exit call without
     needing to explicitly use ``sys``. A caller can provide a message to
@@ -30,12 +32,12 @@ def platform_exit(msg: str | None = None, code: int | None = None):
         releng_exit('there was an error performing this task')
 
     Args:
-        msg (optional): error message to print
-        code (optional): exit code; defaults to 0 if no message or defaults to 1
+        msg: error message to print
+        code: exit code; defaults to ``0`` if no message or defaults to ``1``
             if a message is set
 
     Raises:
-        SystemExit: always raised
+        RelengToolCriticalException: always raised
     """
 
     if msg:
