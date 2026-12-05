@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from typing import Any
 import inspect
 
 
-def global_define(var, default=None):
+def global_define(var: str, default: Any | None = None) -> Any:
     """
     enforce a define/variable in the global context
 
@@ -25,7 +26,7 @@ def global_define(var, default=None):
 
     Args:
         var: the define/variable name
-        default (optional): the default value to use if the define is not set
+        default: the default value to use if the define is not set
 
     Returns:
         the set value for this define
