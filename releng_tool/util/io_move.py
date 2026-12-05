@@ -18,10 +18,10 @@ def path_move(
     src: str | bytes | os.PathLike,
     dst: str | bytes | os.PathLike,
     *,
-    quiet: bool = False,
     critical: bool = True,  # noqa: ARG001
     dst_dir: bool | None = None,
     nested: bool = False,
+    quiet: bool = False,
 ) -> bool:
     """
     move a file or directory into a target file or directory
@@ -30,6 +30,8 @@ def path_move(
     .. versionchanged:: 1.4 Add support for ``nested``.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided paths will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     This call will attempt to move a provided file, directory's contents or
     directory itself (if ``nested`` is ``True``); defined by ``src`` into a
@@ -42,8 +44,7 @@ def path_move(
     In the event that a file or directory could not be moved, an error message
     will be output to standard error (unless ``quiet`` is set to ``True``). If
     ``critical`` is set to ``True`` and the specified file/directory could not
-    be moved for any reason, this call will issue a system exit
-    (``SystemExit``).
+    be moved for any reason, this call will issue a critical exit.
 
     An example when using in the context of script helpers is as follows:
 
@@ -64,17 +65,18 @@ def path_move(
     Args:
         src: the source directory or file
         dst: the destination directory or file\\* (\\*if ``src`` is a file)
-        quiet (optional): whether or not to suppress output
-        critical (optional): whether or not to stop execution on failure
-        dst_dir (optional): force hint that the destination is a directory
-        nested (optional): nest a source directory into the destination
+        critical: whether or not to stop execution on failure
+        dst_dir: force hint that the destination is a directory
+        nested: nest a source directory into the destination
+        quiet: whether or not to suppress output
 
     Returns:
         ``True`` if the move has completed with no error; ``False`` if the move
         has failed
 
     Raises:
-        SystemExit: if the copy operation fails with ``critical=True``
+        RelengToolCriticalException: if the copy operation fails with
+            ``critical=True``
     """
 
     success = True
@@ -123,9 +125,14 @@ def path_move(
     return success
 
 
-def path_move_into(src: str | bytes | os.PathLike,
-    dst: str | bytes | os.PathLike, *, quiet: bool = False,
-    critical: bool = True, nested: bool = False) -> bool:
+def path_move_into(
+    src: str | bytes | os.PathLike,
+    dst: str | bytes | os.PathLike,
+    *,
+    critical: bool = True,
+    nested: bool = False,
+    quiet: bool = False,
+) -> bool:
     """
     move a file or directory into a target directory
 
@@ -133,6 +140,8 @@ def path_move_into(src: str | bytes | os.PathLike,
     .. versionchanged:: 1.4 Add support for ``nested``.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided paths will now expand variables.
+    .. versionchanged:: 4.4 Exception thrown is now based on
+        ``RelengToolCriticalException``.
 
     This call will attempt to move a provided file, directory's contents or
     directory itself (if ``nested`` is ``True``); defined by ``src`` into a
@@ -142,8 +151,7 @@ def path_move_into(src: str | bytes | os.PathLike,
     In the event that a file or directory could not be moved, an error message
     will be output to standard error (unless ``quiet`` is set to ``True``). If
     ``critical`` is set to ``True`` and the specified file/directory could not
-    be moved for any reason, this call will issue a system exit
-    (``SystemExit``).
+    be moved for any reason, this call will issue a critical exit.
 
     An example when using in the context of script helpers is as follows:
 
@@ -167,16 +175,17 @@ def path_move_into(src: str | bytes | os.PathLike,
     Args:
         src: the source directory or file
         dst: the destination directory
-        quiet (optional): whether or not to suppress output
-        critical (optional): whether or not to stop execution on failure
-        nested (optional): nest a source directory into the destination
+        critical: whether or not to stop execution on failure
+        nested: nest a source directory into the destination
+        quiet: whether or not to suppress output
 
     Returns:
         ``True`` if the move has completed with no error; ``False`` if the move
         has failed
 
     Raises:
-        SystemExit: if the copy operation fails with ``critical=True``
+        RelengToolCriticalException: if the copy operation fails with
+            ``critical=True``
     """
 
     return path_move(src, dst, quiet=quiet, critical=critical, dst_dir=True,
@@ -199,7 +208,7 @@ def _path_move(src: Path, dst: Path, *, quiet: bool = False) -> None:
     Args:
         src: the source directory
         dst: the destination directory
-        quiet (optional): whether to suppress output
+        quiet: whether to suppress output
 
     Raises:
         OSError: if a path could not be moved
