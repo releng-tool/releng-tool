@@ -8,74 +8,128 @@ from tests import RelengToolTestCase
 
 
 class TestUtilCritical(RelengToolTestCase):
-    def test_util_critical_handler_noraise_fail_default_false_explicit(self):
+    def test_util_critical_handler_good_default_fail_false_explicit(self):
         @critical_handler()
         def fn(*, critical=False):  # noqa: ARG001
             return False
         self.assertFalse(fn(critical=False))
 
-    def test_util_critical_handler_noraise_fail_default_false_implicit(self):
+    def test_util_critical_handler_good_default_fail_false_implicit(self):
         @critical_handler()
         def fn(*, critical=False):  # noqa: ARG001
             return False
         self.assertFalse(fn())
 
-    def test_util_critical_handler_noraise_fail_default_true_explicit(self):
+    def test_util_critical_handler_good_default_fail_true_explicit(self):
         @critical_handler()
         def fn(*, critical=True):  # noqa: ARG001
             return False
         self.assertFalse(fn(critical=False))
 
-    def test_util_critical_handler_noraise_fail_default_unset_explicit(self):
+    def test_util_critical_handler_good_default_fail_unset_explicit(self):
         @critical_handler()
         def fn(*, critical=None):  # noqa: ARG001
             return False
         self.assertFalse(fn(critical=False))
 
-    def test_util_critical_handler_noraise_fail_default_unset_implicit(self):
+    def test_util_critical_handler_good_default_fail_unset_implicit(self):
         @critical_handler()
         def fn(*, critical=None):  # noqa: ARG001
             return False
         self.assertFalse(fn())
 
-    def test_util_critical_handler_noraise_success_default_set_explicit(self):
-        @critical_handler()
-        def fn(*, critical=True):  # noqa: ARG001
-            return True
-        self.assertTrue(fn(critical=False))
-
-    def test_util_critical_handler_noraise_success_default_set_implicit(self):
-        @critical_handler()
-        def fn(*, critical=True):  # noqa: ARG001
-            return True
-        self.assertTrue(fn())
-
-    def test_util_critical_handler_noraise_success_default_false_explicit(self):
+    def test_util_critical_handler_good_default_success_false_explicit(self):
         @critical_handler()
         def fn(*, critical=False):  # noqa: ARG001
             return True
         self.assertTrue(fn(critical=False))
 
-    def test_util_critical_handler_noraise_success_default_false_implicit(self):
+    def test_util_critical_handler_good_default_success_false_implicit(self):
         @critical_handler()
         def fn(*, critical=False):  # noqa: ARG001
             return True
         self.assertTrue(fn())
 
-    def test_util_critical_handler_noraise_success_default_unset(self):
+    def test_util_critical_handler_good_default_success_true_explicit(self):
+        @critical_handler()
+        def fn(*, critical=True):  # noqa: ARG001
+            return True
+        self.assertTrue(fn(critical=False))
+
+    def test_util_critical_handler_good_default_success_true_implicit(self):
+        @critical_handler()
+        def fn(*, critical=True):  # noqa: ARG001
+            return True
+        self.assertTrue(fn())
+
+    def test_util_critical_handler_good_default_success_unset(self):
         @critical_handler()
         def fn(*, critical=None):  # noqa: ARG001
             return True
         self.assertTrue(fn())
 
-    def test_util_critical_handler_raise_default_critical_explicit(self):
+    def test_util_critical_handler_good_invert_fail_false_explicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=False):  # noqa: ARG001
+            return False
+        self.assertFalse(fn(critical=False))
+
+    def test_util_critical_handler_good_invert_fail_false_implicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=False):  # noqa: ARG001
+            return False
+        self.assertFalse(fn())
+
+    def test_util_critical_handler_good_invert_fail_true_explicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=True):  # noqa: ARG001
+            return False
+        self.assertFalse(fn(critical=False))
+
+    def test_util_critical_handler_good_invert_fail_unset_explicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=None):  # noqa: ARG001
+            return False
+        self.assertFalse(fn(critical=False))
+
+    def test_util_critical_handler_good_invert_fail_unset_implicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=None):  # noqa: ARG001
+            return False
+        self.assertFalse(fn())
+
+    def test_util_critical_handler_good_invert_success_false_explicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=False):  # noqa: ARG001
+            return True
+        self.assertTrue(fn(critical=False))
+
+    def test_util_critical_handler_good_invert_success_false_implicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=False):  # noqa: ARG001
+            return True
+        self.assertTrue(fn())
+
+    def test_util_critical_handler_good_invert_success_true_explicit(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=True):  # noqa: ARG001
+            return True
+        self.assertTrue(fn(critical=False))
+
+    def test_util_critical_handler_good_invert_success_unset(self):
+        @critical_handler(invert=True)
+        def fn(*, critical=None):  # noqa: ARG001
+            return True
+        self.assertTrue(fn())
+
+    def test_util_critical_handler_raise_default_true_explicit(self):
         with self.assertRaises(RelengToolCriticalException):
             @critical_handler()
             def fn(*, critical=True):  # noqa: ARG001
                 return False
             fn(critical=True)
 
-    def test_util_critical_handler_raise_default_critical_implicit(self):
+    def test_util_critical_handler_raise_default_true_implicit(self):
         with self.assertRaises(RelengToolCriticalException):
             @critical_handler()
             def fn(*, critical=True):  # noqa: ARG001
@@ -94,6 +148,34 @@ class TestUtilCritical(RelengToolTestCase):
             @critical_handler()
             def fn(*, critical=None):  # noqa: ARG001
                 return False
+            fn(critical=True)
+
+    def test_util_critical_handler_raise_invert_true_explicit(self):
+        with self.assertRaises(RelengToolCriticalException):
+            @critical_handler(invert=True)
+            def fn(*, critical=True):  # noqa: ARG001
+                return True
+            fn(critical=True)
+
+    def test_util_critical_handler_raise_invert_true_implicit(self):
+        with self.assertRaises(RelengToolCriticalException):
+            @critical_handler(invert=True)
+            def fn(*, critical=True):  # noqa: ARG001
+                return 1
+            fn()
+
+    def test_util_critical_handler_raise_invert_false_explicit_set(self):
+        with self.assertRaises(RelengToolCriticalException):
+            @critical_handler(invert=True)
+            def fn(*, critical=False):  # noqa: ARG001
+                return 'value'
+            fn(critical=True)
+
+    def test_util_critical_handler_raise_invert_unset_explicit_set(self):
+        with self.assertRaises(RelengToolCriticalException):
+            @critical_handler(invert=True)
+            def fn(*, critical=None):  # noqa: ARG001
+                return True
             fn(critical=True)
 
     def test_util_critical_no_raise_no_flag(self):

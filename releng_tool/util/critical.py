@@ -14,7 +14,10 @@ P = ParamSpec('P')
 R = TypeVar('R')
 
 
-def critical_handler() -> Callable[[Callable[P, R]], Callable[P, R]]:
+def critical_handler(
+    *,
+    invert: bool = False,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
     decorator that will raise a critical exception
 
@@ -23,6 +26,9 @@ def critical_handler() -> Callable[[Callable[P, R]], Callable[P, R]]:
     on a function, the function will be invoked as normal. If the result of a
     call returns a conditional false result, this decorator will raise a
     critical exception if it detects the `critical` argument was set to `True`.
+
+    Args:
+        invert: invert the check to have a true result considered a failure
     """
     def _decorator(func: Callable[P, R]) -> Callable[P, R]:
         param = inspect.signature(func).parameters.get('critical')
@@ -39,7 +45,7 @@ def critical_handler() -> Callable[[Callable[P, R]], Callable[P, R]]:
 
             result = func(*args, **kwargs)
 
-            if is_critical and not result:
+            if is_critical and (result if invert else not result):
                 raise RelengToolCriticalException(1)
 
             return result
