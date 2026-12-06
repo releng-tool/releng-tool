@@ -33,5 +33,3 @@ jobs:
     with:
       install-xmake: true
       toxenv: "tool-xmake"
-      # Temporarily disable job until GitHub runners address the Visual Studio/clang issue (late 2026).
-      skip: '["windows-latest:py312"]'
