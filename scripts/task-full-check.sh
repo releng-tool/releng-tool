@@ -18,6 +18,7 @@ source "$script_dir"/tox-cifs-workdir.sh
 
 # invoke environments that can run with modern tox
 primary_envs=(
+    extras
     mypy
     py311
     py311-release
