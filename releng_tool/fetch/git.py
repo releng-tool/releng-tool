@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from dataclasses import dataclass
+from releng_tool.exceptions import RelengToolSilentException
 from releng_tool.packages import pkg_cache_key
 from releng_tool.tool.git import GIT
 from releng_tool.util.io_mkdir import mkdir
@@ -48,6 +50,25 @@ class GitObjectFormat(StrCcEnum):
     """
     SHA1 = 'sha1'
     SHA256 = 'sha256'
+
+
+@dataclass
+class GitSubmodule:
+    """
+    git submodule reference
+
+    Tracks a detected submodule for a Git project.
+
+    Attributes:
+        cache_dir: the cache directory for this submodule
+        path: the path/name of this submodule entry
+        revision: the revision of the submodule
+        url: the origin url of the submodule
+    """
+    cache_dir: str
+    path: str
+    revision: str
+    url: str
 
 
 # types indicating a revision exists
@@ -116,9 +137,32 @@ def fetch_default(opts):
             # branch, force ignore-cache on and allow fetching to proceed
             if opts.ignore_cache is None and erv == GitExistsType.EXISTS_BRANCH:
                 opts.ignore_cache = True
-            # return cache dir if not verifying or verification succeeds
-            elif not opts._git_verify_revision or _verify_revision(
+            # verify revision if configured to do so
+            elif opts._git_verify_revision and not _verify_revision(
                     git_dir, revision, quiet=True):
+                opts.ignore_cache = True
+            # if configured for sub-modules, also check if we have the
+            # sub-modules fetched
+            elif opts._git_submodules:
+                debug('validating submodules are also cached')
+                submodules = _extract_submodules(opts, cache_dir, revision)
+
+                for submodule in submodules:
+                    if not os.path.isdir(submodule.cache_dir):
+                        debug(f'missing submodule cache: {submodule.path}')
+                        opts.ignore_cache = True
+                        break
+
+                    erv = revision_exists(
+                        submodule.cache_dir, submodule.revision)
+                    if erv not in REVISION_EXISTS:
+                        debug('missing submodule revision '
+                             f'({submodule.revision}): {submodule.path}')
+                        opts.ignore_cache = True
+                        break
+
+            # all cache checks pass, return the cache directory
+            if not opts.ignore_cache:
                 return cache_dir
 
     note('fetching {}...', name)
@@ -510,14 +554,12 @@ def _sync_git_origin(cache_dir, site):
     return True
 
 
-def _fetch_submodules(opts, cache_dir, revision):
+def _extract_submodules(opts, cache_dir, revision):
     """
-    fetch the submodules on a provided cache/bar repository
+    extract known submodules on a provided cache/bare repository
 
-    Using a provided bare repository, submodules configured at the provided
-    revision will be fetched into the bare repository's modules directory. If it
-    has been detected that a submodule contains additional submodules, they will
-    also be fetched into a cache directory.
+    Using a provided bare repository, query for submodules that exist for
+    the configured revision.
 
     Args:
         opts: fetch options
@@ -525,9 +567,14 @@ def _fetch_submodules(opts, cache_dir, revision):
         revision: the revision (branch, tag, hash) to fetch
 
     Returns:
-        ``True`` if submodules have been processed; ``False`` otherwise
+        list of submodule entries
+
+    Raises:
+        RelengToolUnexpectedGitSubmoduleError: if an unexpected issues was
+            detected querying for submodules
     """
     assert revision
+    entries: list[GitSubmodule] = []
 
     git_dir = '--git-dir=' + cache_dir
 
@@ -541,13 +588,13 @@ def _fetch_submodules(opts, cache_dir, revision):
         rv, raw_submodules = GIT.execute_rv(git_dir, 'show', submodule_ref)
         if rv != 0:
             verbose('no git submodules file detected for this revision')
-            return True
+            return entries
 
     debug('parsing git submodules file...')
     cfg = GIT.parse_cfg_str(raw_submodules)
     if not cfg:
         verbose('no git submodules file detected for this revision')
-        return False
+        return entries
 
     for sec_name in cfg.sections():
         if not sec_name.startswith('submodule'):
@@ -568,7 +615,7 @@ def _fetch_submodules(opts, cache_dir, revision):
         rv, submodule_revision = GIT.execute_rv(git_dir, 'rev-parse', rev_ref)
         if rv != 0:
             err(f'unable to determine submodule revision: {submodule_path}')
-            return False
+            raise RelengToolUnexpectedGitSubmoduleError
 
         debug('submodule revision: {}', submodule_revision)
 
@@ -585,15 +632,47 @@ def _fetch_submodules(opts, cache_dir, revision):
             err('unable to process submodule pathed outside of bare repository')
             verbose('submodule expected base: {}', check_common)
             verbose('submodule absolute path: {}', check_abs)
-            return False
+            raise RelengToolUnexpectedGitSubmoduleError
 
+        submodule_entry = GitSubmodule(
+            cache_dir=submodule_cache_dir,
+            path=submodule_path,
+            revision=submodule_revision,
+            url=submodule_url,
+        )
+        entries.append(submodule_entry)
+
+    return entries
+
+
+def _fetch_submodules(opts, cache_dir, revision):
+    """
+    fetch the submodules on a provided cache/bare repository
+
+    Using a provided bare repository, submodules configured at the provided
+    revision will be fetched into the bare repository's modules directory. If it
+    has been detected that a submodule contains additional submodules, they will
+    also be fetched into a cache directory.
+
+    Args:
+        opts: fetch options
+        cache_dir: the cache/bare repository
+        revision: the revision (branch, tag, hash) to fetch
+
+    Returns:
+        ``True`` if submodules have been processed; ``False`` otherwise
+    """
+
+    submodules = _extract_submodules(opts, cache_dir, revision)
+
+    for submodule in submodules:
         # fetch/cache the submodule repository
-        if not _fetch_submodule(opts, submodule_path, submodule_cache_dir,
-                submodule_revision, submodule_url):
+        if not _fetch_submodule(opts, submodule.path, submodule.cache_dir,
+                submodule.revision, submodule.url):
             return False
 
         # process nested submodules
-        if not _fetch_submodules(opts, submodule_cache_dir, submodule_revision):
+        if not _fetch_submodules(opts, submodule.cache_dir, submodule.revision):
             return False
 
     return True
@@ -754,3 +833,9 @@ def fetch_local_srcs(opts):
         return None
 
     return cache_dir
+
+
+class RelengToolUnexpectedGitSubmoduleError(RelengToolSilentException):
+    """
+    exception when detecting an unexpected issue when processing a submodule
+    """
