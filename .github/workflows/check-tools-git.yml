@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright releng-tool
+
+name: Tools (Git)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/_template_tox.yml'
+      - '.github/workflows/check-tools-git.yml'
+      - 'releng_tool/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'tox.ini'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/_template_tox.yml'
+      - '.github/workflows/check-tools-git.yml'
+      - 'releng_tool/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'tox.ini'
+  workflow_dispatch:
+
+jobs:
+  tool-cmake:
+    name: Tools (Git)
+    uses: ./.github/workflows/_template_tox.yml
+    with:
+      install-git: true
+      toxenv: "tool-git"

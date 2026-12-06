@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright releng-tool
+
+name: Tools (GnuPG)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/_template_tox.yml'
+      - '.github/workflows/check-tools-gpg.yml'
+      - 'releng_tool/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'tox.ini'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/_template_tox.yml'
+      - '.github/workflows/check-tools-gpg.yml'
+      - 'releng_tool/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'tox.ini'
+  workflow_dispatch:
+
+jobs:
+  tool-cmake:
+    name: Tools (GnuPG)
+    uses: ./.github/workflows/_template_tox.yml
+    with:
+      install-gpg: true
+      toxenv: "tool-gpg"

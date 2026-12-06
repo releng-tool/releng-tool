@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# Copyright releng-tool
+
+name: Tools (Meson)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/_template_tox.yml'
+      - '.github/workflows/check-tools-meson.yml'
+      - 'releng_tool/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'tox.ini'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/_template_tox.yml'
+      - '.github/workflows/check-tools-meson.yml'
+      - 'releng_tool/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'tox.ini'
+  workflow_dispatch:
+
+jobs:
+  tool-cmake:
+    name: Tools (Meson)
+    uses: ./.github/workflows/_template_tox.yml
+    with:
+      install-meson: true
+      toxenv: "tool-meson"

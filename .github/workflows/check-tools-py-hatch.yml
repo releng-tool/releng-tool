@@ -6,8 +6,9 @@ name: Tools (py-hatch)
 on:
   push:
     branches:
-    - main
+      - main
     paths:
+      - '.github/workflows/_template_tox.yml'
       - '.github/workflows/check-tools-py-hatch.yml'
       - 'releng_tool/**'
       - 'tests/**'
@@ -15,8 +16,9 @@ on:
       - 'tox.ini'
   pull_request:
     branches:
-    - main
+      - main
     paths:
+      - '.github/workflows/_template_tox.yml'
       - '.github/workflows/check-tools-py-hatch.yml'
       - 'releng_tool/**'
       - 'tests/**'
@@ -24,59 +26,9 @@ on:
       - 'tox.ini'
   workflow_dispatch:
 
-env:
-  PIP_DISABLE_PIP_VERSION_CHECK: 1
-
 jobs:
-  build:
-    name: Build (${{ matrix.os }}-${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
-    container:
-      image: ${{ matrix.img }}
-    strategy:
-      matrix:
-        include:
-            # supported interpreters
-            - { os: ubuntu-latest, img: "python:3.11", python: "3.11", cache: ~/.cache/pip }
-            - { os: ubuntu-latest, img: "python:3.12", python: "3.12", cache: ~/.cache/pip }
-            - { os: ubuntu-latest, img: "python:3.13", python: "3.13", cache: ~/.cache/pip }
-            - { os: ubuntu-latest, img: "python:3.14", python: "3.14", cache: ~/.cache/pip }
-            - { os: ubuntu-latest, img: "python:3.15", python: "3.15", cache: ~/.cache/pip }
-
-            # additional operating systems
-            - { os:   macos-latest, python: "3.12", cache: ~/Library/Caches/pip }
-            - { os: windows-latest, python: "3.12", cache: ~\AppData\Local\pip\Cache }
-
-    steps:
-    - name: Checkout
-      uses: actions/checkout@v7
-
-    - name: Set up Python ${{ matrix.python }}
-      if: ${{ matrix.img == '' }}
-      uses: actions/setup-python@v7
-      with:
-        python-version: ${{ matrix.python }}
-
-    - name: Cache pip
-      uses: actions/cache@v6
-      id: cache-pip
-      with:
-        path: ${{ matrix.cache }}
-        key: ${{ matrix.os }}-${{ matrix.python }}-pip
-
-    - name: Setup container cache ownership
-      if: ${{ matrix.img != '' }}
-      run: |
-        mkdir -p ~/.cache
-        chown -R $(id -u) ~/.cache
-
-    # dependencies
-    - name: Install dependencies (apt-sync; ubuntu)
-      run: apt-get update
-      if: matrix.os == 'ubuntu-latest'
-    # dependencies
-    - name: Install dependencies
-      run: python -m pip install --upgrade tox
-
-    - name: Tools test (python_hatch)
-      run: tox -e tool-python_hatch
+  tool-python_hatch:
+    name: Tools (python_hatch)
+    uses: ./.github/workflows/_template_tox.yml
+    with:
+      toxenv: "tool-python_hatch"
