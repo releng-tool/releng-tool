@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-name: Tools (py-pep517)
+name: Tools (Python PEP 517)
 
 on:
   push:
@@ -28,7 +28,7 @@ on:
 
 jobs:
   tool-python_pep517:
-    name: Tools (python_pep517)
+    name: Tools (Python PEP 517)
     uses: ./.github/workflows/_template_tox.yml
     with:
       toxenv: "tool-python_pep517"

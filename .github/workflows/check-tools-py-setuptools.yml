@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-name: Tools (py-setuptools)
+name: Tools (Python Setuptools)
 
 on:
   push:
@@ -28,7 +28,7 @@ on:
 
 jobs:
   tool-python_setuptools:
-    name: Tools (python_setuptools)
+    name: Tools (Python Setuptools)
     uses: ./.github/workflows/_template_tox.yml
     with:
       toxenv: "tool-python_setuptools"

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-name: Tools (py-poetry)
+name: Tools (Python Poetry)
 
 on:
   push:
@@ -28,7 +28,7 @@ on:
 
 jobs:
   tool-python_poetry:
-    name: Tools (python_poetry)
+    name: Tools (Python Poetry)
     uses: ./.github/workflows/_template_tox.yml
     with:
       toxenv: "tool-python_poetry"

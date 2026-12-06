@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-name: Tools (py-flit)
+name: Tools (Python Flit)
 
 on:
   push:
@@ -28,7 +28,7 @@ on:
 
 jobs:
   tool-python_flit:
-    name: Tools (python_flit)
+    name: Tools (Python Flit)
     uses: ./.github/workflows/_template_tox.yml
     with:
       toxenv: "tool-python_flit"

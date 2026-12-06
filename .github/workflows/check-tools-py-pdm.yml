@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-name: Tools (py-pdm)
+name: Tools (Python PDM)
 
 on:
   push:
@@ -28,7 +28,7 @@ on:
 
 jobs:
   tool-python_pdm:
-    name: Tools (python_pdm)
+    name: Tools (Python PDM)
     uses: ./.github/workflows/_template_tox.yml
     with:
       toxenv: "tool-python_pdm"
