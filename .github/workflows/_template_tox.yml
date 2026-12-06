@@ -34,6 +34,10 @@ on:
         required: false
         type: boolean
         default: false
+      install-meson:
+        required: false
+        type: boolean
+        default: false
       install-ninja:
         required: false
         type: boolean
