@@ -78,5 +78,5 @@ jobs:
     - name: Install dependencies
       run: python -m pip install --upgrade tox
 
-    - name: Tools test (py-setuptools)
-      run: tox -e tools-py-setuptools
+    - name: Tools test (python_setuptools)
+      run: tox -e tool-python_setuptools

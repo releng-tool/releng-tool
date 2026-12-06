@@ -78,5 +78,5 @@ jobs:
     - name: Install dependencies
       run: python -m pip install --upgrade tox
 
-    - name: Tools test (py-pdm)
-      run: tox -e tools-py-pdm
+    - name: Tools test (python_pdm)
+      run: tox -e tool-python_pdm

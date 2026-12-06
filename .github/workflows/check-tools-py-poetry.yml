@@ -78,5 +78,5 @@ jobs:
     - name: Install dependencies
       run: python -m pip install --upgrade tox
 
-    - name: Tools test (py-poetry)
-      run: tox -e tools-py-poetry
+    - name: Tools test (python_poetry)
+      run: tox -e tool-python_poetry

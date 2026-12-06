@@ -78,5 +78,5 @@ jobs:
     - name: Install dependencies
       run: python -m pip install --upgrade tox
 
-    - name: Tools test (py-flit)
-      run: tox -e tools-py-flit
+    - name: Tools test (python_flit)
+      run: tox -e tool-python_flit

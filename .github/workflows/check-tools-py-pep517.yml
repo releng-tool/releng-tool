@@ -79,4 +79,4 @@ jobs:
       run: python -m pip install --upgrade tox
 
     - name: Tools test (py-pep517)
-      run: tox -e tools-py-pep517
+      run: tox -e tool-py-pep517
