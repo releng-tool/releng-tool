@@ -32,4 +32,5 @@ jobs:
     uses: ./.github/workflows/_template_tox.yml
     with:
       install-meson: true
+      install-ninja: true
       toxenv: "tool-meson"
