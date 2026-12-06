@@ -18,6 +18,18 @@ on:
         required: false
         type: boolean
         default: false
+      install-git:
+        required: false
+        type: boolean
+        default: false
+      install-gpg:
+        required: false
+        type: boolean
+        default: false
+      install-make:
+        required: false
+        type: boolean
+        default: false
       install-mercurial:
         required: false
         type: boolean
@@ -26,7 +38,15 @@ on:
         required: false
         type: boolean
         default: false
+      install-patch:
+        required: false
+        type: boolean
+        default: false
       install-rust:
+        required: false
+        type: boolean
+        default: false
+      install-scons:
         required: false
         type: boolean
         default: false
