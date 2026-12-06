@@ -71,7 +71,7 @@ env:
 
 jobs:
   tox:
-    name: tox (${{ matrix.os }}-${{ matrix.python }})
+    name: ${{ matrix.os }}-${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     container:
       image: ${{ matrix.img }}
