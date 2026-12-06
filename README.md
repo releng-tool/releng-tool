@@ -38,14 +38,18 @@ a Git client tool is required to perform said fetch).
 
 ## Installation
 
-This tool can be installed using [pip][pip] or [pipx][pipx]:
+This tool can be installed using [pipx][pipx], [pip][pip] or [uv][uv]:
 
 ```shell
-pipx install releng-tool
+pipx upgrade --install releng-tool
  (or)
 pip install -U releng-tool
  (or)
 python -m pip install -U releng-tool
+ (or)
+py -m pip install -U releng-tool
+ (or)
+uv tool install releng-tool
 ```
 
 For Arch Linux users, this package is also available on AUR:
@@ -82,3 +86,4 @@ Or may inspect various test examples demonstrating various capabilities:
 [python]: https://www.python.org/
 [releng-tool-doc-github]: https://github.com/releng-tool/releng-tool-docs
 [releng-tool-doc-www]: https://docs.releng.io/
+[uv]: https://docs.astral.sh/uv/
