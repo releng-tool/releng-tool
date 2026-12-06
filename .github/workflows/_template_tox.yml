@@ -10,10 +10,6 @@ on:
         required: false
         type: string
         default: ""
-      skip:
-        required: false
-        type: string
-        default: '[]'
       install-cmake:
         required: false
         type: boolean
@@ -79,7 +75,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     container:
       image: ${{ matrix.img }}
-    if: ${{ !contains(fromJSON(inputs.skip), format('{0}:{1}', matrix.os, matrix.toxenv)) }}
     strategy:
       matrix:
         include:
