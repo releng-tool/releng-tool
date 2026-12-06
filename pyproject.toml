@@ -69,7 +69,7 @@ py-pdm = [
     'pdm-pep517',
     'releng-tool[py-base]',
 ]
-py-poetry  = [
+py-poetry = [
     'poetry>=0.8',
     'releng-tool[py-base]',
 ]
