@@ -6,6 +6,12 @@ from releng_tool.tool import RelengTool
 #: executable used to run cargo commands
 CARGO_COMMAND = 'cargo'
 
+#: dictionary of environment entries append to the environment dictionary
+CARGO_EXTEND_ENV = {
+    # use project-specific cargo cache
+    'CARGO_HOME': '$CACHE_DIR/.cargo',
+}
+
 #: list of environment keys to filter from a environment dictionary
 CARGO_SANITIZE_ENV_KEYS = [
     # users should use `RELENG_CARGO=<path>` to override
@@ -36,12 +42,6 @@ CARGO_SANITIZE_ENV_KEYS = [
     'RUSTFLAGS',
     'TARGET',
 ]
-
-#: dictionary of environment entries append to the environment dictionary
-CARGO_EXTEND_ENV = {
-    # use project-specific cargo cache
-    'CARGO_HOME': '$CACHE_DIR/.cargo',
-}
 
 #: cargo host tool helper
 CARGO = RelengTool(CARGO_COMMAND,
