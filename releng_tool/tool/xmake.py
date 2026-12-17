@@ -7,7 +7,7 @@ from releng_tool.tool import RelengTool
 XMAKE_COMMAND = 'xmake'
 
 #: dictionary of environment entries append to the environment dictionary
-MESON_EXTEND_ENV = {
+XMAKE_EXTEND_ENV = {
     # xmake should not be run as root, but the same applies for using
     # releng-tool in general for other package types; releng-tool comes with
     # an elevated user check to stop or warn users already, and we do not want
@@ -26,6 +26,6 @@ XMAKE_SANITIZE_ENV_KEYS = [
 #: xmake host tool helper
 XMAKE = RelengTool(
     XMAKE_COMMAND,
-    env_include=MESON_EXTEND_ENV,
+    env_include=XMAKE_EXTEND_ENV,
     env_sanitize=XMAKE_SANITIZE_ENV_KEYS,
 )
