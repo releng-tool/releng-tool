@@ -38,6 +38,10 @@ def build(opts):
     # options
     cargo_opts = {
     }
+
+    if opts._cargo_target:
+        cargo_opts['--target'] = opts._cargo_target
+
     if opts.build_opts:
         cargo_opts.update(expand(opts.build_opts))
 

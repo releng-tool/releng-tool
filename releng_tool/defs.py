@@ -15,6 +15,7 @@ class ConfKey(StrCcEnum):
     Attributes:
         CACHE_EXT_TRANSFORM: cache extension transform
         DEFINTERN: packages are internal (implicitly)
+        DEF_CARGO_TARGET: configure a default target for cargo packages
         DEF_CMAKE_BUILD_TYPE: configure a default build type for cmake packages
         DEF_DEV_IGNORE_CACHE: development mode no-cache default state
         DEF_MESON_BUILD_TYPE: configure a default build type for meson packages
@@ -39,6 +40,7 @@ class ConfKey(StrCcEnum):
     """
     CACHE_EXT_TRANSFORM = 'cache_ext'
     DEFINTERN = 'default_internal'
+    DEF_CARGO_TARGET = 'default_cargo_target'
     DEF_CMAKE_BUILD_TYPE = 'default_cmake_build_type'
     DEF_DEV_IGNORE_CACHE = 'default_devmode_ignore_cache'
     DEF_MESON_BUILD_TYPE = 'default_meson_build_type'
@@ -168,6 +170,7 @@ class Rpk(StrCcEnum):
         # (package type - cargo)
         CARGO_NAME: name of the cargo package
         CARGO_NOINSTALL: skip cargo install stage
+        CARGO_TARGET: cargo target
         # (package type - cmake)
         CMAKE_BUILD_TYPE: the cmake build type to use
         CMAKE_NOINSTALL: skip cmake install stage
@@ -250,6 +253,7 @@ class Rpk(StrCcEnum):
     # (package type - cargo)
     CARGO_NAME = 'CARGO_NAME'
     CARGO_NOINSTALL = 'CARGO_NOINSTALL'
+    CARGO_TARGET = 'CARGO_TARGET'
     # (package type - cmake)
     CMAKE_BUILD_TYPE = 'CMAKE_BUILD_TYPE'
     CMAKE_NOINSTALL = 'CMAKE_NOINSTALL'

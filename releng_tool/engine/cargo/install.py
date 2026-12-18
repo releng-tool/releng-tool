@@ -37,6 +37,10 @@ def install(opts):
     # default options
     cargo_opts = {
     }
+
+    if opts._cargo_target:
+        cargo_opts['--target'] = opts._cargo_target
+
     if opts.install_opts:
         cargo_opts.update(expand(opts.install_opts))
 

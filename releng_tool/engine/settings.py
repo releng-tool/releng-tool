@@ -199,6 +199,13 @@ Expected: {}''', key, value, expected)
             return False
         opts.default_internal_pkgs = is_default_internal
 
+    default_cargo_target = fetch(ConfKey.DEF_CARGO_TARGET)
+    if default_cargo_target is not None:
+        if not isinstance(default_cargo_target, str):
+            notify_invalid_type(ConfKey.DEF_CARGO_TARGET, 'str')
+            return False
+        opts.default_cargo_target = default_cargo_target
+
     default_cmake_build_type = fetch(ConfKey.DEF_CMAKE_BUILD_TYPE)
     if default_cmake_build_type is not None:
         if not isinstance(default_cmake_build_type, str):

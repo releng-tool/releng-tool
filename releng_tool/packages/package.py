@@ -85,6 +85,7 @@ class RelengPackage:
         cargo_depargs: generated patch arguments for detected dependencies
         cargo_name: name of the cargo package
         cargo_noinstall: flag to disable the install stage for a cargo project
+        cargo_target: cargo target to use
         (package type - cmake)
         cmake_build_type: cmake build type to use
         cmake_noinstall: flag to disable the install stage for a cmake project
@@ -179,6 +180,7 @@ class RelengPackage:
         self.cargo_depargs = []
         self.cargo_name = None
         self.cargo_noinstall = None
+        self.cargo_target = None
         # (package type - cmake)
         self.cmake_build_type = None
         self.cmake_noinstall = None
