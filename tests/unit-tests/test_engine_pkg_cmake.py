@@ -198,7 +198,7 @@ class TestEnginePkgCmake(RelengToolTestCase):
             cache_target_idx = cache_arg_idx + 1
             self.assertLessEqual(cache_target_idx, len(args))
             target_arg = args[cache_target_idx]
-            self.assertTrue(target_arg, 'install')
+            self.assertEqual(target_arg, 'install')
 
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=False)
