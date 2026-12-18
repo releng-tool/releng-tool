@@ -16,6 +16,11 @@ XMAKE_EXTEND_ENV = {
     'XMAKE_ROOT': 'y',
 }
 
+#: list of environment key patterns to filter at the start to releng-tool
+XMAKE_PRE_SANITIZE_ENV_KEYS = [
+    r'^XMAKE_*',
+]
+
 #: list of environment keys to filter from a environment dictionary
 XMAKE_SANITIZE_ENV_KEYS = [
     'XMAKE_CONFIGDIR',

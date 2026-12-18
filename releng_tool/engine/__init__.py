@@ -47,6 +47,7 @@ from releng_tool.prerequisites import RelengPrerequisites
 from releng_tool.query import query
 from releng_tool.registry import RelengRegistry
 from releng_tool.stats import RelengStats
+from releng_tool.tool.env import RELENG_TOOL_SANITIZE_ENV_KEYS
 from releng_tool.tool.python import PYTHON
 from releng_tool.util import nullish_coalescing as NC
 from releng_tool.util.env import extend_script_env
@@ -97,6 +98,13 @@ class RelengEngine:
         self.opts = opts
         self.pkgman = RelengPackageManager(opts, self.registry, dvcs_cache=True)
         self.stats = RelengStats(opts)
+
+        # sanitize various variables at the start of a run to prevent select
+        # accidental host environment adjustments
+        for key in list(os.environ.keys()):
+            if RELENG_TOOL_SANITIZE_ENV_KEYS.search(key):
+                if os.environ.pop(key, None):
+                    debug(f'environment purge of: {key}')
 
         # load spdx license data
         engine_dir = os.path.dirname(__file__)

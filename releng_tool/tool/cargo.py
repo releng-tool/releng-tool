@@ -12,6 +12,13 @@ CARGO_EXTEND_ENV = {
     'CARGO_HOME': '$CACHE_DIR/.cargo',
 }
 
+#: list of environment key patterns to filter at the start to releng-tool
+CARGO_PRE_SANITIZE_ENV_KEYS = [
+    r'^CARGO_*',
+    r'^OPT_LEVEL$',
+    r'^PROFILE$',
+]
+
 #: list of environment keys to filter from a environment dictionary
 CARGO_SANITIZE_ENV_KEYS = [
     # users should use `RELENG_CARGO=<path>` to override
@@ -23,9 +30,6 @@ CARGO_SANITIZE_ENV_KEYS = [
     'CARGO_BUILD_DEP_INFO_BASEDIR',
     'CARGO_BUILD_INCREMENTAL',
     'CARGO_BUILD_JOBS',
-    'CARGO_BUILD_RUSTDOCFLAGS',
-    'CARGO_BUILD_RUSTFLAGS',
-    'CARGO_BUILD_TARGET',
     'CARGO_BUILD_TARGET_DIR',
     'CARGO_ENCODED_RUSTFLAGS',
     'CARGO_INCREMENTAL',
@@ -36,9 +40,7 @@ CARGO_SANITIZE_ENV_KEYS = [
     'CARGO_TARGET_DIR',
     'DEBUG',
     'NUM_JOBS',
-    'OPT_LEVEL',
     'OUT_DIR',
-    'PROFILE',
     'RUSTFLAGS',
     'TARGET',
 ]
