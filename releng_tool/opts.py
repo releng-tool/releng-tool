@@ -413,6 +413,15 @@ class RelengEngineOptions:
         root = self.root_dir
 
         # asset container
+        if not self.assets_dir:
+            container_dir = env.get('RELENG_GLOBAL_ASSETS_CONTAINER_DIR')
+            if container_dir:
+                project_folder = os.path.basename(root)
+                self.assets_dir = join(container_dir, project_folder)
+
+                hinted_path = Path(self.assets_dir).as_posix()
+                hint(f'using user-defined assets container: {hinted_path}')
+
         if self.assets_dir:
             if not self.cache_dir:
                 self.cache_dir = join(self.assets_dir, DEFAULT_CACHE_DIR)

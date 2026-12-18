@@ -17,6 +17,30 @@ class TestEngineRunEnvironConfig(RelengToolTestCase):
         for key in BUILD_ID_MAP:
             os.environ.pop(key, None)
 
+    def test_engine_run_environ_cfg_assets_container_default(self):
+        with prepare_workdir() as out_dir:
+            os.environ['RELENG_GLOBAL_ASSETS_CONTAINER_DIR'] = out_dir
+
+            with prepare_testenv() as engine:
+                mocked_project_name = os.path.basename(engine.opts.root_dir)
+                expected_assets_dir = os.path.join(out_dir, mocked_project_name)
+                expected_cache_dir = os.path.join(expected_assets_dir, 'cache')
+                expected_dl_dir = os.path.join(expected_assets_dir, 'dl')
+
+                self.assertEqual(engine.opts.cache_dir, expected_cache_dir)
+                self.assertEqual(engine.opts.dl_dir, expected_dl_dir)
+
+    def test_engine_run_environ_cfg_assets_container_ignore(self):
+        with prepare_workdir() as assets_dir, prepare_workdir() as out_dir:
+            os.environ['RELENG_GLOBAL_ASSETS_CONTAINER_DIR'] = out_dir
+            os.environ['RELENG_ASSETS_DIR'] = assets_dir
+
+            with prepare_testenv() as engine:
+                expected_cache_dir = os.path.join(assets_dir, 'cache')
+                expected_dl_dir = os.path.join(assets_dir, 'dl')
+                self.assertEqual(engine.opts.cache_dir, expected_cache_dir)
+                self.assertEqual(engine.opts.dl_dir, expected_dl_dir)
+
     def test_engine_run_environ_cfg_assets_dir(self):
         with prepare_workdir() as assets_dir:
             os.environ['RELENG_ASSETS_DIR'] = assets_dir
