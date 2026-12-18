@@ -9,6 +9,8 @@
 - Expose releng-tool base exception in imports/script environments
 - Fixed broken staging/target sub-directory path helpers in Windows
 - Improve support processing Cargo package definitions
+- Introduce `LIBFOO_CARGO_TARGET` to configure a Cargo target
+- Introduce `default_cargo_target` project configuration
 - Introduce the `RELENG_INPUT_ACTION` environment/script variable
 - Introduce the `RELENG_QUERY` environment/script variable
 - Introduce the `prerequisites` action to only perform a prerequisites check
@@ -16,6 +18,7 @@
 - Prevent warnings with an empty `LIBFOO_FORCE_REVISION` when in a release mode
 - Support Git object formats (i.e. SHA-256)
 - Support a `force` argument for `releng_register_*_path` helpers
+- Support global assets containers (`RELENG_GLOBAL_ASSETS_CONTAINER_DIR`)
 
 ## 4.3 (2026-11-01)
 
