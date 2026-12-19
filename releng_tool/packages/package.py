@@ -55,6 +55,7 @@ class RelengPackage:
         name: name of the package
         network_isolation: enforce network isolation on non-fetch stages
         no_extraction: whether or not this package will extract
+        no_mirror: whether this package should never use a mirror configuration
         nv: name-version value of the package
         only_devmode: whether package only applies in development mode
         patch_subdir: override for a package's patch base (if applicable)
@@ -149,6 +150,7 @@ class RelengPackage:
         self.max_jobs = None
         self.network_isolation = False
         self.no_extraction = False
+        self.no_mirror = False
         self.only_devmode = False
         self.patch_subdir = None
         self.preextract = None

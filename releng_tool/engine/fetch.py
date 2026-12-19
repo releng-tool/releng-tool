@@ -245,7 +245,8 @@ file. Ensure that the package's public key has been registered into gpg.
             # if this is url-type location, attempt to search on the mirror
             # first (if configured)
             fetched = None
-            if engine.opts.url_mirror and pkg.vcs_type == VcsType.URL:
+            if engine.opts.url_mirror and pkg.vcs_type == VcsType.URL and \
+                    not pkg.no_mirror:
                 original_site = fetch_opts.site
                 url_mirror = engine.opts.url_mirror.format(
                     name=pkg.name,

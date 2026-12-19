@@ -175,6 +175,7 @@ class RelengPackageManager:
             (Rpk.NEEDS, PkgKeyType.STRS),
             (Rpk.NETWORK_ISOLATION, PkgKeyType.BOOL),
             (Rpk.NO_EXTRACTION, PkgKeyType.BOOL),
+            (Rpk.NO_MIRROR, PkgKeyType.BOOL),
             (Rpk.ONLY_DEVMODE, PkgKeyType.BOOL_OR_STRS),
             (Rpk.PATCH_SUBDIR, PkgKeyType.PSTR),
             (Rpk.PREEXTRACT, PkgKeyType.BOOL),
@@ -688,6 +689,9 @@ explicit url vcs-type with files is deprecated: {}
         # no extraction
         pkg_no_extraction = self._fetch(Rpk.NO_EXTRACTION)
 
+        # no mirror
+        pkg_no_mirror = self._fetch(Rpk.NO_MIRROR)
+
         # only devmode
         pkg_only_devmode = self._fetch(Rpk.ONLY_DEVMODE)
 
@@ -1035,6 +1039,7 @@ explicit url vcs-type with files is deprecated: {}
         pkg.local_srcs = pkg_local_srcs
         pkg.network_isolation = pkg_network_isolation
         pkg.no_extraction = pkg_no_extraction
+        pkg.no_mirror = pkg_no_mirror
         pkg.only_devmode = pkg_only_devmode
         pkg.patch_subdir = pkg_patch_subdir
         pkg.preextract = pkg_preextract
