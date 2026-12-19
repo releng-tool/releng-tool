@@ -62,6 +62,18 @@ on:
         required: false
         type: boolean
         default: false
+      image-linux:
+        required: false
+        type: string
+        default: 'ubuntu-latest'
+      image-macos:
+        required: false
+        type: string
+        default: 'macos-latest'
+      image-windows:
+        required: false
+        type: string
+        default: 'windows-latest'
 
 permissions:
   contents: read
@@ -78,13 +90,13 @@ jobs:
     strategy:
       matrix:
         include:
-            - { os:  ubuntu-latest, img: "python:3.11", python: "3.11", toxenv:  py311, cache: ~/.cache/pip }
-            - { os:  ubuntu-latest, img: "python:3.12", python: "3.12", toxenv:  py312, cache: ~/.cache/pip }
-            - { os:  ubuntu-latest, img: "python:3.13", python: "3.13", toxenv:  py313, cache: ~/.cache/pip }
-            - { os:  ubuntu-latest, img: "python:3.14", python: "3.14", toxenv:  py314, cache: ~/.cache/pip }
-            - { os:  ubuntu-latest, img: "python:3.15", python: "3.15", toxenv:  py315, cache: ~/.cache/pip }
-            - { os:   macos-latest,                     python: "3.12", toxenv:  py312, cache: ~/Library/Caches/pip }
-            - { os: windows-latest,                     python: "3.12", toxenv:  py312, cache: ~\AppData\Local\pip\Cache }
+            - { os: "${{ inputs.image-linux   }}", img: "python:3.11", python: "3.11", toxenv:  py311, cache: ~/.cache/pip }
+            - { os: "${{ inputs.image-linux   }}", img: "python:3.12", python: "3.12", toxenv:  py312, cache: ~/.cache/pip }
+            - { os: "${{ inputs.image-linux   }}", img: "python:3.13", python: "3.13", toxenv:  py313, cache: ~/.cache/pip }
+            - { os: "${{ inputs.image-linux   }}", img: "python:3.14", python: "3.14", toxenv:  py314, cache: ~/.cache/pip }
+            - { os: "${{ inputs.image-linux   }}", img: "python:3.15", python: "3.15", toxenv:  py315, cache: ~/.cache/pip }
+            - { os: "${{ inputs.image-macos   }}",                     python: "3.12", toxenv:  py312, cache: ~/Library/Caches/pip }
+            - { os: "${{ inputs.image-windows }}",                     python: "3.12", toxenv:  py312, cache: ~\AppData\Local\pip\Cache }
 
     steps:
     - name: Checkout
@@ -135,7 +147,7 @@ jobs:
       if: inputs.install-cvs && matrix.os == 'ubuntu-latest'
     - name: Install dependencies (cvs; windows)
       run: choco install cvs --version=1.11.22
-      if: inputs.install-cvs && matrix.os == 'windows-latest'
+      if: inputs.install-cvs && matrix.os == inputs.image-windows
     - name: Verify dependency (cvs)
       if: inputs.install-cvs
       run: cvs --version
@@ -151,7 +163,7 @@ jobs:
       run: |
         choco install hg
         echo "C:\Program Files\Mercurial\" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      if: inputs.install-mercurial && matrix.os == 'windows-latest'
+      if: inputs.install-mercurial && matrix.os == inputs.image-windows
     - name: Verify dependency (mercurial)
       if: inputs.install-mercurial
       run: hg --version
@@ -165,7 +177,7 @@ jobs:
       if: inputs.install-ninja && matrix.os == 'ubuntu-latest'
     - name: Install dependencies (ninja; windows)
       run: choco install ninja
-      if: inputs.install-ninja && matrix.os == 'windows-latest'
+      if: inputs.install-ninja && matrix.os == inputs.image-windows
     - name: Verify dependency (ninja)
       if: inputs.install-ninja
       run: ninja --version
@@ -197,7 +209,7 @@ jobs:
       run: |
         choco install xmake
         echo "C:\Program Files\xmake\" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      if: inputs.install-xmake && matrix.os == 'windows-latest'
+      if: inputs.install-xmake && matrix.os == inputs.image-windows
     - name: Verify dependency (xmake)
       env:
         XMAKE_ROOT: y
