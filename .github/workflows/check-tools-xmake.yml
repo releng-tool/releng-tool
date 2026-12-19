@@ -32,4 +32,7 @@ jobs:
     uses: ./.github/workflows/_template_tox.yml
     with:
       install-xmake: true
+      # fix to windows-2022 until latest msvc/llvm/clang issue is resolved
+      # (see also: https://github.com/actions/runner-images/issues/15367)
+      image-windows: windows-2022
       toxenv: "tool-xmake"
