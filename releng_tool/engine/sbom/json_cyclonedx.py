@@ -89,6 +89,11 @@ def generate_json_cyclonedx(sbom, cache):
                 site_entry = {}
                 site_entry['type'] = 'vcs'
                 site_entry['url'] = site_value
+
+                pkg_rev = pkg.get('revision', '')
+                if pkg_rev:
+                    site_entry['comment'] = f'commit {pkg_rev}'
+
                 package_entry['externalReferences'] = [site_entry]
 
             components.append(package_entry)

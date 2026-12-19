@@ -81,6 +81,11 @@ def generate_xml_cyclonedx(sbom, cache):
                 ref_root.set('type', 'vcs')
                 ET.SubElement(ref_root, 'url').text = site_value
 
+                pkg_rev = pkg.get('revision', '')
+                if pkg_rev:
+                    ET.SubElement(
+                        ref_root, 'comment').text = f'commit {pkg_rev}'
+
     # writing the processed cache data to a file
     verbose('writing sbom (xml-cyclonedx)')
     sbom_file = os.path.join(sbom.opts.out_dir, 'sbom-cyclonedx.xml')
