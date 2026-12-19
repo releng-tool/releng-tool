@@ -28,5 +28,20 @@ on:
 
 jobs:
   build:
-    name: Build
+    name: Build ${{ '' }}
+    strategy:
+      matrix:
+        include:
+            - { os:  ubuntu-latest, img: "python:3.11-slim", python: "3.11", toxenv: py311 }
+            - { os:  ubuntu-latest, img: "python:3.12-slim", python: "3.12", toxenv: py312 }
+            - { os:  ubuntu-latest, img: "python:3.13-slim", python: "3.13", toxenv: py313 }
+            - { os:  ubuntu-latest, img: "python:3.14-slim", python: "3.14", toxenv: py314 }
+            - { os:  ubuntu-latest, img: "python:3.15-slim", python: "3.15", toxenv: py315 }
+            - { os:   macos-latest,                          python: "3.12", toxenv: py312 }
+            - { os: windows-latest,                          python: "3.12", toxenv: py312 }
     uses: ./.github/workflows/_template_tox.yml
+    with:
+      img: ${{ matrix.img }}
+      os: ${{ matrix.os }}
+      python: ${{ matrix.python }}
+      toxenv: ${{ matrix.toxenv }}

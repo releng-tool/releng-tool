@@ -28,11 +28,19 @@ on:
 
 jobs:
   tool-cmake:
-    name: Tools (Xmake)
+    name: Tools (Xmake) ${{ '' }}
+    strategy:
+      matrix:
+        include:
+          - { os:  ubuntu-latest, img: "python:3.15", python: "3.15" }
+          - { os:   macos-latest,                     python: "3.12" }
+          # fix to windows-2022 until latest msvc/llvm/clang issue is resolved
+          # (see also: https://github.com/actions/runner-images/issues/15367)
+          - { os:   windows-2022,                     python: "3.12" }
     uses: ./.github/workflows/_template_tox.yml
     with:
+      img: ${{ matrix.img }}
+      os: ${{ matrix.os }}
+      python: ${{ matrix.python }}
+      toxenv: tool-xmake
       install-xmake: true
-      # fix to windows-2022 until latest msvc/llvm/clang issue is resolved
-      # (see also: https://github.com/actions/runner-images/issues/15367)
-      image-windows: windows-2022
-      toxenv: "tool-xmake"

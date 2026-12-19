@@ -6,125 +6,99 @@ name: tox
 on:
   workflow_call:
     inputs:
-      toxenv:
-        required: false
+      os:
+        required: true
         type: string
-        default: ""
+      img:
+        type: string
+      python:
+        required: true
+        type: string
+      toxenv:
+        required: true
+        type: string
+
+      # tool dependency configurations
       install-cmake:
-        required: false
         type: boolean
         default: false
       install-cvs:
-        required: false
         type: boolean
         default: false
       install-git:
-        required: false
         type: boolean
         default: false
       install-gpg:
-        required: false
         type: boolean
         default: false
       install-make:
-        required: false
         type: boolean
         default: false
       install-mercurial:
-        required: false
         type: boolean
         default: false
       install-meson:
-        required: false
         type: boolean
         default: false
       install-ninja:
-        required: false
         type: boolean
         default: false
       install-patch:
-        required: false
         type: boolean
         default: false
       install-rust:
-        required: false
         type: boolean
         default: false
       install-scons:
-        required: false
         type: boolean
         default: false
       install-waf:
-        required: false
         type: boolean
         default: false
       install-xmake:
-        required: false
         type: boolean
         default: false
-      image-linux:
-        required: false
-        type: string
-        default: 'ubuntu-latest'
-      image-macos:
-        required: false
-        type: string
-        default: 'macos-latest'
-      image-windows:
-        required: false
-        type: string
-        default: 'windows-latest'
+
+env:
+  PIP_DISABLE_PIP_VERSION_CHECK: 1
+  PIP_ROOT_USER_ACTION: ignore
 
 permissions:
   contents: read
 
-env:
-  PIP_DISABLE_PIP_VERSION_CHECK: "1"
-
 jobs:
   tox:
-    name: ${{ matrix.os }}-${{ matrix.python }}
-    runs-on: ${{ matrix.os }}
+    name: ${{ inputs.os }} py${{ inputs.python }}
+    runs-on: ${{ inputs.os }}
     container:
-      image: ${{ matrix.img }}
-    strategy:
-      matrix:
-        include:
-            - { os: "${{ inputs.image-linux   }}", img: "python:3.11", python: "3.11", toxenv:  py311, cache: ~/.cache/pip }
-            - { os: "${{ inputs.image-linux   }}", img: "python:3.12", python: "3.12", toxenv:  py312, cache: ~/.cache/pip }
-            - { os: "${{ inputs.image-linux   }}", img: "python:3.13", python: "3.13", toxenv:  py313, cache: ~/.cache/pip }
-            - { os: "${{ inputs.image-linux   }}", img: "python:3.14", python: "3.14", toxenv:  py314, cache: ~/.cache/pip }
-            - { os: "${{ inputs.image-linux   }}", img: "python:3.15", python: "3.15", toxenv:  py315, cache: ~/.cache/pip }
-            - { os: "${{ inputs.image-macos   }}",                     python: "3.12", toxenv:  py312, cache: ~/Library/Caches/pip }
-            - { os: "${{ inputs.image-windows }}",                     python: "3.12", toxenv:  py312, cache: ~\AppData\Local\pip\Cache }
+      image: ${{ inputs.img }}
 
     steps:
     - name: Checkout
       uses: actions/checkout@v7
 
-    - name: Set up Python ${{ matrix.python }}
-      if: ${{ matrix.img == '' }}
+    - name: Set up Python ${{ inputs.python }}
+      if: ${{ inputs.img == '' }}
       uses: actions/setup-python@v7
       with:
-        python-version: ${{ matrix.python }}
+        python-version: ${{ inputs.python }}
+
+    - name: Set pip cache directory
+      shell: bash
+      run: echo "PIP_CACHE_DIR=${{ inputs.img != '' && '/tmp/pip-cache' || format('{0}/pip-cache', runner.temp) }}" >>"$GITHUB_ENV"
 
     - name: Cache pip
       uses: actions/cache@v6
       id: cache-pip
       with:
-        path: ${{ matrix.cache }}
-        key: ${{ matrix.os }}-${{ matrix.python }}-pip
-
-    - name: Setup container cache ownership
-      if: ${{ matrix.img != '' }}
-      run: |
-        mkdir -p ~/.cache
-        chown -R $(id -u) ~/.cache
+        path: ${{ env.PIP_CACHE_DIR }}
+        key: pip-${{ inputs.os }}-${{ inputs.toxenv }}-${{ hashFiles('pyproject.toml', 'tox.ini') }}
+        restore-keys: pip-${{ inputs.os }}-${{ inputs.toxenv }}-
 
     # dependencies (platform update)
     - name: Install dependencies (apt-sync; ubuntu)
       run: apt-get update
-      if: matrix.os == 'ubuntu-latest'
+      if: runner.os == 'linux'
 
     # dependencies (tox)
     - name: Install dependencies (tox)
@@ -133,7 +107,7 @@ jobs:
     # dependencies (cmake)
     - name: Install dependencies (cmake; ubuntu)
       run: apt-get install cmake --yes
-      if: inputs.install-cmake && matrix.os == 'ubuntu-latest'
+      if: inputs.install-cmake && runner.os == 'linux'
     - name: Verify dependency (cmake)
       if: inputs.install-cmake
       run: cmake --version
@@ -141,13 +115,13 @@ jobs:
     # dependencies (cvs)
     - name: Install dependencies (cvs; macos)
       run: brew install cvs
-      if: inputs.install-cvs && matrix.os == 'macos-latest'
+      if: inputs.install-cvs && runner.os == 'macos'
     - name: Install dependencies (cvs; ubuntu)
       run: apt-get install cvs --yes
-      if: inputs.install-cvs && matrix.os == 'ubuntu-latest'
+      if: inputs.install-cvs && runner.os == 'linux'
     - name: Install dependencies (cvs; windows)
       run: choco install cvs --version=1.11.22
-      if: inputs.install-cvs && matrix.os == inputs.image-windows
+      if: inputs.install-cvs && runner.os == 'windows'
     - name: Verify dependency (cvs)
       if: inputs.install-cvs
       run: cvs --version
@@ -155,15 +129,15 @@ jobs:
     # dependencies (mercurial)
     - name: Install dependencies (mercurial; macos)
       run: brew install mercurial
-      if: inputs.install-mercurial && matrix.os == 'macos-latest'
+      if: inputs.install-mercurial && runner.os == 'macos'
     - name: Install dependencies (mercurial; ubuntu)
       run: apt-get install mercurial --yes
-      if: inputs.install-mercurial && matrix.os == 'ubuntu-latest'
+      if: inputs.install-mercurial && runner.os == 'linux'
     - name: Install dependencies (mercurial; windows)
       run: |
         choco install hg
         echo "C:\Program Files\Mercurial\" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      if: inputs.install-mercurial && matrix.os == inputs.image-windows
+      if: inputs.install-mercurial && runner.os == 'windows'
     - name: Verify dependency (mercurial)
       if: inputs.install-mercurial
       run: hg --version
@@ -171,13 +145,13 @@ jobs:
     # dependencies (ninja; for Meson)
     - name: Install dependencies (ninja; macos)
       run: brew install ninja
-      if: inputs.install-ninja && matrix.os == 'macos-latest'
+      if: inputs.install-ninja && runner.os == 'macos'
     - name: Install dependencies (ninja; ubuntu)
       run: apt-get install ninja-build --yes
-      if: inputs.install-ninja && matrix.os == 'ubuntu-latest'
+      if: inputs.install-ninja && runner.os == 'linux'
     - name: Install dependencies (ninja; windows)
       run: choco install ninja
-      if: inputs.install-ninja && matrix.os == inputs.image-windows
+      if: inputs.install-ninja && runner.os == 'windows'
     - name: Verify dependency (ninja)
       if: inputs.install-ninja
       run: ninja --version
@@ -193,23 +167,23 @@ jobs:
     # dependencies (waf)
     - name: Install dependencies (waf; ubuntu)
       run: ./.github/workflows/setup-waf.sh
-      if: inputs.install-waf && matrix.os == 'ubuntu-latest'
+      if: inputs.install-waf && runner.os == 'linux'
     - name: Verify dependency (waf)
-      if: inputs.install-waf && matrix.os == 'ubuntu-latest'
+      if: inputs.install-waf && runner.os == 'linux'
       run: waf --version
 
     # dependencies (xmake)
     - name: Install dependencies (xmake; macos)
       run: brew install xmake
-      if: inputs.install-xmake && matrix.os == 'macos-latest'
+      if: inputs.install-xmake && runner.os == 'macos'
     - name: Install dependencies (xmake; ubuntu)
       run: apt-get install xmake --yes
-      if: inputs.install-xmake && matrix.os == 'ubuntu-latest'
+      if: inputs.install-xmake && runner.os == 'linux'
     - name: Install dependencies (xmake; windows)
       run: |
         choco install xmake
         echo "C:\Program Files\xmake\" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-      if: inputs.install-xmake && matrix.os == inputs.image-windows
+      if: inputs.install-xmake && runner.os == 'windows'
     - name: Verify dependency (xmake)
       env:
         XMAKE_ROOT: y
@@ -217,7 +191,7 @@ jobs:
       run: xmake --version
 
     # run the test
-    - name: Test (${{ inputs.toxenv || matrix.toxenv }})
+    - name: Test (${{ inputs.toxenv }})
       env:
-        TOXENV: ${{ inputs.toxenv || matrix.toxenv }}
+        TOXENV: ${{ inputs.toxenv }}
       run: tox

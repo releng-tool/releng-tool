@@ -28,9 +28,18 @@ on:
 
 jobs:
   tool-cmake:
-    name: Tools (Meson)
+    name: Tools (Meson) ${{ '' }}
+    strategy:
+      matrix:
+        include:
+          - { os:  ubuntu-latest, img: "python:3.15", python: "3.15" }
+          - { os:   macos-latest,                     python: "3.12" }
+          - { os: windows-latest,                     python: "3.12" }
     uses: ./.github/workflows/_template_tox.yml
     with:
+      img: ${{ matrix.img }}
+      os: ${{ matrix.os }}
+      python: ${{ matrix.python }}
+      toxenv: tool-meson
       install-meson: true
       install-ninja: true
-      toxenv: "tool-meson"

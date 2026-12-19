@@ -28,8 +28,17 @@ on:
 
 jobs:
   tool-cmake:
-    name: Tools (CVS)
+    name: Tools (CVS) ${{ '' }}
+    strategy:
+      matrix:
+        include:
+            - { os:  ubuntu-latest, img: "python:3.15", python: "3.15" }
+            - { os:   macos-latest,                     python: "3.12" }
+            - { os: windows-latest,                     python: "3.12" }
     uses: ./.github/workflows/_template_tox.yml
     with:
+      img: ${{ matrix.img }}
+      os: ${{ matrix.os }}
+      python: ${{ matrix.python }}
+      toxenv: tool-cvs
       install-cvs: true
-      toxenv: "tool-cvs"
