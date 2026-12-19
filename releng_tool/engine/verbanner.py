@@ -14,7 +14,11 @@ DEFAULT_DELAY_START_SECONDS = 10
 
 
 def package_versions_banner(
-        opts: RelengEngineOptions, pkgs: list[RelengPackage]):
+    opts: RelengEngineOptions,
+    pkgs: list[RelengPackage],
+    *,
+    no_delay: bool = False,
+):
     """
     request to print package versions to the output stream
 
@@ -26,6 +30,7 @@ def package_versions_banner(
     Args:
         opts: options used to configure the engine
         pkgs: the packages to be processed
+        no_delay: never perform a delay
     """
 
     # ignore for any explicit action run
@@ -48,6 +53,6 @@ def package_versions_banner(
 
     # if a user requests to wait a moment after dumping the revision
     # information, hold
-    if opts.delay_start:
+    if opts.delay_start and not no_delay:
         verbose('delaying start for a moment (per user request)...')
         time.sleep(DEFAULT_DELAY_START_SECONDS)

@@ -762,6 +762,10 @@ has failed. Ensure the following path is accessible for this user:
         # attempt to generate a report at the end of a run
         self.stats.generate()
 
+        # re-print package versions
+        if os.getenv('RELENG_PRINT_VERSIONS_AT_END'):
+            package_versions_banner(opts, pkgs, no_delay=True)
+
         return True
 
     def _stage_init(self, pkg):
