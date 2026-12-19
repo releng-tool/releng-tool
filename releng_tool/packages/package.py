@@ -4,6 +4,9 @@
 from pathlib import Path
 from releng_tool.apimode import API_STATE
 from releng_tool.defs import PackageInstallType
+from releng_tool.defs import VcsType
+from releng_tool.tool.git import GIT
+from releng_tool.tool.hg import HG
 
 
 class RelengPackage:
@@ -245,3 +248,59 @@ class RelengPackage:
         api_data['type'] = self.type
         api_data['vcs-type'] = self.vcs_type
         api_data['version'] = self.version
+
+    @property
+    def resolved_revision(self) -> str | None:
+        """
+        attempt to acquire the resolved revision of a package
+
+        A package will define a version/revision value. This value may be a
+        label that points to a package's VCS type final revision (e.g. a Git
+        tag/branch to a commit hash).
+
+        Take into consideration the stage when resolving revisions. Calling
+        this request when package objects are first setup but have not applied
+        updated revisions through a fetch stage may result in stale revisions
+        on already cached environments.
+
+        Returns:
+            the resolved revision or ``None` if not available/applicable at
+            this point in time
+        """
+
+        # do not attempt to resolve if we have not even configured a vcs type
+        if not self.vcs_type:
+            return None
+
+        # do not attempt to resolve if we have no reference revision to use
+        if not self.revision:
+            return None
+
+        # never a resolved revision without a cache directory to process
+        if not self.cache_dir:
+            return None
+
+        match self.vcs_type:
+            case VcsType.GIT:
+                rv, detected_revision = GIT.execute_rv(
+                    f'--git-dir={self.cache_dir}',
+                    'rev-parse',
+                    f'{self.revision}^{{commit}}',
+                )
+                if rv == 0:
+                    return detected_revision
+
+            case VcsType.HG:
+                rv, detected_revision = HG.execute_rv(
+                    '--repository',
+                    self.cache_dir,
+                    'log',
+                    '--rev',
+                    self.revision,
+                    '--template',
+                    '{node}',
+                )
+                if rv == 0:
+                    return detected_revision
+
+        return None

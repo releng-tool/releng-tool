@@ -17,8 +17,6 @@ from releng_tool.engine.sbom.rdf_spdx import generate_rdf_spdx
 from releng_tool.engine.sbom.text import generate_text
 from releng_tool.engine.sbom.xml import generate_xml
 from releng_tool.engine.sbom.xml_cyclonedx import generate_xml_cyclonedx
-from releng_tool.tool.git import GIT
-from releng_tool.tool.hg import HG
 from releng_tool.util.hash import BadFileHashLoadError
 from releng_tool.util.hash import BadFormatHashLoadError
 from releng_tool.util.hash import load as load_hashes
@@ -117,29 +115,7 @@ class SbomManager:
             # otherwise use the explicit revision configured; if all this
             # resolves to a value that matches the version, we ignore this
             # description
-            revision_desc = pkg.revision
-
-            if pkg.vcs_type == VcsType.GIT:
-                rv, detected_revision = GIT.execute_rv(
-                    f'--git-dir={pkg.cache_dir}',
-                    'rev-parse',
-                    f'{pkg.revision}^{{commit}}',
-                )
-                if rv == 0:
-                    revision_desc = detected_revision
-            elif pkg.vcs_type == VcsType.HG:
-                rv, detected_revision = HG.execute_rv(
-                    '--repository',
-                    pkg.cache_dir,
-                    'log',
-                    '--rev',
-                    pkg.revision,
-                    '--template',
-                    '{node}',
-                )
-                if rv == 0:
-                    revision_desc = detected_revision
-
+            revision_desc = pkg.resolved_revision
             if revision_desc == version_desc:
                 revision_desc = None
 
