@@ -18,6 +18,7 @@ def package_versions_banner(
     pkgs: list[RelengPackage],
     *,
     no_delay: bool = False,
+    resolve_revisions: bool = False,
 ):
     """
     request to print package versions to the output stream
@@ -31,6 +32,7 @@ def package_versions_banner(
         opts: options used to configure the engine
         pkgs: the packages to be processed
         no_delay: never perform a delay
+        resolve_revisions: attempt to resolve a package revision
     """
 
     # ignore for any explicit action run
@@ -45,7 +47,15 @@ def package_versions_banner(
     for pkg in sorted(pkgs, key=lambda pkg: pkg.name):
         # if we have revision, use it in the print
         if pkg.revision:
-            log(f'{pkg.name}: {pkg.revision}')
+            revision_desc = pkg.revision
+
+            # append a resolved revision if asked/able
+            if resolve_revisions:
+                resolved_revision = pkg.resolved_revision
+                if resolved_revision and pkg.revision != resolved_revision:
+                    revision_desc += f' ({resolved_revision})'
+
+            log(f'{pkg.name}: {revision_desc}')
         # although, not all packages may have a revision (e.g. site-only fetch);
         # if we have a site, try printing it instead
         elif pkg.site:

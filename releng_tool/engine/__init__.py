@@ -764,7 +764,8 @@ has failed. Ensure the following path is accessible for this user:
 
         # re-print package versions
         if os.getenv('RELENG_PRINT_VERSIONS_AT_END'):
-            package_versions_banner(opts, pkgs, no_delay=True)
+            package_versions_banner(
+                opts, pkgs, no_delay=True, resolve_revisions=True)
 
         return True
 
