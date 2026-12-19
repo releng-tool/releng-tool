@@ -9,7 +9,9 @@
 - Expose releng-tool base exception in imports/script environments
 - Fixed broken staging/target sub-directory path helpers in Windows
 - Improve support processing Cargo package definitions
+- Include commit revision for Git/HG in CycloneDX SBOMs
 - Introduce `LIBFOO_CARGO_TARGET` to configure a Cargo target
+- Introduce `LIBFOO_NO_MIRROR` to prevent any mirror usage on a package
 - Introduce `default_cargo_target` project configuration
 - Introduce the `RELENG_INPUT_ACTION` environment/script variable
 - Introduce the `RELENG_QUERY` environment/script variable
@@ -19,6 +21,7 @@
 - Support Git object formats (i.e. SHA-256)
 - Support a `force` argument for `releng_register_*_path` helpers
 - Support global assets containers (`RELENG_GLOBAL_ASSETS_CONTAINER_DIR`)
+- Support printing package versions at end (`RELENG_PRINT_VERSIONS_AT_END`)
 
 ## 4.3 (2026-11-01)
 
