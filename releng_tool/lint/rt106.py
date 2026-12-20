@@ -44,6 +44,7 @@ def rt106(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
     key_checks = [
         pkg_key(pkg.name, Rpk.CARGO_NAME),
         pkg_key(pkg.name, Rpk.CARGO_NOINSTALL),
+        pkg_key(pkg.name, Rpk.CARGO_TARGET),
     ]
 
     for node in nodes:
