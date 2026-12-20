@@ -241,7 +241,12 @@ def run_testenv(config=None, template=None, args=None):
         return engine.run()
 
 
-def setpkgcfg(engine, pkg_name, key, value):
+def setpkgcfg(
+    engine: RelengEngine,
+    pkg_name: str,
+    key: str,
+    value: object,
+) -> None:
     """
     configure a package setting from a template project
 
@@ -257,15 +262,19 @@ def setpkgcfg(engine, pkg_name, key, value):
         value: the configuration value to set
     """
 
-    pkgs_dir = os.path.join(engine.opts.root_dir, 'package')
-    pkg_defdir = os.path.join(pkgs_dir, pkg_name)
-    pkg_def = os.path.join(pkg_defdir, f'{pkg_name}.rt')
+    pkg_defdir = Path(engine.opts.root_dir) / 'package' / pkg_name
+    pkg_def = pkg_defdir / f'{pkg_name}.rt'
 
-    with open(pkg_def, mode='a', encoding='utf_8') as file_def:
-        file_def.write(f'{pkg_key(pkg_name, key)} = {value!r}\n')
+    pkg_defdir.mkdir(parents=True, exist_ok=True)
+    with pkg_def.open(mode='a', encoding='utf_8') as f:
+        f.write(f'{pkg_key(pkg_name, key)} = {value!r}\n')
 
 
-def setprjcfg(engine, key, value):
+def setprjcfg(
+    engine: RelengEngine,
+    key: str,
+    value: object,
+) -> None:
     """
     configure a project setting from a template project
 
@@ -286,7 +295,37 @@ def setprjcfg(engine, key, value):
         file_def.write(f'{key} = {value!r}\n')
 
 
-def writeprjcfg(engine, value):
+def writepkgcfg(
+    engine: RelengEngine,
+    pkg_name: str,
+    value: str,
+) -> None:
+    """
+    write raw data to a package definition from a template project
+
+    This utility method can be used to append package-specific configuration
+    raw text into a package definition. This is to help append additional
+    scripting desired at a test's runtime that are not included in a persisted
+    template configuration.
+
+    Args:
+        engine: the engine used for this run
+        pkg_name: the name of the package to modify
+        value: the raw value to add
+    """
+
+    pkg_defdir = Path(engine.opts.root_dir) / 'package' / pkg_name
+    pkg_def = pkg_defdir / f'{pkg_name}.rt'
+
+    pkg_defdir.mkdir(parents=True, exist_ok=True)
+    with pkg_def.open(mode='a', encoding='utf_8') as f:
+        f.write(value)
+
+
+def writeprjcfg(
+    engine: RelengEngine,
+    value: str,
+) -> None:
     """
     write raw data to a project definition from a template project
 

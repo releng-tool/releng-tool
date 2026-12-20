@@ -4,7 +4,9 @@
 from tests import RelengToolTestCase
 from tests import newprjcfg
 from tests import prepare_testenv
+from tests import setpkgcfg
 from tests import setprjcfg
+from tests import writepkgcfg
 from tests import writeprjcfg
 
 
@@ -33,17 +35,52 @@ class TestDefaultEngineBase(RelengToolTestCase):
         """
 
         with self.env_wrap(), self.syspath_wrap():
-            with prepare_testenv(template='minimal') as engine:
+            with prepare_testenv(
+                    config=self.default_config(),
+                    template=self.default_template(),
+            ) as engine:
                 self.engine = engine
                 super().run(result)
+
+    def default_config(self) -> dict[str, object] | None:
+        """
+        the default configuration to use
+
+        Returns the configuration to be used when preparing a test environment
+        for a unit test. This call is to be overridden by implementations
+        using TestDefaultEngineBase.
+
+        Returns:
+            the configuration; `None` if there are no configuration overrides
+        """
+        return None
+
+    def default_template(self) -> str:
+        """
+        the default template to use
+
+        Returns the template to be used when preparing a test environment
+        for a unit test. This call is to be overridden by implementations
+        using TestDefaultEngineBase.
+
+        Returns:
+            the template (defaults of `minimal`)
+        """
+        return 'minimal'
 
     # helpers
 
     def newprjcfg(self, value: str) -> None:
         newprjcfg(self.engine, value)
 
-    def setprjcfg(self, key: str, value: str) -> None:
+    def setpkgcfg(self, pkg_name: str, key: str, value: object) -> None:
+        setpkgcfg(self.engine, pkg_name, key, value)
+
+    def setprjcfg(self, key: str, value: object) -> None:
         setprjcfg(self.engine, key, value)
+
+    def writepkgcfg(self, pkg_name: str, value: str) -> None:
+        writepkgcfg(self.engine, pkg_name, value)
 
     def writeprjcfg(self, value: str) -> None:
         writeprjcfg(self.engine, value)
