@@ -3,8 +3,8 @@
 
 from pathlib import Path
 from releng_tool.tool import RelengTool
-from releng_tool.util.env import insert_env_path
 from releng_tool.util.io_execute import execute
+from releng_tool.util.io_path import register_env_path
 from releng_tool.util.log import debug
 from releng_tool.util.win32 import find_win32_python_interpreter
 import os
@@ -176,8 +176,7 @@ class PythonTool(RelengTool):
             sys.path.insert(0, str(path))
             debug(f'registered Python-{desc} host path: {path}')
 
-        if insert_env_path(key, str(path)):
-            debug(f'registered Python-{desc} in PATH: {path}')
+        register_env_path(path, critical=False, force=True, key=key)
 
 
 #: python host tool helper
