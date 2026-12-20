@@ -26,11 +26,13 @@ class LintState:
             lint_max_version: limited lint entries introduced at a version
 
         Attributes:
+            active_identifier: active lint identifier being processed
             pkgkey_suffixes: populated list of all package key suffixes
             pkgkey_opts: cached possible package keys
             issue_count: total number of issues detected
         """
 
+        self.active_identifier = 0
         self.lint_max_version = lint_max_version
 
         # populate package key suffixes
@@ -44,9 +46,14 @@ class LintState:
         # track total issues detected
         self.issue_count = 0
 
-    def report(self, code: int, path: str | Path,
-            node: ast.expr | ast.keyword | ast.stmt,
-            msg: str, extra: str = ''):
+    def report(self,
+        path: str | Path,
+        node: ast.expr | ast.keyword | ast.stmt,
+        msg: str,
+        *,
+        code: int = 0,
+        extra: str = '',
+    ):
         """
         report a linter issue
 
@@ -63,6 +70,9 @@ class LintState:
         code_prefix = '\033[1;31m' if is_colorized() else ''
         code_suffix = '\033[0m' if is_colorized() else ''
         reported_path = Path(path).as_posix()
+
+        if not code:
+            code = self.active_identifier
 
         log(f'''\
 {code_prefix}RT{code:03d}{code_suffix} {msg}
@@ -242,11 +252,30 @@ def compile_lines_to_ignore(path: Path) -> set[int]:
     return lines_to_ignore
 
 
-def lint_check(ver: list[int]):
+def lint_setup(code: int, ver: list[int]):
+    """
+    compile lines of a file to ignore
+
+    Process a file for known lines that should be ignored from linting checks.
+    This call scans for comments that include a ``noqa`` hint and return all
+    known lines in a set.
+
+    Args:
+        path: the file to process
+
+    Returns:
+        set of lines to ignore
+    """
+
     def decorator(func):
-        def wrapper(*args, **kwargs):
-            if args[0].lint_max_version and args[0].lint_max_version < ver:
+        def wrapper(state: LintState, *args, **kwargs):
+            if state.lint_max_version and state.lint_max_version < ver:
                 return None
-            return func(*args, **kwargs)
+
+            state.active_identifier = code
+            try:
+                return func(state, *args, **kwargs)
+            finally:
+                state.active_identifier = 0
         return wrapper
     return decorator

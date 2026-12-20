@@ -2,12 +2,12 @@
 # Copyright releng-tool
 
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 from releng_tool.packages.package import RelengPackage
 import ast
 
 
-@lint_check(ver=[2, 9])
+@lint_setup(code=100, ver=[2, 9])
 def rt100(state: LintState, pkg: RelengPackage, node: ast.AST):
     """
     perform linting "100" -- unexpected package configuration
@@ -39,7 +39,7 @@ def rt100(state: LintState, pkg: RelengPackage, node: ast.AST):
             continue
 
         state.report(
-            100, pkg.def_file, node,
+            pkg.def_file, node,
             f'unexpected package configuration: {node.id}',
         )
         return
@@ -50,7 +50,7 @@ def rt100(state: LintState, pkg: RelengPackage, node: ast.AST):
     for supported_pkg_opt in supported_pkg_opts:
         if supported_pkg_opt in node.id:
             state.report(
-                100, pkg.def_file, node,
+                pkg.def_file, node,
                 f'unexpected package configuration: {node.id}',
             )
             return

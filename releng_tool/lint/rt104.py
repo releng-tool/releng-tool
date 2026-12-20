@@ -3,14 +3,14 @@
 
 from releng_tool.defs import Rpk
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 from releng_tool.packages import pkg_key
 from releng_tool.packages.package import RelengPackage
 from releng_tool.defs import PackageInstallType
 import ast
 
 
-@lint_check(ver=[2, 9])
+@lint_setup(code=104, ver=[2, 9])
 def rt104(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
     """
     perform linting "104" -- host provides with non-host package
@@ -58,7 +58,7 @@ def rt104(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
         return
 
     state.report(
-        104, pkg.def_file, host_provides_node,
+        pkg.def_file, host_provides_node,
         'non-host package providing host package',
         extra=f'''\
   (remove '{host_provides_key}'?)

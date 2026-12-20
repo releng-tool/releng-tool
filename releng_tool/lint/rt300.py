@@ -3,11 +3,11 @@
 
 from pathlib import Path
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 import ast
 
 
-@lint_check(ver=[4, 2])
+@lint_setup(code=300, ver=[4, 2])
 def rt300(state: LintState, path: Path, nodes: list[ast.AST]):
     """
     linting project configuration for deprecated releng_register_path call
@@ -21,7 +21,7 @@ def rt300(state: LintState, path: Path, nodes: list[ast.AST]):
     for node in nodes:
         if isinstance(node, ast.Name) and node.id == 'releng_register_path':
             state.report(
-                300, path, node,
+                path, node,
                 'use of deprecated `releng_register_path`; '
                 'switch to `releng_register_python_path`',
             )

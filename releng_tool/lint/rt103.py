@@ -3,13 +3,13 @@
 
 from releng_tool.defs import Rpk
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 from releng_tool.packages import pkg_key
 from releng_tool.packages.package import RelengPackage
 import ast
 
 
-@lint_check(ver=[2, 9])
+@lint_setup(code=103, ver=[2, 9])
 def rt103(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
     """
     perform linting "103" -- deprecated dependency configuration
@@ -30,7 +30,7 @@ def rt103(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
         for target in node.targets:
             if isinstance(target, ast.Name) and target.id == deps_key:
                 state.report(
-                    103, pkg.def_file, node,
+                    pkg.def_file, node,
                     'using deprecated dependency configuration',
                     extra=f"  (update '{deps_key}' to '{needs_key}')\n",
                 )

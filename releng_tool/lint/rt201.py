@@ -2,12 +2,12 @@
 # Copyright releng-tool
 
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 from releng_tool.opts import RelengEngineOptions
 import ast
 
 
-@lint_check(ver=[4, 4])
+@lint_setup(code=201, ver=[4, 4])
 def rt201(state: LintState, opts: RelengEngineOptions, nodes: list[ast.AST]):
     """
     linting project configuration for setting explicit options matching default
@@ -41,7 +41,7 @@ def rt201(state: LintState, opts: RelengEngineOptions, nodes: list[ast.AST]):
             default_value = defaults.get(kw.arg)
             if default_value == kw.value.value:
                 state.report(
-                    201, opts.conf_point, kw,
+                    opts.conf_point, kw,
                     'redundant configuration in releng_config; '
                    f'`{kw.arg}` is already default `{default_value!r}`',
                 )

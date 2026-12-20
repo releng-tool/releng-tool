@@ -4,13 +4,13 @@
 from releng_tool.defs import Rpk
 from releng_tool.defs import VcsType
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 from releng_tool.packages import pkg_key
 from releng_tool.packages.package import RelengPackage
 import ast
 
 
-@lint_check(ver=[2, 9])
+@lint_setup(code=102, ver=[2, 9])
 def rt102(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
     """
     perform linting "102" -- explicit url vcs-type with files
@@ -58,7 +58,7 @@ def rt102(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
     # verify if package is using a file path for a url vcs type
     if pkg_site_value.startswith('file://'):
         state.report(
-            102, pkg.def_file, pkg_vcs_type_node,
+            pkg.def_file, pkg_vcs_type_node,
             f'explicit url vcs-type with files is deprecated: {vcs_type_key}',
             extra=f"  (update '{vcs_type_key}' to 'file')\n",
         )

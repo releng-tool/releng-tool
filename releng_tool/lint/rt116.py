@@ -3,14 +3,14 @@
 
 from releng_tool.defs import Rpk
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 from releng_tool.packages import pkg_key
 from releng_tool.packages.package import RelengPackage
 from releng_tool.defs import PackageType
 import ast
 
 
-@lint_check(ver=[3, 1])
+@lint_setup(code=116, ver=[3, 1])
 def rt116(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
     """
     linting xmake-only configurations
@@ -55,7 +55,7 @@ def rt116(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
                 for key_check in key_checks:
                     if target.id == key_check:
                         state.report(
-                            116, pkg.def_file, node,
+                            pkg.def_file, node,
                             f'{msg}: {key_check}',
                         )
                         break

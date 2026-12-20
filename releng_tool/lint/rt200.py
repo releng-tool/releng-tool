@@ -2,13 +2,13 @@
 # Copyright releng-tool
 
 from releng_tool.lint import LintState
-from releng_tool.lint import lint_check
+from releng_tool.lint import lint_setup
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.defs import ConfKey
 import ast
 
 
-@lint_check(ver=[3, 2])
+@lint_setup(code=200, ver=[3, 2])
 def rt200(state: LintState, opts: RelengEngineOptions, nodes: list[ast.AST]):
     """
     linting project configuration for use of releng_config and global options
@@ -37,7 +37,7 @@ def rt200(state: LintState, opts: RelengEngineOptions, nodes: list[ast.AST]):
             if isinstance(target, ast.Name):
                 if target.id in ConfKey:
                     state.report(
-                        200, opts.conf_point, node,
+                        opts.conf_point, node,
                         'use of global option is ignored when using '
                        f'releng_config: {target.id}',
                     )
