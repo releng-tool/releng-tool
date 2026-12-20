@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.packages import pkg_cache_key
 from releng_tool.tool.git import GIT
 from releng_tool.util.io_copy import path_copy_into
@@ -69,8 +70,8 @@ def _process_submodules(opts, cache_dir, work_dir, revision):
 
     git_dir = '--git-dir=' + cache_dir
 
-    git_modules_file = os.path.join(work_dir, '.gitmodules')
-    if not os.path.exists(git_modules_file):
+    git_modules_file = Path(work_dir) / '.gitmodules'
+    if not git_modules_file.exists():
         return True
 
     debug('parsing git submodules file: {}', git_modules_file)

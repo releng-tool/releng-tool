@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.tool import RelengTool
 import configparser
 
@@ -50,7 +51,7 @@ class GitTool(RelengTool):
 
     def parse_cfg_file(
         self,
-        target: str,
+        target: Path,
     ) -> configparser.ConfigParser | None:
         """
         parse the raw configuration of a git configuration
@@ -66,8 +67,7 @@ class GitTool(RelengTool):
             the parser; ``None`` when a parsing error is detected
         """
 
-        with open(target, encoding='utf_8') as f:
-            data = '\n'.join(f.readlines())
+        data = target.read_text(encoding='utf_8')
 
         return self.parse_cfg_str(data)
 
