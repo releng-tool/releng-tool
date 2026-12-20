@@ -55,7 +55,7 @@ class TestDefaultEngineBase(RelengToolTestCase):
         """
         return None
 
-    def default_template(self) -> str:
+    def default_template(self) -> str | None:
         """
         the default template to use
 

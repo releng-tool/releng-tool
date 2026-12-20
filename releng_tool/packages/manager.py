@@ -14,16 +14,12 @@ from releng_tool.defs import PackageType
 from releng_tool.defs import PythonSetupType
 from releng_tool.defs import Rpk
 from releng_tool.defs import VcsType
-from releng_tool.engine.bootstrap import BOOTSTRAP_SCRIPT
-from releng_tool.engine.post import POST_SCRIPT
-from releng_tool.engine.script.build import BUILD_SCRIPT
-from releng_tool.engine.script.configure import CONFIGURE_SCRIPT
-from releng_tool.engine.script.install import INSTALL_SCRIPT
 from releng_tool.fetch.git import GitObjectFormat
 from releng_tool.packages import PkgKeyType
 from releng_tool.packages import pkg_cache_key
 from releng_tool.packages import pkg_key
 from releng_tool.packages import raw_value_parse
+from releng_tool.packages.defless import is_defless_package
 from releng_tool.packages.exceptions import RelengToolConflictingConfiguration
 from releng_tool.packages.exceptions import RelengToolConflictingLocalSrcsPath
 from releng_tool.packages.exceptions import RelengToolCyclicPackageDependency
@@ -206,44 +202,6 @@ class RelengPackageManager:
         for key in Rpk:
             assert key in self._key_types, f'key {key} is missing'
 
-    def is_defless_package(self, pkg_def_dir, name):
-        """
-        determine if the provided package is considered a package
-
-        The existence of a package's definition script is the main indication
-        that a package exists. However, there is support for considering a
-        folder as a package without a package definition script if other
-        package scripts exist (e.g. a bootstrap, configuration, etc. script).
-        This method will check for various package stage scripts based on
-        the path of an expected package definition script. If any stage
-        script exists, this call will return ``True``.
-
-        Args:
-            pkg_def_dir: the package definition directory
-            name: the name of the package
-
-        Returns:
-            returns whether the script reference is considered a package
-        """
-
-        package_hints = [
-            BOOTSTRAP_SCRIPT,
-            BUILD_SCRIPT,
-            CONFIGURE_SCRIPT,
-            INSTALL_SCRIPT,
-            POST_SCRIPT,
-        ]
-
-        hint_script_exists = False
-        for package_hint in package_hints:
-            hint_script_name = f'{name}-{package_hint}'
-            hint_script = os.path.join(pkg_def_dir, hint_script_name)
-            _, hint_script_exists = opt_file(hint_script, warn_deprecated=False)
-            if hint_script_exists:
-                break
-
-        return hint_script_exists
-
     def load(self, names):
         """
         load one or more packages from the provided collection of names
@@ -285,7 +243,7 @@ class RelengPackageManager:
                 pkg_script = os.path.join(pkg_def_dir, name)
                 pkg_script, pkg_script_exists = opt_file(pkg_script)
                 if pkg_script_exists or \
-                        self.is_defless_package(pkg_def_dir, name):
+                        is_defless_package(Path(pkg_def_dir), name):
                     ple = self.load_package(name, pkg_script)
 
             # if a package location has not been found, finally check the
@@ -378,7 +336,7 @@ class RelengPackageManager:
         if os.path.isfile(script):
             debug('found package script ({})', name)
             env = self.load_package_script(name, script)
-        elif self.is_defless_package(pkg_def_dir, name):
+        elif is_defless_package(Path(pkg_def_dir), name):
             debug('found package hint; treating as package ({})', name)
             env = self.script_env.copy()
         else:
