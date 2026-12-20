@@ -9,7 +9,11 @@ import ast
 
 
 @lint_setup(code=200, ver=[3, 2])
-def rt200(state: LintState, opts: RelengEngineOptions, nodes: list[ast.AST]):
+def rt200(
+    state: LintState,
+    opts: RelengEngineOptions,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting project configuration for use of releng_config and global options
 

@@ -9,7 +9,11 @@ import ast
 
 
 @lint_setup(code=115, ver=[2, 9])
-def rt115(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt115(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting planned removal of remote-configuration/scripts
 

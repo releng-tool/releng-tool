@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=104, ver=[2, 9])
-def rt104(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt104(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     perform linting "104" -- host provides with non-host package
 

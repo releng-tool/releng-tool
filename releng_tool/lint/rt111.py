@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=111, ver=[2, 9])
-def rt111(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt111(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting scons-only configurations
 

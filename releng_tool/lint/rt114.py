@@ -10,7 +10,11 @@ import ast
 
 
 @lint_setup(code=114, ver=[2, 9])
-def rt114(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt114(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting devmode-only configurations
 

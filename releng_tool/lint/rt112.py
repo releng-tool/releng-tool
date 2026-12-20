@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=112, ver=[2, 9])
-def rt112(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt112(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting waf-only configurations
 

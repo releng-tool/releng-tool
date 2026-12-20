@@ -8,7 +8,11 @@ import ast
 
 
 @lint_setup(code=201, ver=[4, 4])
-def rt201(state: LintState, opts: RelengEngineOptions, nodes: list[ast.AST]):
+def rt201(
+    state: LintState,
+    opts: RelengEngineOptions,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting project configuration for setting explicit options matching default
 

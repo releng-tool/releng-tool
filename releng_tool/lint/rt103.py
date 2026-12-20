@@ -10,7 +10,11 @@ import ast
 
 
 @lint_setup(code=103, ver=[2, 9])
-def rt103(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt103(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     perform linting "103" -- deprecated dependency configuration
 

@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=110, ver=[2, 9])
-def rt110(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt110(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting python-only configurations
 

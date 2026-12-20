@@ -8,7 +8,11 @@ import ast
 
 
 @lint_setup(code=100, ver=[2, 9])
-def rt100(state: LintState, pkg: RelengPackage, node: ast.AST):
+def rt100(
+    state: LintState,
+    pkg: RelengPackage,
+    node: ast.AST,
+) -> None:
     """
     perform linting "100" -- unexpected package configuration
 

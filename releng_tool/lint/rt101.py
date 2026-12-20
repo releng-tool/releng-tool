@@ -13,8 +13,12 @@ import ast
 
 
 @lint_setup(code=101, ver=[2, 9])
-def rt101(state: LintState, opts: RelengEngineOptions,
-        pkg: RelengPackage, node: ast.AST):
+def rt101(
+    state: LintState,
+    opts: RelengEngineOptions,
+    pkg: RelengPackage,
+    node: ast.AST,
+) -> None:
     """
     perform linting "101" -- unexpected spdx license text
 

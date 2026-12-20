@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=108, ver=[2, 9])
-def rt108(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt108(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting make-only configurations
 

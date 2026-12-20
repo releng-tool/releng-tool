@@ -8,7 +8,11 @@ import ast
 
 
 @lint_setup(code=300, ver=[4, 2])
-def rt300(state: LintState, path: Path, nodes: list[ast.AST]):
+def rt300(
+    state: LintState,
+    path: Path,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting project configuration for deprecated releng_register_path call
 

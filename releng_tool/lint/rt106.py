@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=106, ver=[2, 9])
-def rt106(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt106(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     perform linting "106" -- cargo-only configurations
 

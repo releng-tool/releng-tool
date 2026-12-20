@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=102, ver=[2, 9])
-def rt102(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt102(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     perform linting "102" -- explicit url vcs-type with files
 

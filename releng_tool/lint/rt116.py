@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=116, ver=[3, 1])
-def rt116(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt116(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting xmake-only configurations
 

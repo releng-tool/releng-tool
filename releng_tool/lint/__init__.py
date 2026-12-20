@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from collections.abc import Callable
 from collections.abc import Iterator
 from io import StringIO
 from pathlib import Path
@@ -13,12 +14,22 @@ from releng_tool.util.log import debug
 from releng_tool.util.log import is_colorized
 from releng_tool.util.log import log
 from releng_tool.util.log import success
+from typing import Concatenate
+from typing import ParamSpec
+from typing import TypeVar
 import ast
 import tokenize
 
 
+P = ParamSpec('P')
+R = TypeVar('R')
+
+
 class LintState:
-    def __init__(self, lint_max_version: list[int]):
+    def __init__(
+        self,
+        lint_max_version: list[int],
+    ) -> None:
         """
         track the state of a lint event
 
@@ -46,14 +57,15 @@ class LintState:
         # track total issues detected
         self.issue_count = 0
 
-    def report(self,
+    def report(
+        self,
         path: str | Path,
         node: ast.expr | ast.keyword | ast.stmt,
         msg: str,
         *,
         code: int = 0,
         extra: str = '',
-    ):
+    ) -> None:
         """
         report a linter issue
 
@@ -82,7 +94,9 @@ class LintState:
         # increment the detected issue event
         self.issue_count += 1
 
-    def finalize(self):
+    def finalize(
+        self,
+    ) -> bool:
         """
         finalize the linting event
 
@@ -105,7 +119,10 @@ class LintState:
         return self.issue_count == 0
 
 
-def lint(opts: RelengEngineOptions, pkgs: list[RelengPackage]) -> bool:
+def lint(
+    opts: RelengEngineOptions,
+    pkgs: list[RelengPackage],
+) -> bool:
     """
     request to lint project/package and output information to the output stream
 
@@ -190,7 +207,9 @@ def lint(opts: RelengEngineOptions, pkgs: list[RelengPackage]) -> bool:
     return state.finalize()
 
 
-def process_nodes(path: Path) -> Iterator[ast.AST]:
+def process_nodes(
+    path: Path,
+) -> Iterator[ast.AST]:
     """
     process nodes from a file
 
@@ -219,7 +238,9 @@ def process_nodes(path: Path) -> Iterator[ast.AST]:
             yield node
 
 
-def compile_lines_to_ignore(path: Path) -> set[int]:
+def compile_lines_to_ignore(
+    path: Path,
+) -> set[int]:
     """
     compile lines of a file to ignore
 
@@ -252,7 +273,13 @@ def compile_lines_to_ignore(path: Path) -> set[int]:
     return lines_to_ignore
 
 
-def lint_setup(code: int, ver: list[int]):
+def lint_setup(
+    code: int,
+    ver: list[int],
+) -> Callable[
+    [Callable[Concatenate[LintState, P], R]],
+    Callable[Concatenate[LintState, P], R | None],
+]:
     """
     compile lines of a file to ignore
 
@@ -267,8 +294,14 @@ def lint_setup(code: int, ver: list[int]):
         set of lines to ignore
     """
 
-    def decorator(func):
-        def wrapper(state: LintState, *args, **kwargs):
+    def decorator(
+        func: Callable[Concatenate[LintState, P], R],
+    ) -> Callable[Concatenate[LintState, P], R | None]:
+        def wrapper(
+            state: LintState,
+            *args: P.args,
+            **kwargs: P.kwargs,
+        ) -> R | None:
             if state.lint_max_version and state.lint_max_version < ver:
                 return None
 

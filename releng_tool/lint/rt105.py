@@ -11,7 +11,11 @@ import ast
 
 
 @lint_setup(code=105, ver=[2, 9])
-def rt105(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt105(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     perform linting "105" -- autotools-only configurations
 

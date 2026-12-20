@@ -12,7 +12,11 @@ import ast
 
 
 @lint_setup(code=113, ver=[2, 9])
-def rt113(state: LintState, pkg: RelengPackage, nodes: list[ast.AST]):
+def rt113(
+    state: LintState,
+    pkg: RelengPackage,
+    nodes: list[ast.AST],
+) -> None:
     """
     linting git-only configurations
 
