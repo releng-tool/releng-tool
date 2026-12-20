@@ -19,7 +19,7 @@ releng_config(
         with self.assertRaises(RelengToolInvalidConfigurationSettings):
             self.engine.run()
 
-    def test_prjconfig_default_internal_cfgcall_valid_false(self):
+    def test_prjconfig_default_devmode_ignore_cache_cfgcall_valid_false(self):
         self.newprjcfg('''\
 releng_config(
     packages = [
@@ -34,7 +34,7 @@ releng_config(
         opts = self.engine.opts
         self.assertFalse(opts.default_dev_ignore_cache)
 
-    def test_prjconfig_default_internal_cfgcall_valid_true(self):
+    def test_prjconfig_default_devmode_ignore_cache_cfgcall_valid_true(self):
         self.newprjcfg('''\
 releng_config(
     packages = [
@@ -55,14 +55,14 @@ releng_config(
         with self.assertRaises(RelengToolInvalidConfigurationSettings):
             self.engine.run()
 
-    def test_prjconfig_default_internal_global_valid_false(self):
+    def test_prjconfig_default_devmode_ignore_cache_global_valid_false(self):
         self.setprjcfg('default_devmode_ignore_cache', value=False)
         self.engine.run()
 
         opts = self.engine.opts
         self.assertFalse(opts.default_dev_ignore_cache)
 
-    def test_prjconfig_default_internal_global_valid_true(self):
+    def test_prjconfig_default_devmode_ignore_cache_global_valid_true(self):
         self.setprjcfg('default_devmode_ignore_cache', value=True)
         self.engine.run()
 
