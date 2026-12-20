@@ -2,10 +2,12 @@
 # Copyright releng-tool
 
 from releng_tool.lint import LintState
+from releng_tool.lint import lint_check
 from releng_tool.packages.package import RelengPackage
 import ast
 
 
+@lint_check(ver=[2, 9])
 def rt100(state: LintState, pkg: RelengPackage, node: ast.AST):
     """
     perform linting "100" -- unexpected package configuration
