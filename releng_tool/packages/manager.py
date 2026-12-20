@@ -1569,20 +1569,6 @@ use of Python distutils is deprecated; see package: {}''', pkg.name)
         assert key not in self._key_types, f'key {key} is registered'
         self._key_types[key] = type_
 
-    def _deprecated_replaced(self, name, old_key, new_key):
-        """
-        warn about the use of a replaced deprecated configuration key
-
-        Args:
-            name: the name of the package
-            old_key: the old configuration key
-            new_key: the new configuration key
-        """
-
-        warn('''\
-using deprecated dependency configuration for package: {}
- (update '{}' to '{}')''', name, pkg_key(name, old_key), pkg_key(name, new_key))
-
     def _obsolete(self, name, key):
         """
         warn about the use of an obsolete configuration key
