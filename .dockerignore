@@ -6,6 +6,9 @@
 /outgoing/
 /pip-wheel-metadata/
 __pycache__/
+cache/
+dl/
+output/
 *$py.class
 *.py[cod]
 
