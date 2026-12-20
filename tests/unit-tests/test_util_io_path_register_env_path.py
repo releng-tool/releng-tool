@@ -10,6 +10,20 @@ import os
 
 
 class TestUtilIoPathRegisterEnvPath(RelengToolTestCase):
+    def test_utilio_path_register_env_path_custom_append(self):
+        with temp_dir() as tmp_dir1, temp_dir() as tmp_dir2:
+            os.environ['MY_PATHS'] = tmp_dir1
+            rv = register_env_path(tmp_dir2, key='MY_PATHS')
+            self.assertTrue(rv)
+            self.assertIn(tmp_dir1, os.environ['MY_PATHS'])
+            self.assertIn(tmp_dir2, os.environ['MY_PATHS'])
+
+    def test_utilio_path_register_env_path_custom_new(self):
+        with temp_dir() as tmp_dir:
+            rv = register_env_path(tmp_dir, key='MY_PATHS')
+            self.assertTrue(rv)
+            self.assertIn(tmp_dir, os.environ['MY_PATHS'])
+
     def test_utilio_path_register_env_path_forced(self):
         with temp_dir() as tmp_dir:
             pending_subdir = str(Path(tmp_dir) / 'not-yet-created')

@@ -36,18 +36,21 @@ def register_env_path(
     *,
     critical: bool = True,  # noqa: ARG001
     force: bool = False,
+    key: str = 'PATH',
     prepend: bool = False,
 ):
     """
-    register a provided directory into the environment path
+    register a provided directory into an environment path
 
     .. versionadded:: 4.2
     .. versionchanged:: 4.4 Added the ``force`` argument.
+    .. versionchanged:: 4.4 Added the ``key`` argument.
     .. versionchanged:: 4.4 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
-    This call will register a provided path into the environment path
-    (``PATH``). This can be useful for registering custom paths for host
+    This call will register a provided path into an environment path. By
+    default, this will be ``PATH`` unless caller provides another environment
+    key to be used. This can be useful for registering custom paths for host
     tooling already setup in user's build environments. If ``critical`` is set
     to ``True`` and the specified directory could not be registered for any
     reason, this call will issue a critical exit.
@@ -64,6 +67,7 @@ def register_env_path(
     Args:
         dir\\_: the directory to register
         critical: whether or not to stop execution on failure
+        key: the environment key to use
         force: force add even if the directory does not exist
         prepend: whether this path should be prepended
 
@@ -78,19 +82,29 @@ def register_env_path(
     success = False
 
     path = path_input(dir_)
+
     if path.is_dir() or force:
+        # paths in environments are always held as strings
         path_str = str(path)
-        paths = os.environ['PATH'].split(os.pathsep)
+
+        # extract any original paths on this key (if any)
+        original_paths = os.getenv(key, '')
+
+        # split all paths into a list for processing
+        paths = original_paths.split(os.pathsep)
+
+        # if the path is not found in the list, either prepend/append it
         if path_str not in paths:
             if prepend:
-                new_path = path_str + os.pathsep + os.environ['PATH']
+                new_path = path_str + os.pathsep + original_paths
             else:
-                new_path = os.environ['PATH'] + os.pathsep + path_str
-            os.environ['PATH'] = new_path
-            debug(f'registered module search path: {path}')
+                new_path = original_paths + os.pathsep + path_str
+            os.environ[key] = new_path
+            debug(f'registered environment path ({key}): {path}')
+
         success = True
     else:
-        err('unable to register missing directory into module search path\n'
+        err(f'unable to register missing directory into {key}\n'
             f'    {path}')
 
     return success
