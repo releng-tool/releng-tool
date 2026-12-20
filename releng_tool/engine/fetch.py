@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.api import RelengFetchOptions
 from releng_tool.defs import VcsType
 from releng_tool.fetch.brz import fetch as fetch_brz
@@ -59,7 +60,7 @@ def stage(engine, pkg, ignore_cache, extra_opts):
     perform_file_asc_check = False
     perform_file_hash_check = False
     if pkg.vcs_type in (VcsType.FILE, VcsType.URL):
-        perform_file_asc_check = os.path.exists(pkg.asc_file)
+        perform_file_asc_check = pkg.asc_file.exists()
         perform_file_hash_check = True
 
     # find fetching method for the target vcs-type
@@ -221,7 +222,7 @@ verified. Ensure the hash file defines an entry for the expected cache file:
 
                 if rv is not False and perform_file_asc_check and \
                         os.path.exists(pkg.cache_file):
-                    if GPG.validate(pkg.asc_file, pkg.cache_file):
+                    if GPG.validate(pkg.asc_file, Path(pkg.cache_file)):
                         rv = True
                     elif not path_remove(pkg.cache_file):
                         err('''\
@@ -320,7 +321,7 @@ verified. Ensure the hash file defines an entry for the expected cache file:
                         return False
 
                 if perform_file_asc_check:
-                    if not GPG.validate(pkg.asc_file, interim_cache_file):
+                    if not GPG.validate(pkg.asc_file, Path(interim_cache_file)):
                         err('''\
 failed to validate against ascii-armor
 

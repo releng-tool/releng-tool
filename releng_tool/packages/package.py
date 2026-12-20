@@ -122,7 +122,7 @@ class RelengPackage:
         else:
             self.nv = self.name
         # (commons)
-        self.asc_file = None
+        self.asc_file: Path | None = None
         self.build_dir = None
         self.build_output_dir = None
         self.build_subdir = None

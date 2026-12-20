@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.tool import RelengTool
 from releng_tool.util.log import log
 from releng_tool.util.log import verbose
@@ -18,8 +19,8 @@ class GpgTool(RelengTool):
 
     def validate(
         self,
-        asc: str,
-        target: str,
+        asc: Path,
+        target: Path,
     ) -> bool:
         """
         validate ascii-armored file against a target
@@ -35,7 +36,7 @@ class GpgTool(RelengTool):
             ``True`` if the target has been validated; ``False`` otherwise
         """
 
-        rv, out = self.execute_rv('--verify', asc, target)
+        rv, out = self.execute_rv('--verify', f'{asc}', f'{target}')
         if rv == 0:
             verbose('validated: {}', asc)
         elif out:

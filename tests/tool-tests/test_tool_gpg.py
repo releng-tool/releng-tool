@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.tool.gpg import GPG
 from releng_tool.util.io_temp_dir import temp_dir
 from tests.support import fetch_unittest_assets_dir
@@ -19,17 +20,17 @@ class TestToolGpg(TestSiteToolBase):
 
     def prepare_defconfig(self, defconfig):
         self.defconfig_add('SITE', f'file://{self.archive}')
-        self.asc_file = os.path.join(self.def_dir, self.pkg_name + '.asc')
+        self.asc_file = Path(self.def_dir) / f'{self.pkg_name}.asc'
 
     def test_tool_gpg_invalid(self):
-        with open(self.asc_file, 'w') as f:
+        with self.asc_file.open('w') as f:
             f.write('dummy data\n')
 
         rv = self.engine.run()
         self.assertFalse(rv)
 
     def test_tool_gpg_missing_ignore(self):
-        self.assertFalse(os.path.exists(self.asc_file))
+        self.assertFalse(self.asc_file.exists())
         rv = self.engine.run()
         self.assertTrue(rv)
 
@@ -77,7 +78,7 @@ class TestToolGpg(TestSiteToolBase):
         self.assertEqual(rv, 0, out)
 
         rv, out = GPG.execute_rv('--armor', '--detach-sign', '--batch',
-            '--output', self.asc_file, self.archive)
+            '--output', f'{self.asc_file}', f'{self.archive}')
         self.assertEqual(rv, 0, out)
 
         rv = self.engine.run()
