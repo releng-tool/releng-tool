@@ -25,6 +25,10 @@ def rt101(state: LintState, opts: RelengEngineOptions,
         node: node being processed
     """
 
+    # ignore if any licenses is defined
+    if not pkg.license:
+        return
+
     # find a package's license configuration key (left) assignment
     if not isinstance(node, ast.Name) or not isinstance(node.ctx, ast.Store) \
             or node.id != pkg_key(pkg.name, Rpk.LICENSE):
