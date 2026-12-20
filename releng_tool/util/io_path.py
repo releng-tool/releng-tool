@@ -31,7 +31,7 @@ def path_input(path: str | bytes | os.PathLike) -> Path:
 
 
 @critical_handler()
-def releng_register_env_path(
+def register_env_path(
     dir_: str | bytes | os.PathLike,
     *,
     critical: bool = True,  # noqa: ARG001
