@@ -1449,48 +1449,6 @@ use of Python distutils is deprecated; see package: {}''', pkg.name)
             verbose('non-host package providing host package: {}', pkg.name)
             pkg.host_provides = None
 
-    def finalize_package(self, pkg, script):
-        """
-        finalize configuration for a package
-
-        Attempts to finalize any configuration entries of an already populated
-        package instance with options provided at a later stage in the
-        releng-tool process. This is to support projects where select
-        configuration options are defined in the package's source content,
-        instead of the main releng-tool project.
-
-        This call will accept as package instance to update and the script file
-        which may include a series of configuration options to apply to a
-        package. Note that any configuration option already set on the package
-        will be used over any new detected package option.
-
-        Args:
-            pkg: the package
-            script: the package script to load
-
-        Raises:
-            RelengToolInvalidPackageConfiguration: when an error has been
-                                                    detected loading any of the
-                                                    package's extended options
-        """
-        verbose('finalize package configuration: {}', pkg.name)
-        debug('script {}', script)
-
-        if not os.path.isfile(script):
-            raise RelengToolMissingPackageScript({
-                'pkg_name': pkg.name,
-            })
-
-        env = self.load_package_script(pkg.name, script)
-
-        # apply any options to unset configuration entries
-        self._active_package = pkg.name
-        self._active_env = env
-        self._apply_postinit_options(pkg)
-
-        # extend the active script environment if the post-init call succeeds
-        extend_script_env(self.script_env, env)
-
     def _fetch(self, key, default=None, allow_expand=False,
             expand_extra=None):
         """
