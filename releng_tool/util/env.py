@@ -92,7 +92,7 @@ def extend_script_env(env, extra):
 # provide a sentinel solely to tailor autodocs signature output
 class _DefaultEnvSentinel:
     def __repr__(self) -> str:
-        return '...'
+        return '...'  # pragma: no cover
 
 
 # unique default helper for env_value
