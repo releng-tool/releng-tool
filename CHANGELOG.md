@@ -3,11 +3,13 @@
 - **(note)** Support for Python 3.10 (EOL) has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_CONFIG` has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_SCRIPTS` has been dropped
+- Adding lint check (RT201)
 - Change `releng_mkdir` to default operating with `critical=True`
 - Ensure Git submodules are fetched when sharing repositories between packages
 - Ensure Python import library cache is cleared after installing host packages
 - Expose releng-tool base exception in imports/script environments
 - Fixed broken staging/target sub-directory path helpers in Windows
+- Fixed unexpected failure when linting for RT106 with a `None` set license
 - Improve support processing Cargo package definitions
 - Include commit revision for Git/HG in CycloneDX SBOMs
 - Introduce `LIBFOO_CARGO_TARGET` to configure a Cargo target
@@ -20,6 +22,7 @@
 - Prevent warnings with an empty `LIBFOO_FORCE_REVISION` when in a release mode
 - Support Git object formats (i.e. SHA-256)
 - Support a `force` argument for `releng_register_*_path` helpers
+- Support a `key` argument for the `releng_register_env_path` helper
 - Support global assets containers (`RELENG_GLOBAL_ASSETS_CONTAINER_DIR`)
 - Support printing package versions at end (`RELENG_PRINT_VERSIONS_AT_END`)
 
