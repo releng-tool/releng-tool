@@ -694,7 +694,7 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                             pkg.install_type == 'host' and \
                             not pkg.python_installer_scheme:
                         pfx = NC(pkg.prefix, opts.sysroot_prefix)
-                        PYTHON.register_host_python(opts.host_dir, pfx)
+                        PYTHON.register_host_python(Path(opts.host_dir), pfx)
 
                     verbose('processing package: {}', pkg.name)
                     prv = pipeline.process(pkg)

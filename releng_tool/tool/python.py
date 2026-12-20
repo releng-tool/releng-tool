@@ -121,7 +121,7 @@ class PythonTool(RelengTool):
 
     def register_host_python(
         self,
-        sysroot: str,
+        sysroot: Path,
         prefix: str,
     ) -> None:
         """
@@ -141,23 +141,22 @@ class PythonTool(RelengTool):
         """
 
         syscfg_paths = self.scheme(prefix)
-        sysroot_path = Path(sysroot)
 
         # include the host environment's site-package folder into the
         # interpreter's system path to allow us to import modules; also
         # register the host path into PYTHONPATH, allowing other packages
         # and scripts to utilize host packages
-        libpath = sysroot_path / syscfg_paths['purelib'].removeprefix('/')
-        self._register_path('PYTHONPATH', str(libpath), 'library')
+        libpath = sysroot / syscfg_paths['purelib'].removeprefix('/')
+        self._register_path('PYTHONPATH', libpath, 'library')
 
         # also register a path to a common scripts folder
-        scripts_path = sysroot_path / syscfg_paths['scripts'].removeprefix('/')
-        self._register_path('PATH', str(scripts_path), 'scripts')
+        scripts_path = sysroot / syscfg_paths['scripts'].removeprefix('/')
+        self._register_path('PATH', scripts_path, 'scripts')
 
     def _register_path(
         self,
         key: str,
-        path: str,
+        path: Path,
         desc: str,
     ) -> None:
         """
@@ -177,7 +176,7 @@ class PythonTool(RelengTool):
             sys.path.insert(0, str(path))
             debug(f'registered Python-{desc} host path: {path}')
 
-        if insert_env_path(key, path):
+        if insert_env_path(key, str(path)):
             debug(f'registered Python-{desc} in PATH: {path}')
 
 
