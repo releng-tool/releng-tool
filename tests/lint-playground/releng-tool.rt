@@ -3,6 +3,13 @@ detected_packages = [p.name for p in PACKAGE_DIR.rglob('*') if p.is_dir()]
 
 releng_config(
     packages=detected_packages,
+
+    # rt201-same-as-default-configurations
+    default_internal=False,
+    default_cmake_build_type='RelWithDebInfo',
+    default_meson_build_type='release',
+    network_isolation=False,
+    vsdevcmd=False,
 )
 
 # rt200-ignore-global-cfg-use

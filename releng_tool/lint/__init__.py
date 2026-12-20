@@ -44,7 +44,8 @@ class LintState:
         # track total issues detected
         self.issue_count = 0
 
-    def report(self, code: int, path: str | Path, node: ast.expr | ast.stmt,
+    def report(self, code: int, path: str | Path,
+            node: ast.expr | ast.keyword | ast.stmt,
             msg: str, extra: str = ''):
         """
         report a linter issue
@@ -129,6 +130,7 @@ def lint(opts: RelengEngineOptions, pkgs: list[RelengPackage]) -> bool:
     from releng_tool.lint.rt115 import rt115
     from releng_tool.lint.rt116 import rt116
     from releng_tool.lint.rt200 import rt200
+    from releng_tool.lint.rt201 import rt201
     from releng_tool.lint.rt300 import rt300
 
     state = LintState(opts.lint_max_version)
@@ -136,6 +138,7 @@ def lint(opts: RelengEngineOptions, pkgs: list[RelengPackage]) -> bool:
     conf_point = Path(opts.conf_point)
     conf_nodes = list(process_nodes(conf_point))
     rt200(state, opts, conf_nodes)
+    rt201(state, opts, conf_nodes)
     rt300(state, conf_point, conf_nodes)
 
     for pkg in pkgs:
