@@ -97,7 +97,7 @@ def register_env_path(
 
 
 @critical_handler()
-def releng_register_python_path(
+def register_python_path(
     dir_: str | bytes | os.PathLike,
     *,
     critical: bool = True,  # noqa: ARG001
