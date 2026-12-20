@@ -68,7 +68,7 @@ permissions:
 
 jobs:
   tox:
-    name: ${{ inputs.os }} py${{ inputs.python }}
+    name: ${{ inputs.os }}-py${{ inputs.python }}
     runs-on: ${{ inputs.os }}
     container:
       image: ${{ inputs.img }}
