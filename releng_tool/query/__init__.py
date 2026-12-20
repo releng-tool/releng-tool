@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from releng_tool.apimode import API_STATE
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages import pkg_key
@@ -29,7 +31,10 @@ ENV_QUERY_TYPES = (
 )
 
 
-def query(opts: RelengEngineOptions, script_env: dict[str, Any]) -> bool:
+def query(
+    opts: RelengEngineOptions,
+    script_env: dict[str, Any],
+) -> bool:
     """
     request to query information from a project/package
 
@@ -113,11 +118,11 @@ failed to bind to releng_setup hook
 
 
 def build_str_entries(
-        entries: list[str],
-        data: dict[str, Any],
-        query: str,
-        prefix: str,
-    ) -> None:
+    entries: list[str],
+    data: dict[str, Any],
+    query: str,
+    prefix: str,
+) -> None:
     """
     compile a list of filtered string entries based off data set/query
 
@@ -149,7 +154,9 @@ def build_str_entries(
             API_STATE['query']['result'].append(entry)
 
 
-def translate(value: Any) -> str:
+def translate(
+    value: object,
+) -> str:
     """
     translate a query value to an appropriate display value
 
@@ -174,11 +181,14 @@ def translate(value: Any) -> str:
             return ''
 
         case _:
-            return value
+            return str(value)
 
 
 class TranslatorFormatter(Formatter):
-    def __init__(self, prefix: str = '') -> None:
+    def __init__(
+        self,
+        prefix: str = '',
+    ) -> None:
         """
         a translator formatter
 
@@ -195,7 +205,12 @@ class TranslatorFormatter(Formatter):
         super().__init__()
         self.prefix = prefix
 
-    def get_field(self, field_name, args, kwargs):
+    def get_field(
+        self,
+        field_name: str,
+        args: Sequence[Any],
+        kwargs: Mapping[str, Any],
+    ) -> Any:
         """
         override of a formatter's get_field
 
