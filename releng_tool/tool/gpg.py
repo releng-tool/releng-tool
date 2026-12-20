@@ -16,7 +16,11 @@ class GpgTool(RelengTool):
     Provides addition helper methods for gpg-based tool interaction.
     """
 
-    def validate(self, asc, target):
+    def validate(
+        self,
+        asc: str,
+        target: str,
+    ) -> bool:
         """
         validate ascii-armored file against a target
 

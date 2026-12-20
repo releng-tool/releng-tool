@@ -22,7 +22,9 @@ class ScpTool(RelengTool):
     Provides addition helper methods for scp-based tool interaction.
     """
 
-    def exists(self):
+    def exists(
+        self,
+    ) -> bool:
         """
         return whether or not the host tool exists
 

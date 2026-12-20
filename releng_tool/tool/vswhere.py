@@ -18,7 +18,9 @@ class VsWhereTool(RelengTool):
     Provides addition helper methods for vswhere-based tool interaction.
     """
 
-    def exists(self):
+    def exists(
+        self,
+    ) -> bool:
         """
         return whether the host tool exists
 
@@ -30,7 +32,7 @@ class VsWhereTool(RelengTool):
         if self.tool in RelengTool.detected:
             return RelengTool.detected[self.tool]
 
-        rv, _ = execute_rv(self.tool, '/?')
+        rv, _ = execute_rv(f'{self.tool}', '/?')
         if rv == 0:
             debug(f'tool is detected on this system: {self.tool}')
             RelengTool.detected[self.tool] = True

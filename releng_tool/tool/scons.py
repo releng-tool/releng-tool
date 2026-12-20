@@ -25,7 +25,9 @@ class SconsTool(RelengTool):
     Provides addition helper methods for scons-based tool interaction.
     """
 
-    def exists(self):
+    def exists(
+        self,
+    ) -> bool:
         """
         return whether or not the host tool exists
 
@@ -76,7 +78,9 @@ class SconsTool(RelengTool):
 
         return RelengTool.detected[self.tool]
 
-    def _invoked_tool(self):
+    def _invoked_tool(
+        self,
+    ) -> list[str]:
         """
         returns the tool arguments to be invoked
 

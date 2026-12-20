@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Mapping
 from pathlib import Path
 from releng_tool.util.io_execute import _execute
 from releng_tool.util.io_execute import execute
@@ -26,14 +27,20 @@ class RelengTool:
 
     Args:
         tool: the file name of the tool
-        exists_args (optional): argument value to check for existence (no-op)
-        env_sanitize (optional): environment variables to sanitize
-        env_include (optional): environment variables to always include
+        env_include: environment variables to always include
+        env_sanitize: environment variables to sanitize
+        exists_args: argument value to check for existence (no-op)
     """
     detected: ClassVar[dict[Path, bool]] = {}
 
-    def __init__(self, tool, exists_args=None, env_sanitize=None,
-            env_include=None):
+    def __init__(
+        self,
+        tool: str,
+        *,
+        env_include: Mapping[str, str] | None = None,
+        env_sanitize: list[str] | None = None,
+        exists_args: list[str] | None = None,
+    ) -> None:
         self.include = env_include
         self.sanitize = env_sanitize
 
@@ -46,62 +53,91 @@ class RelengTool:
         else:
             self.exists_args = ['--version']
 
-    def execute(self, args=None, cwd=None, quiet=None, env=None, capture=None):
+    def execute(
+        self,
+        args: str | list[str],
+        *,
+        capture: list[str] | None = None,
+        cwd: str | bytes | os.PathLike | None = None,
+        env: Mapping[str, str] | None = None,
+        quiet: bool | None = None,
+    ) -> bool:
         """
         execute the host tool with the provided arguments (if any)
 
         Runs the host tool described by ``args`` until completion.
 
         Args:
-            args (optional): the list of arguments for the tool
-            cwd (optional): working directory to use
-            quiet (optional): whether or not to suppress output
-            env (optional): environment variables to include
-            capture (optional): list to capture output into
+            args: the list of arguments for the tool
+            capture: list to capture output into
+            cwd: working directory to use
+            env: environment variables to include
+            quiet: whether or not to suppress output
 
         Returns:
             ``True`` if the execution has completed with no error; ``False`` if
             the execution has failed
         """
 
-        rv = self._execute(args=args, cwd=cwd, quiet=quiet, env=env,
-            capture=capture)
+        rv = self._execute(
+            args=args,
+            cwd=cwd,
+            quiet=quiet,
+            env=env,
+            capture=capture,
+        )
         return (rv == 0)
 
-    def execute_rv(self, *args, **kwargs):
+    def execute_rv(
+        self,
+        *args: str,
+        cwd: str | bytes | os.PathLike | None = None,
+        env: Mapping[str, str] | None = None,
+    ) -> tuple[int, str]:
         """
         execute the host tool with the provided arguments (if any)
 
         Runs the host tool described by ``args`` until completion.
 
         Args:
-            *args (optional): arguments to add to the command
-            **cwd: working directory to use
-            **env: environment variables to include
+            args: arguments to add to the command
+            cwd: working directory to use
+            env: environment variables to include
 
         Returns:
             the return code of the execution request
         """
 
-        out = []
-        rv = self._execute(list(args),
-            cwd=kwargs.get('cwd'),
-            env=kwargs.get('env'),
-            capture=out, quiet=True)
+        out: list[str] = []
+        rv = self._execute(
+            list(args),
+            cwd=cwd,
+            env=env,
+            capture=out,
+            quiet=True,
+        )
         return rv, '\n'.join(out)
 
-    def _execute(self, args=None, cwd=None, quiet=None, env=None, capture=None):
+    def _execute(
+        self,
+        args: str | list[str],
+        *,
+        capture: list[str] | None = None,
+        cwd: str | bytes | os.PathLike | None = None,
+        env: Mapping[str, str] | None = None,
+        quiet: bool | None = None,
+    ) -> int:
         """
         execute the host tool with the provided arguments (if any)
 
         Runs the host tool described by ``args`` until completion.
 
         Args:
-            args (optional): the list of arguments for the tool
-            cwd (optional): working directory to use
-            quiet (optional): whether or not to suppress output
-            env (optional): environment variables to include
-            capture (optional): list to capture output into
+            args: the list of arguments for the tool
+            capture: list to capture output into
+            cwd: working directory to use
+            env: environment variables to include
+            quiet: whether or not to suppress output
 
         Returns:
             the return code of the execution request
@@ -127,14 +163,25 @@ class RelengTool:
 
         final_env = expand(final_env)
 
-        final_args = self._invoked_tool()
+        final_args = list(self._invoked_tool())
         if args:
-            final_args.extend(args)
+            if isinstance(args, str):
+                final_args.append(args)
+            else:
+                final_args.extend(args)
 
-        return _execute(final_args, cwd=cwd, env=final_env, quiet=quiet,
-            critical=False, capture=capture)
+        return _execute(
+            final_args,
+            cwd=cwd,
+            env=final_env,
+            quiet=quiet,
+            critical=False,
+            capture=capture,
+        )
 
-    def _invoked_tool(self):
+    def _invoked_tool(
+        self,
+    ) -> list[str]:
         """
         returns the tool arguments to be invoked
 
@@ -145,9 +192,11 @@ class RelengTool:
         Returns:
             tool arguments to invoke
         """
-        return [self.tool]
+        return [str(self.tool)]
 
-    def exists(self):
+    def exists(
+        self,
+    ) -> bool:
         """
         return whether or not the host tool exists
 
@@ -159,10 +208,14 @@ class RelengTool:
         if self.tool in RelengTool.detected:
             return RelengTool.detected[self.tool]
 
-        exist_args = [self.tool, *self.exists_args]
-        output = []
+        exist_args = [str(self.tool), *self.exists_args]
+        output: list[str] = []
         found = execute(
-            exist_args, capture=output, critical=False, env_update=self.include)
+            exist_args,
+            capture=output,
+            critical=False,
+            env_update=self.include,
+        )
         output_str = ' '.join(x for x in output if x.strip())
         if output_str:
             debug(output_str)

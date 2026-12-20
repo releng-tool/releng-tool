@@ -23,7 +23,9 @@ class MesonTool(RelengTool):
     Provides addition helper methods for meson-based tool interaction.
     """
 
-    def exists(self):
+    def exists(
+        self,
+    ) -> bool:
         """
         return whether or not the host tool exists
 
@@ -51,7 +53,9 @@ class MesonTool(RelengTool):
 
         return RelengTool.detected[self.tool]
 
-    def _invoked_tool(self):
+    def _invoked_tool(
+        self,
+    ) -> list[str]:
         """
         returns the tool arguments to be invoked
 

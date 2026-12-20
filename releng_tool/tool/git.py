@@ -48,9 +48,12 @@ class GitTool(RelengTool):
     Provides addition helper methods for git-based tool interaction.
     """
 
-    def parse_cfg_file(self, target):
+    def parse_cfg_file(
+        self,
+        target: str,
+    ) -> configparser.ConfigParser | None:
         """
-        return a configuration parser for a provided git configuration file
+        parse the raw configuration of a git configuration
 
         Returns a prepared configuration parser based of a Git configuration
         file provided. In the event that the file cannot be parsed, this call
@@ -68,7 +71,10 @@ class GitTool(RelengTool):
 
         return self.parse_cfg_str(data)
 
-    def parse_cfg_str(self, value):
+    def parse_cfg_str(
+        self,
+        value: str,
+    ) -> configparser.ConfigParser | None:
         """
         return a configuration parser for a provided git configuration string
 

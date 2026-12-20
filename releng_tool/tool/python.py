@@ -18,7 +18,10 @@ class PythonTool(RelengTool):
     Provides addition helper methods for Python-based tool interaction.
     """
 
-    def __init__(self, tool=None):
+    def __init__(
+        self,
+        tool: str | None = None,
+    ) -> None:
         """
         a python tool
 
@@ -26,7 +29,7 @@ class PythonTool(RelengTool):
         existence of a host tool as well as the execution of a host tool.
 
         Args:
-            tool (optional): the file name of the tool
+            tool: the file name of the tool
         """
 
         if sys.executable:
@@ -38,7 +41,9 @@ class PythonTool(RelengTool):
 
         super().__init__(tool or default_python_command)
 
-    def exists(self):
+    def exists(
+        self,
+    ) -> bool:
         """
         return whether or not the host tool exists
 
@@ -53,7 +58,7 @@ class PythonTool(RelengTool):
         found = True
         tool = self.tool
 
-        if execute([tool, *self.exists_args], quiet=True, critical=False):
+        if execute([f'{tool}', *self.exists_args], quiet=True, critical=False):
             found = True
         # if windows and a non-path entry, try to find the interpreter on the
         # local system
@@ -82,7 +87,10 @@ class PythonTool(RelengTool):
 
         return RelengTool.detected[tool]
 
-    def scheme(self, prefix):
+    def scheme(
+        self,
+        prefix: str,
+    ) -> dict[str, str]:
         """
         return releng-tool's python scheme
 
@@ -111,7 +119,11 @@ class PythonTool(RelengTool):
             'stdlib':      f'{final_prefix}/lib/python',
         }
 
-    def register_host_python(self, sysroot, prefix):
+    def register_host_python(
+        self,
+        sysroot: str,
+        prefix: str,
+    ) -> None:
         """
         registers python host library and executable paths into the environment
 
@@ -142,7 +154,12 @@ class PythonTool(RelengTool):
         scripts_path = sysroot_path / syscfg_paths['scripts'].removeprefix('/')
         self._register_path('PATH', str(scripts_path), 'scripts')
 
-    def _register_path(self, key: str, path: str, desc: str) -> None:
+    def _register_path(
+        self,
+        key: str,
+        path: str,
+        desc: str,
+    ) -> None:
         """
         registers a path into a provided environment key and `sys.path`
 

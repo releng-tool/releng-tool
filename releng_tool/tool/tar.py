@@ -26,7 +26,9 @@ class TarTool(RelengTool):
 
     force_local = False
 
-    def exists(self):
+    def exists(
+        self,
+    ) -> bool:
         """
         return whether or not the host tool exists
 
@@ -38,7 +40,7 @@ class TarTool(RelengTool):
         if self.tool in RelengTool.detected:
             return RelengTool.detected[self.tool]
 
-        rv, out = execute_rv(self.tool, '--help')
+        rv, out = execute_rv(f'{self.tool}', '--help')
         if rv == 0:
             debug('{} tool is detected on this system', self.tool)
             if '--force-local' in out:
