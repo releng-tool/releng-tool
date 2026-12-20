@@ -5,6 +5,7 @@ from pathlib import Path
 from releng_tool.tool import RelengTool
 from releng_tool.util.io_execute import execute
 from releng_tool.util.io_path import register_env_path
+from releng_tool.util.io_path import register_python_path
 from releng_tool.util.log import debug
 from releng_tool.util.win32 import find_win32_python_interpreter
 import os
@@ -172,10 +173,7 @@ class PythonTool(RelengTool):
             desc: description to include in a debug log indication registration
         """
 
-        if path not in sys.path:
-            sys.path.insert(0, str(path))
-            debug(f'registered Python-{desc} host path: {path}')
-
+        register_python_path(path, critical=False, force=True, prepend=True)
         register_env_path(path, critical=False, force=True, key=key)
 
 
