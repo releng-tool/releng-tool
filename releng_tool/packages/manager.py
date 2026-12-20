@@ -1546,8 +1546,7 @@ use of Python distutils is deprecated; see package: {}''', pkg.name)
 
         try:
             with open(self._dvcs_cache_fname, 'wb') as f:
-                pickle.dump(self._dvcs_cache, f,
-                    protocol=2)  # 2 for py2/py3 support
+                pickle.dump(self._dvcs_cache, f, protocol=5)
             debug('saved dvcs cache')
         except OSError:
             verbose('failed to save dvcs cache')
