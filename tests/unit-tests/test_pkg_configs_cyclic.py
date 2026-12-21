@@ -15,8 +15,11 @@ class TestPkgConfigsCyclic(TestPkgConfigsBase):
         ]
 
         with prepare_testenv(template='cyclic') as engine:
-            with self.assertRaises(RelengToolCyclicPackageDependency):
+            with self.assertRaises(RelengToolCyclicPackageDependency) as cm:
                 engine.pkgman.load(pkg_names)
+            self.assertEqual(cm.exception.path,
+                'test-a -> test-c -> test-b -> test-a')
+            self.assertEqual(cm.exception.pkg_name, 'test-a')
 
     def test_pkgconfig_cyclic_implicit_loading(self):
         pkg_names = [
@@ -24,8 +27,11 @@ class TestPkgConfigsCyclic(TestPkgConfigsBase):
         ]
 
         with prepare_testenv(template='cyclic') as engine:
-            with self.assertRaises(RelengToolCyclicPackageDependency):
+            with self.assertRaises(RelengToolCyclicPackageDependency) as cm:
                 engine.pkgman.load(pkg_names)
+            self.assertEqual(cm.exception.path,
+                'test-b -> test-a -> test-c -> test-b')
+            self.assertEqual(cm.exception.pkg_name, 'test-b')
 
     def test_pkgconfig_cyclic_self(self):
         pkg_names = [
@@ -33,5 +39,7 @@ class TestPkgConfigsCyclic(TestPkgConfigsBase):
         ]
 
         with prepare_testenv(template='cyclic') as engine:
-            with self.assertRaises(RelengToolCyclicPackageDependency):
+            with self.assertRaises(RelengToolCyclicPackageDependency) as cm:
                 engine.pkgman.load(pkg_names)
+            self.assertEqual(cm.exception.path, 'test-d -> test-d')
+            self.assertEqual(cm.exception.pkg_name, 'test-d')

@@ -217,6 +217,9 @@ class RelengPackage:
         self.xmake_build_type = None
         self.xmake_noinstall = None
 
+    def __str__(self) -> str:
+        return self.name
+
     def populate_api(self, base=None):
         """
         populate the global api state with this package's details

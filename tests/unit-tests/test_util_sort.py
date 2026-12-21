@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.util.sort import CyclicTopologicalSortError
 from releng_tool.util.sort import TopologicalSorter
 from tests import RelengToolTestCase
 
@@ -20,6 +21,18 @@ class TestUtilSort(RelengToolTestCase):
         def sorting_method(obj):
             return obj.children
         cls.sorter = TopologicalSorter(sorting_method)
+
+    def test_utilsort_topologicalsorter_cyclic(self):
+        # a -> b -> c -> a
+        a = TestObj('a')
+        b = TestObj('b')
+        c = TestObj('c')
+        a.children.append(b)
+        b.children.append(c)
+        c.children.append(a)
+
+        with self.assertRaises(CyclicTopologicalSortError):
+            self.sorter.sort(a)
 
     def test_utilsort_topologicalsorter_simple(self):
         """

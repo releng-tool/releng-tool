@@ -1,34 +1,48 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from releng_tool.exceptions import RelengToolException
+
+
 class TopologicalSorter:
-    """
-    utility used to generate a topological sorted list
+    def __init__(
+        self,
+        sort_func: Callable[[object], Iterable[object]],
+    ):
+        """
+        utility used to generate a topological sorted list
 
-    The goal of this utility is to generate a topological sorted list (using
-    depth-first search) based on one or more provided nodes in a prepared graph.
-    When ``sort`` is invoked, the sorter will check the graph to leaf nodes and
-    visit nodes until a sorted list can be returned. Leaf nodes are determined
-    by the provided sorting function ``sort_func`` which will expect a returned
-    collection of leaf nodes for an object in  a graph. This sorting method will
-    return an order prioritizing leaf nodes instead of parent nodes. The sorter
-    can handle being passed multiple nodes in a graph at any time; however, only
-    if the graph's structure does not change (i.e. graph edges are not changed).
+        The goal of this utility is to generate a topological sorted list
+        (using depth-first search) based on one or more provided nodes in a
+        prepared graph. When ``sort`` is invoked, the sorter will check the
+        graph to leaf nodes and visit nodes until a sorted list can be
+        returned. Leaf nodes are determined by the provided sorting function
+        ``sort_func`` which will expect a returned collection of leaf nodes
+        for an object in  a graph.
 
-    Args:
-        sort_func: a function to return leaf nodes for a node being
-            visited during the sorting process
+        This sorting method will return an order prioritizing leaf nodes
+        instead of parent nodes. The sorter can handle being passed multiple
+        nodes in a graph at any time; however, only if the graph's structure
+        does not change (i.e. graph edges are not changed).
 
-    Attributes:
-        sorted: list of currently sorted objects
-    """
-    def __init__(self, sort_func):
-        assert sort_func, 'no sort function provided'
-        self.sorted = []
-        self._state = {}
+        Args:
+            sort_func: a function to return leaf nodes for a node being
+                visited during the sorting process
+
+        Attributes:
+            sorted: list of currently sorted objects
+        """
+        self.sorted: list[object] = []
+        self._sort_chain: list[str] = []
         self._sort_func = sort_func
+        self._state: dict[object, str] = {}
 
-    def sort(self, obj):
+    def sort(
+        self,
+        obj: object,
+    ) -> list[object]:
         """
         generate/update a topological sorted list from a object in a graph
 
@@ -40,18 +54,24 @@ class TopologicalSorter:
             obj: vertex in a graph to sort from
 
         Returns:
-            sorted list of objects; ``None`` if a cyclic graph has been
-                detected
+            sorted list of objects
 
             The returned list of objects should not be directly modified until
             all sorting calls (if multiple sort operations a desired) are
             completed.
-        """
-        if self._visit(obj):
-            return self.sorted
-        return None
 
-    def reset(self):
+        Raises:
+            CyclicTopologicalSortError: cyclic graph has been detected
+        """
+
+        self._sort_chain = []
+        self._visit(obj)
+
+        return self.sorted
+
+    def reset(
+        self,
+    ) -> None:
         """
         reset the state of the sorter
 
@@ -61,7 +81,10 @@ class TopologicalSorter:
         self.sorted = []
         self._state = {}
 
-    def _visit(self, obj):
+    def _visit(
+        self,
+        obj: object,
+    ) -> None:
         """
         depth-first search topological sort visit call
 
@@ -72,20 +95,37 @@ class TopologicalSorter:
         Args:
             obj: vertex in a graph to sort from
 
-        Returns:
-            ``True``, if the sorting was successful; ``False``, if a cyclic
-                graph has been detected
+        Raises:
+            CyclicTopologicalSortError: cyclic graph has been detected
         """
+
+        self._sort_chain.append(str(obj))
+
         if obj not in self._state:
             self._state[obj] = ''
+
         if self._state[obj] == 'P':
-            return True
+            return
+
         if self._state[obj] == 'T':
-            return False
+            raise CyclicTopologicalSortError(' -> '.join(self._sort_chain))
+
         self._state[obj] = 'T'
+
         for child in self._sort_func(obj):
-            if not self._visit(child):
-                return False
+            self._visit(child)
+
         self._state[obj] = 'P'
         self.sorted.append(obj)
-        return True
+
+
+class CyclicTopologicalSortError(RelengToolException):
+    """
+    raised when a cyclic sort event was detected
+    """
+    def __init__(
+        self,
+        path: str,
+    ) -> None:
+        super().__init__()
+        self.path = path

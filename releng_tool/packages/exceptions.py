@@ -41,7 +41,10 @@ class RelengToolCyclicPackageDependency(RelengToolInvalidPackageConfiguration):
     def __init__(self, args):
         super().__init__('''\
 cyclic package dependency detected: {pkg_name}
+ ({path})
 '''.strip().format(**args))
+        self.path = args['path']
+        self.pkg_name = args['pkg_name']
 
 
 class RelengToolInvalidPackageKeyValue(RelengToolInvalidPackageConfiguration):

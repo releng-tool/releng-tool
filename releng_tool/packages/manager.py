@@ -48,6 +48,7 @@ from releng_tool.util.log import debug
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.path import P
+from releng_tool.util.sort import CyclicTopologicalSortError
 from releng_tool.util.sort import TopologicalSorter
 from releng_tool.util.string import expand
 from typing import Any
@@ -260,6 +261,7 @@ class RelengPackageManager:
                 # append it to the list of names to process
                 if dep == name:
                     raise RelengToolCyclicPackageDependency({
+                        'path': f'{name} -> {name}',
                         'pkg_name': name,
                     })
 
@@ -285,14 +287,19 @@ class RelengPackageManager:
         debug('sorting packages...')
         def fetch_deps(pkg):
             return pkg.deps
+
         sorter = TopologicalSorter(fetch_deps)
         sorted_pkgs = []
-        for pkg in pkgs.values():
-            sorted_pkgs = sorter.sort(pkg)
-            if sorted_pkgs is None:
-                raise RelengToolCyclicPackageDependency({
-                    'pkg_name': name,
-                })
+
+        try:
+            for pkg in pkgs.values():
+                sorted_pkgs = sorter.sort(pkg)
+        except CyclicTopologicalSortError as ex:
+            raise RelengToolCyclicPackageDependency({
+                'path': ex.path,
+                'pkg_name': pkg.name,
+            }) from ex
+
         debug('sorted packages)')
         for pkg in sorted_pkgs:
             debug(' {}', pkg.name)
