@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from collections.abc import Iterator
 from contextlib import contextmanager
 from difflib import unified_diff
 from io import StringIO
@@ -179,7 +180,10 @@ def prepare_testenv(config=None, template=None, args=None):
 
 
 @contextmanager
-def prepare_workdir():
+def prepare_workdir(
+    *,
+    wd: bool = False,
+) -> Iterator[str]:
     """
     prepare a working directory for a test
 
@@ -187,11 +191,14 @@ def prepare_workdir():
     output files. This method will ensure the container directory is emptied
     before returning.
 
+    Args:
+        wd: whether to use the temporary directory as the working directory
+
     Returns:
         the container directory
     """
 
-    with temp_dir() as work_dir:
+    with temp_dir(wd=wd) as work_dir:
         yield work_dir
 
 

@@ -13,6 +13,7 @@ import sys
 data = {
     'args': sys.argv,
     'cwd': os.getcwd().replace(os.sep, posixpath.sep),
+    'env': dict(os.environ),
 }
 
 with open('invoke-results.json', 'w') as f:

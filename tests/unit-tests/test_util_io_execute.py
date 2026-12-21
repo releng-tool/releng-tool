@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.tool.python import PYTHON
 from releng_tool.util.io_execute import execute
 from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.log import is_verbose
 from tests import RelengToolTestCase
+from tests import prepare_workdir
 from tests import redirect_stdout
+from tests.support import fetch_unittest_assets_dir
+import json
 import os
 import sys
 import unittest
@@ -57,6 +61,59 @@ class TestUtilIoExecute(RelengToolTestCase):
     def test_utilio_exec_example_whoami(self):
         result = execute('whoami', quiet=True, critical=False)
         self.assertTrue(result)
+
+    def test_utilio_exec_file_arguments_envs(self):
+        invoke_script = Path(fetch_unittest_assets_dir()) / 'test-invoke.py'
+
+        with prepare_workdir(wd=True):
+            # pass in an argument string which has a path-based argument
+            test_cmd = [PYTHON.tool, invoke_script]
+
+            # pass in environment set with has path values
+            env = {
+                'RELENG_TOOL_TEST_ENV_PATH': invoke_script,
+            }
+
+            result = execute(test_cmd, env=env)
+            self.assertTrue(result)
+
+            results = Path('invoke-results.json')
+            self.assertTrue(results.is_file())
+
+            with results.open() as f:
+                data = json.load(f)
+
+            self.assertTrue('args' in data)
+            invoke_args = data['args']
+            self.assertEqual(len(invoke_args), 1)
+            self.assertEqual(invoke_args[0], str(invoke_script))
+
+            self.assertTrue('env' in data)
+            invoke_env = data['env']
+            self.assertTrue('RELENG_TOOL_TEST_ENV_PATH' in invoke_env)
+            self.assertEqual(
+                invoke_env['RELENG_TOOL_TEST_ENV_PATH'], str(invoke_script))
+
+            results.unlink()
+
+            # repeat above but for execute_rv
+            rv, _ = execute_rv(PYTHON.tool, invoke_script, env=env)
+            self.assertEqual(rv, 0)
+            self.assertTrue(results.is_file())
+
+            with results.open() as f:
+                data = json.load(f)
+
+            self.assertTrue('args' in data)
+            invoke_args = data['args']
+            self.assertEqual(len(invoke_args), 1)
+            self.assertEqual(invoke_args[0], str(invoke_script))
+
+            self.assertTrue('env' in data)
+            invoke_env = data['env']
+            self.assertTrue('RELENG_TOOL_TEST_ENV_PATH' in invoke_env)
+            self.assertEqual(
+                invoke_env['RELENG_TOOL_TEST_ENV_PATH'], str(invoke_script))
 
     def test_utilio_exec_none(self):
         result = execute(None, quiet=True, critical=False)

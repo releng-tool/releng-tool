@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from releng_tool.util.critical import critical_handler
 from releng_tool.util.io import cmd_arg_to_str
@@ -24,7 +25,7 @@ import sys
 
 
 def execute(
-    args: str | list[str],
+    args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
     *,
     args_str: bool = False,
     capture: list[str] | None = None,
@@ -124,12 +125,12 @@ def execute(
 
 def execute_rv(
     command: str,
-    *args: str,
+    *args: str | os.PathLike[str],
     args_str: bool = False,
     critical: bool = False,
     cwd: str | bytes | os.PathLike | None = None,
-    env: Mapping[str, str] | None = None,
-    env_update: Mapping[str, str] | None = None,
+    env: Mapping[str, str | os.PathLike[str]] | None = None,
+    env_update: Mapping[str, str | os.PathLike[str]] | None = None,
     expand: bool = True,
     ignore_stderr: bool = False,
     newline: str = '\n',
@@ -219,14 +220,14 @@ def execute_rv(
 
 @critical_handler(invert=True)
 def _execute(
-    args: str | list[str],
+    args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
     *,
     args_str: bool = False,
     capture: list[str] | None = None,
     critical: bool = True,
     cwd: str | bytes | os.PathLike | None = None,
-    env: Mapping[str, str] | None = None,
-    env_update: Mapping[str, str] | None = None,
+    env: Mapping[str, str | os.PathLike[str]] | None = None,
+    env_update: Mapping[str, str | os.PathLike[str]] | None = None,
     expand: bool = True,
     ignore_stderr: bool = False,
     quiet: bool | None = None,
@@ -282,18 +283,33 @@ def _execute(
     """
 
     # flexible execute request
-    if isinstance(args, str):
-        args = [args]
+    #
+    # Prepares a list of string arguments. This process does a couple of
+    # things:
+    #  - Converts PathLike's into string.
+    #  - Force any `None` arguments to empty strings, as a subprocess request
+    #    will not accept it; ideally, a call should not be passing a `None`
+    #    entry, but providing flexibility when it has been done
+    cmd_args: list[str] = (
+        ['' if args is None else os.fspath(args)]
+        if isinstance(args, (str, os.PathLike)) or args is None
+        else ['' if arg is None else os.fspath(arg) for arg in args]
+    )
 
     # append provided environment updates (if any) to the provided or existing
     # environment dictionary
-    final_env = None
-    if env:
-        final_env = dict(env)
+    final_env: dict[str, str] | None = (
+        {k: os.fspath(v) for k, v in env.items()} if env is not None else None
+    )
+
     if env_update:
-        if not final_env:
-            final_env = os.environ.copy()
-        final_env.update(env_update)
+        if final_env is None:
+            final_env = dict(os.environ)
+
+        final_env = {
+            **final_env,
+            **{k: os.fspath(v) for k, v in env_update.items()},
+        }
 
     # if quiet is undefined, default its state based on whether or not the
     # caller wishes to capture output to a list
@@ -302,30 +318,25 @@ def _execute(
 
     cmd_str = None
     rv = 1
-    if args:
-        # force any `None` arguments to empty strings, as a subprocess request
-        # will not accept it; ideally, a call should not be passing a `None`
-        # entry, but providing flexibility when it has been done
-        args = [str(arg) if arg is not None else '' for arg in args]
-
+    if cmd_args:
         # expand any variables
         if expand:
-            args = expand_util(args, kv=final_env)
+            cmd_args = expand_util(cmd_args, kv=final_env)
 
         # attempt to always invoke using a script's interpreter (if any) to
         # help deal with long-path calls
         if sys.platform != 'win32':
-            args = prepend_shebang_interpreter(args)
+            cmd_args = prepend_shebang_interpreter(cmd_args)
 
         if is_verbose():
             debug('(wd) {}', Path(
                 path_input(cwd) if cwd else os.getcwd()).as_posix())
-            cmd_str = cmd_args_to_str(args)
+            cmd_str = cmd_args_to_str(cmd_args)
             verbose('invoking: ' + cmd_str)
-            AT_LEAST_THREE_ARGS = 3
-            if len(args) >= AT_LEAST_THREE_ARGS and is_debug('execute-args'):
-                arg_str = '\n ' + cmd_arg_to_str(args[0])
-                for arg in args[1:]:
+            THREE_ARGS = 3
+            if len(cmd_args) >= THREE_ARGS and is_debug('execute-args'):
+                arg_str = '\n ' + cmd_arg_to_str(cmd_args[0])
+                for arg in cmd_args[1:]:
                     arg_val = cmd_arg_to_str(arg)
                     arg_str += f'\n  {arg_val}'
                 debug(arg_str)
@@ -336,7 +347,7 @@ def _execute(
                 debug(env_str)
 
         try:
-            run_args = ' '.join(args) if args_str else args
+            run_args = ' '.join(cmd_args) if args_str else cmd_args
 
             # allow a caller to ignore the stderr output, if they are only
             # interested in the stdout stream
@@ -391,16 +402,16 @@ def _execute(
         except OSError as e:
             if not quiet:
                 if not cmd_str:
-                    cmd_str = cmd_args_to_str(args)
+                    cmd_str = cmd_args_to_str(cmd_args)
 
                 err('unable to execute command: {}\n'
                     '    {}', cmd_str, e)
 
     if rv != 0:
         if critical:
-            cmd_str = cmd_args_to_str(args) if args else '<empty>'
+            cmd_str = cmd_args_to_str(cmd_args) if cmd_args else '<empty>'
             err('failed to issue command ({}): {}', rv, cmd_str)
-        elif args:
+        elif cmd_args:
             debug('failed to issue last command ({})', rv)
         else:
             debug('failed to issue an empty command ({})', rv)

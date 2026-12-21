@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from releng_tool.util.io_execute import _execute
 from releng_tool.util.io_execute import execute
@@ -55,11 +56,11 @@ class RelengTool:
 
     def execute(
         self,
-        args: str | list[str],
+        args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
         *,
         capture: list[str] | None = None,
         cwd: str | bytes | os.PathLike | None = None,
-        env: Mapping[str, str] | None = None,
+        env: Mapping[str, str | os.PathLike[str]] | None = None,
         quiet: bool | None = None,
     ) -> bool:
         """
@@ -90,9 +91,9 @@ class RelengTool:
 
     def execute_rv(
         self,
-        *args: str,
+        *args: str | os.PathLike[str],
         cwd: str | bytes | os.PathLike | None = None,
-        env: Mapping[str, str] | None = None,
+        env: Mapping[str, str | os.PathLike[str]] | None = None,
     ) -> tuple[int, str]:
         """
         execute the host tool with the provided arguments (if any)
@@ -120,11 +121,11 @@ class RelengTool:
 
     def _execute(
         self,
-        args: str | list[str],
+        args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
         *,
         capture: list[str] | None = None,
         cwd: str | bytes | os.PathLike | None = None,
-        env: Mapping[str, str] | None = None,
+        env: Mapping[str, str | os.PathLike[str]] | None = None,
         quiet: bool | None = None,
     ) -> int:
         """
@@ -150,9 +151,9 @@ class RelengTool:
                 + str(args))
             return 1
 
-        final_env = None
+        final_env: dict[str, str | os.PathLike[str]] | None = None
         if self.include or self.sanitize or env:
-            final_env = os.environ.copy()
+            final_env = dict(os.environ)
             if self.sanitize:
                 for key in self.sanitize:
                     final_env.pop(key, None)
@@ -163,9 +164,9 @@ class RelengTool:
 
         final_env = expand(final_env)
 
-        final_args = list(self._invoked_tool())
+        final_args: list[str | os.PathLike[str]] = list(self._invoked_tool())
         if args:
-            if isinstance(args, str):
+            if isinstance(args, str | os.PathLike):
                 final_args.append(args)
             else:
                 final_args.extend(args)
