@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.util.env import env_flag
 from releng_tool.util.env import env_value
 from releng_tool.util.env import env_wrap
 from releng_tool.util.env import extend_script_env
@@ -48,6 +49,35 @@ class TestUtilEnv(RelengToolTestCase):
         # imported modules are ignored
         extend_script_env(env, {'test': globals()['os']})
         self.assertEqual(len(env.keys()), 2)
+
+    def test_utilenv_env_flag(self):
+        key = 'RELENG_TOOL_UNIT_TEST_KEY'
+
+        self.assertFalse(env_flag(key))
+
+        os.environ[key] = '0'
+        self.assertFalse(env_flag(key))
+
+        os.environ[key] = 'false'
+        self.assertFalse(env_flag(key))
+
+        os.environ[key] = 'off'
+        self.assertFalse(env_flag(key))
+
+        os.environ[key] = 'no'
+        self.assertFalse(env_flag(key))
+
+        os.environ[key] = '1'
+        self.assertTrue(env_flag(key))
+
+        os.environ[key] = 'true'
+        self.assertTrue(env_flag(key))
+
+        os.environ[key] = 'on'
+        self.assertTrue(env_flag(key))
+
+        os.environ[key] = 'yes'
+        self.assertTrue(env_flag(key))
 
     def test_utilenv_env_value(self):
         test_env_key = 'RELENG_TOOL_UNIT_TEST_KEY'

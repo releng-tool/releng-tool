@@ -7,6 +7,29 @@ import os
 import types
 
 
+def env_flag(
+    key: str,
+) -> bool:
+    """
+    fetch the flag state of an environment key
+
+    This call will check the current environment for the provided key and
+    return a boolean state from its value (if any).
+
+    Returns:
+        the boolean state
+    """
+
+    value = os.environ.get(key, '').strip().lower()
+
+    return value in (
+        '1',
+        'on',
+        'true',
+        'yes',
+    )
+
+
 def env_wrap():
     """
     an os environment wrapper
