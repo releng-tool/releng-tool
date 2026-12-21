@@ -1,5 +1,6 @@
 ## Development
 
+- **(note)** Last version supporting extensionless package definitions/scripts
 - **(note)** Support for Python 3.10 (EOL) has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_CONFIG` has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_SCRIPTS` has been dropped
