@@ -81,7 +81,7 @@ def extract(opts):
             # colon character is provided, to prevent tar from assuming the
             # path is a remote target
             needs_force_local = False
-            if ':' in cache_file:
+            if ':' in str(cache_file):
                 needs_force_local = True
 
             has_extracted = False
