@@ -31,7 +31,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             # verify we have provided the mode
             args = xmake_cfg.execute.call_args.args[0]
             expected_arg = '--mode=CustomType'
-            has_arg = any(arg.startswith(expected_arg) for arg in args)
+            has_arg = any(str(arg).startswith(expected_arg) for arg in args)
             self.assertTrue(has_arg)
 
     @patch('releng_tool.engine.xmake.configure.XMAKE')
@@ -72,7 +72,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             # verify we have provided the mode
             args = xmake_cfg.execute.call_args.args[0]
             expected_arg = '--mode=debug'
-            has_arg = any(arg.startswith(expected_arg) for arg in args)
+            has_arg = any(str(arg).startswith(expected_arg) for arg in args)
             self.assertTrue(has_arg)
 
     @patch('releng_tool.engine.xmake.install.XMAKE')
@@ -103,7 +103,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             builddir_arg_idx = args.index('-o')
             builddir_path_idx = builddir_arg_idx + 1
             self.assertLessEqual(builddir_path_idx, len(args))
-            builddir_path = args[builddir_path_idx]
+            builddir_path = str(args[builddir_path_idx])
             self.assertFalse(builddir_path.startswith('-'))
 
             # verify that XMAKE_CONFIGDIR was set in the config stage

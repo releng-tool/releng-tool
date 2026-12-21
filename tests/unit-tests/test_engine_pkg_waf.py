@@ -49,7 +49,7 @@ class TestEnginePkgWaf(RelengToolTestCase):
             destdir_arg_idx = args.index('--destdir')
             destdir_path_idx = destdir_arg_idx + 1
             self.assertLessEqual(destdir_path_idx, len(args))
-            destdir_path = args[destdir_path_idx]
+            destdir_path = str(args[destdir_path_idx])
             self.assertFalse(destdir_path.startswith('-'))
 
             # verify that DESTDIR was set in the install stage
@@ -82,7 +82,7 @@ class TestEnginePkgWaf(RelengToolTestCase):
             destdir_arg_idx = args.index('--destdir')
             destdir_path_idx = destdir_arg_idx + 1
             self.assertLessEqual(destdir_path_idx, len(args))
-            destdir_path = args[destdir_path_idx]
+            destdir_path = str(args[destdir_path_idx])
             self.assertFalse(destdir_path.startswith('-'))
 
             # verify that DESTDIR was set in the install stage
@@ -98,7 +98,7 @@ class TestEnginePkgWaf(RelengToolTestCase):
             destdir_arg_idx = args.index('--destdir')
             destdir_path_idx = destdir_arg_idx + 1
             self.assertLessEqual(destdir_path_idx, len(args))
-            destdir_path = args[destdir_path_idx]
+            destdir_path = str(args[destdir_path_idx])
             self.assertFalse(destdir_path.startswith('-'))
 
             # verify that DESTDIR was set in the install stage
