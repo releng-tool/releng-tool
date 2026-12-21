@@ -7,7 +7,6 @@ from releng_tool.engine.meson import meson_prepare_environment
 from releng_tool.tool.meson import MESON
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
-from releng_tool.util.io_exists import path_exists
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 import os
@@ -98,8 +97,7 @@ def configure(opts):
 
     # if this is a forced reconfiguration and we have built before,
     # inform meson
-    if path_exists(opts.build_output_dir) and \
-            opts.env.get('RELENG_RECONFIGURE'):
+    if opts.build_output_dir.exists() and opts.env.get('RELENG_RECONFIGURE'):
         meson_args.append('--reconfigure')
 
     if not MESON.execute(meson_args, env=expand(meson_env)):

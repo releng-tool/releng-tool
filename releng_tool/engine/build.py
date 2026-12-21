@@ -20,6 +20,7 @@ from releng_tool.util.api import replicate_package_attribs
 from releng_tool.util.io_wd import wd
 from releng_tool.util.log import err
 from releng_tool.util.log import note
+from releng_tool.util.path import P
 
 
 def stage(engine, pkg, script_env):
@@ -49,22 +50,22 @@ def stage(engine, pkg, script_env):
 
     build_opts = RelengBuildOptions()
     replicate_package_attribs(build_opts, pkg)
-    build_opts.build_base_dir = engine.opts.build_dir
+    build_opts.build_base_dir = P(engine.opts.build_dir)
     build_opts.build_defs = pkg.build_defs
-    build_opts.build_dir = build_dir
+    build_opts.build_dir = P(build_dir)
     build_opts.build_env = pkg.build_env
     build_opts.build_opts = pkg.build_opts
-    build_opts.build_output_dir = pkg.build_output_dir
-    build_opts.def_dir = pkg.def_dir
+    build_opts.build_output_dir = P(pkg.build_output_dir)
+    build_opts.def_dir = P(pkg.def_dir)
     build_opts.env = script_env
     build_opts.ext = pkg.ext_modifiers
-    build_opts.host_dir = engine.opts.host_dir
+    build_opts.host_dir = P(engine.opts.host_dir)
     build_opts.install_type = pkg_install_type
     build_opts.name = pkg.name
     build_opts.prefix = NC(pkg.prefix, engine.opts.sysroot_prefix)
-    build_opts.staging_dir = engine.opts.staging_dir
-    build_opts.symbols_dir = engine.opts.symbols_dir
-    build_opts.target_dir = engine.opts.target_dir
+    build_opts.staging_dir = P(engine.opts.staging_dir)
+    build_opts.symbols_dir = P(engine.opts.symbols_dir)
+    build_opts.target_dir = P(engine.opts.target_dir)
     build_opts.version = pkg.version
     build_opts._quirks = engine.opts.quirks
 

@@ -28,6 +28,7 @@ from releng_tool.util.log import err
 from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
+from releng_tool.util.path import P
 import os
 import shutil
 
@@ -125,7 +126,7 @@ local sources option to use the default process).
     # prepare fetch options
     fetch_opts = RelengFetchOptions()
     replicate_package_attribs(fetch_opts, pkg)
-    fetch_opts.cache_dir = pkg.cache_dir
+    fetch_opts.cache_dir = P(pkg.cache_dir)
     fetch_opts.ext = pkg.ext_modifiers
     fetch_opts.extra_opts = extra_opts
     fetch_opts.ignore_cache = ignore_cache
@@ -142,8 +143,8 @@ local sources option to use the default process).
     with temp_dir(out_dir) as work_dir, temp_dir(out_dir) as interim_cache_dir:
         with wd(work_dir):
             interim_cache_file = os.path.join(interim_cache_dir, cache_filename)
-            fetch_opts.cache_file = interim_cache_file
-            fetch_opts.work_dir = work_dir
+            fetch_opts.cache_file = P(interim_cache_file)
+            fetch_opts.work_dir = P(work_dir)
 
             # check if file caching should be ignored
             #

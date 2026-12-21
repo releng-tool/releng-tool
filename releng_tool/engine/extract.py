@@ -17,6 +17,7 @@ from releng_tool.util.log import err
 from releng_tool.util.log import note
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
+from releng_tool.util.path import P
 import os
 import shutil
 
@@ -52,8 +53,8 @@ def stage(engine, pkg):
 
     extract_opts = RelengExtractOptions()
     replicate_package_attribs(extract_opts, pkg)
-    extract_opts.cache_dir = pkg.cache_dir
-    extract_opts.cache_file = pkg.cache_file
+    extract_opts.cache_dir = P(pkg.cache_dir)
+    extract_opts.cache_file = P(pkg.cache_file)
     extract_opts.ext = pkg.ext_modifiers
     extract_opts.name = pkg.name
     extract_opts.revision = pkg.revision
@@ -78,7 +79,7 @@ def stage(engine, pkg):
     out_dir = engine.opts.out_dir
     with temp_dir(out_dir) as work_dir:
         with wd(work_dir):
-            extract_opts.work_dir = work_dir
+            extract_opts.work_dir = P(work_dir)
 
             extracter = None
             hash_exclude = []
