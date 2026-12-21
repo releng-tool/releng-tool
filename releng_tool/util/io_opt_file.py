@@ -50,7 +50,7 @@ def opt_file(file, *, warn_deprecated: bool = True) -> tuple[str, bool]:
                 fname = os.path.basename(file)
                 warn('''\
 detected use of deprecated file: {}
- (consider renaming to `{}.rt`)''', flex_file, fname)
+ (planned removal next release; rename to `{}.rt`)''', flex_file, fname)
             return flex_file, True
 
     return f'{file}.rt', False
