@@ -11,6 +11,7 @@ from tests import RelengToolTestCase
 from tests import prepare_workdir
 from tests import redirect_stdout
 from tests.support import fetch_unittest_assets_dir
+from unittest.mock import patch
 import json
 import os
 import sys
@@ -37,6 +38,23 @@ class TestUtilIoExecute(RelengToolTestCase):
             self.assertTrue(result)
         self.assertEqual(''.join(out), 'Hello')
         self.assertEqual(stream.getvalue().strip(), 'Hello')
+
+    @patch('releng_tool.util.log.RELENG_LOG_DEBUG_FLAG', new=True)
+    @patch('releng_tool.util.log.RELENG_LOG_VERBOSE_FLAG', new=True)
+    def test_utilio_exec_debug_output(self):
+        test_cmd = [PYTHON.tool, '-c', 'print("Hello")']
+
+        with redirect_stdout() as stream:
+            result = execute(test_cmd, critical=False)
+        self.assertTrue(result)
+
+        output = stream.getvalue()
+
+        # debug mode should print working directory
+        self.assertIn('(wd) ', output)
+
+        # verbose mode should print invoked script
+        self.assertIn('invoking: ', output)
 
     def test_utilio_exec_empty(self):
         result = execute([], quiet=True, critical=False)
