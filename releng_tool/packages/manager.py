@@ -966,6 +966,50 @@ explicit url vcs-type with files is deprecated: {}
         pkg_hash_relaxed = opts.devmode and pkg_devmode and \
             (pkg_is_internal or pkg_devmode_skip_ic)
 
+        # ######################################################################
+        # (package type - shared)
+        # ######################################################################
+
+        # environment options (all stages)
+        pkg_env = self._fetch(Rpk.ENV)
+
+        # build definitions
+        pkg_build_defs = self._fetch(Rpk.BUILD_DEFS)
+
+        # build environment options
+        pkg_build_env = dict(pkg_env) if pkg_env else None
+        pkg_build_env_pkg = self._fetch(Rpk.BUILD_ENV)
+        if pkg_build_env_pkg:
+            if pkg_build_env is None:
+                pkg_build_env = {}
+            pkg_build_env.update(pkg_build_env_pkg)
+
+        # build options
+        pkg_build_opts = self._fetch(Rpk.BUILD_OPTS)
+
+        # configuration definitions
+        pkg_conf_defs = self._fetch(Rpk.CONF_DEFS)
+
+        # configuration environment options
+        pkg_conf_env = dict(pkg_env) if pkg_env else None
+        pkg_conf_env_pkg = self._fetch(Rpk.CONF_ENV)
+        if pkg_conf_env_pkg:
+            if pkg_conf_env is None:
+                pkg_conf_env = {}
+            pkg_conf_env.update(pkg_conf_env_pkg)
+
+        # configuration options
+        pkg_conf_opts = self._fetch(Rpk.CONF_OPTS)
+
+        # extension modifiers
+        pkg_ext_modifiers = self._fetch(Rpk.EXTOPT)
+
+        # fetch options
+        pkg_fetch_opts = self._fetch(Rpk.FETCH_OPTS)
+
+        # fixed jobs
+        pkg_fixed_jobs = self._fetch(Rpk.FIXED_JOBS)
+
         # if this package has a development mode variant, check if see if
         # there is an alternative hash file for this revision; if so, use it
         # over the default one
@@ -976,15 +1020,239 @@ explicit url vcs-type with files is deprecated: {}
             if os.path.isfile(alt_hash_file):
                 pkg_hash_file = alt_hash_file
 
-        # (commons)
+        # installation definitions
+        pkg_install_defs = self._fetch(Rpk.INSTALL_DEFS)
+
+        if pkg_install_defs and pkg_type == PackageType.PYTHON:
+            self._obsolete(name, Rpk.INSTALL_DEFS)
+
+        # installation environment options
+        pkg_install_env = dict(pkg_env) if pkg_env else None
+        pkg_install_env_pkg = self._fetch(Rpk.INSTALL_ENV)
+        if pkg_install_env_pkg:
+            if pkg_install_env is None:
+                pkg_install_env = {}
+            pkg_install_env.update(pkg_install_env_pkg)
+
+        if pkg_install_env_pkg and pkg_type == PackageType.PYTHON:
+            self._obsolete(name, Rpk.INSTALL_ENV)
+
+        # installation options
+        pkg_install_opts = self._fetch(Rpk.INSTALL_OPTS)
+
+        if pkg_install_opts and pkg_type == PackageType.PYTHON:
+            self._obsolete(name, Rpk.INSTALL_OPTS)
+
+        # install type
+        pkg_install_type = None
+        pkg_install_type_raw = self._fetch(Rpk.INSTALL_TYPE)
+        if pkg_install_type_raw:
+            pkg_install_type_raw = pkg_install_type_raw.lower()
+            if pkg_install_type_raw in PackageInstallType:
+                pkg_install_type = pkg_install_type_raw
+            else:
+                raise RelengToolUnknownInstallType({
+                    'pkg_name': name,
+                    'pkg_key': pkg_key(name, Rpk.INSTALL_TYPE),
+                })
+
+        # license
+        pkg_license = self._fetch(Rpk.LICENSE)
+
+        # license files
+        pkg_license_files = self._fetch(Rpk.LICENSE_FILES)
+
+        # maximum jobs
+        pkg_max_jobs = self._fetch(Rpk.MAX_JOBS)
+
+        # prefix
+        pkg_prefix = self._fetch(Rpk.PREFIX)
+        if pkg_prefix:
+            target_dir = Path(opts.target_dir).resolve(strict=False)
+            suffix = pkg_prefix.lstrip('/')
+            target_pdir = (target_dir / suffix).resolve(strict=False)
+            if not target_pdir.is_relative_to(target_dir):
+                raise RelengToolPathPackageTraversal({
+                    'pkg_name': name,
+                    'pkg_key': pkg_key(name, Rpk.PREFIX),
+                })
+
+        # vsdevcmd configuration
+        pkg_vsdevcmd = self._fetch(Rpk.VSDEVCMD)
+        pkg_vsdevcmd_products = self._fetch(Rpk.VSDEVCMD_PRODUCTS)
+
+        # ######################################################################
+        # (package type - autotools)
+        # ######################################################################
+
+        # autotools autoreconf flag
+        pkg_autotools_autoreconf = self._fetch(Rpk.AUTOTOOLS_AUTORECONF)
+
+        # ######################################################################
+        # (package type - cargo)
+        # ######################################################################
+
+        # cargo name
+        pkg_cargo_name = self._fetch(Rpk.CARGO_NAME)
+
+        if pkg_cargo_name is None:
+            pkg_cargo_name = name
+
+        # cargo noinstall flag
+        pkg_cargo_noinstall = self._fetch(Rpk.CARGO_NOINSTALL)
+
+        # cargo target
+        pkg_cargo_target = self._fetch(Rpk.CARGO_TARGET)
+
+        if not pkg_cargo_target:
+            if opts.default_cargo_target is not None:
+                pkg_cargo_target = opts.default_cargo_target
+
+        # ######################################################################
+        # (package type - cmake)
+        # ######################################################################
+
+        # cmake build type
+        pkg_cmake_build_type = self._fetch(Rpk.CMAKE_BUILD_TYPE)
+
+        if not pkg_cmake_build_type:
+            if opts.default_cmake_build_type is not None:
+                pkg_cmake_build_type = opts.default_cmake_build_type
+            else:
+                pkg_cmake_build_type = DEFAULT_CMAKE_BUILD_TYPE
+
+        # cmake noinstall flag
+        pkg_cmake_noinstall = self._fetch(Rpk.CMAKE_NOINSTALL)
+
+        # ######################################################################
+        # (package type - make)
+        # ######################################################################
+
+        # make configure command
+        pkg_make_configure = self._fetch(Rpk.MAKE_CONFIGURE)
+
+        # make noinstall flag
+        pkg_make_noinstall = self._fetch(Rpk.MAKE_NOINSTALL)
+
+        # ######################################################################
+        # (package type - meson)
+        # ######################################################################
+
+        # meson build type
+        pkg_meson_build_type = self._fetch(Rpk.MESON_BUILD_TYPE)
+
+        if not pkg_meson_build_type:
+            if opts.default_meson_build_type is not None:
+                pkg_meson_build_type = opts.default_meson_build_type
+            else:
+                pkg_meson_build_type = DEFAULT_MESON_BUILD_TYPE
+
+        # meson noinstall flag
+        pkg_meson_noinstall = self._fetch(Rpk.MESON_NOINSTALL)
+
+        # ######################################################################
+        # (package type - python)
+        # ######################################################################
+
+        # python dist output path
+        pkg_python_dist_path = self._fetch(Rpk.PYTHON_DIST_PATH)
+
+        # python installer interpreter
+        pkg_python_installer_interpreter = \
+            self._fetch(Rpk.PYTHON_INSTALLER_INTERPRETER)
+
+        # python installer launcher kind
+        pkg_python_installer_launcher_kind = \
+            self._fetch(Rpk.PYTHON_INSTALLER_LAUNCHER_KIND)
+
+        # python installer scheme flag
+        pkg_python_installer_scheme = self._fetch(Rpk.PYTHON_INSTALLER_SCHEME)
+
+        # python interpreter
+        pkg_python_interpreter = self._fetch(Rpk.PYTHON_INTERPRETER)
+
+        # python setup type
+        pkg_python_setup_type = None
+        python_setup_type_raw = self._fetch(Rpk.PYTHON_SETUP_TYPE)
+        if python_setup_type_raw:
+            python_setup_type_raw = python_setup_type_raw.lower()
+            if python_setup_type_raw in PythonSetupType:
+                pkg_python_setup_type = python_setup_type_raw
+            else:
+                raise RelengToolUnknownPythonSetupType({
+                    'pkg_name': name,
+                    'pkg_key': pkg_key(name, Rpk.PYTHON_SETUP_TYPE),
+                })
+
+        # default to a pep-517 invoke
+        if pkg_type == PackageType.PYTHON and not pkg_python_setup_type:
+            pkg_python_setup_type = PythonSetupType.PEP517
+
+        if pkg_python_setup_type == PythonSetupType.DISTUTILS:
+            warn(f'use of Python distutils is deprecated; see package: {name}')
+
+        # ######################################################################
+        # (package type - scons)
+        # ######################################################################
+
+        # scons noinstall flag
+        pkg_scons_noinstall = self._fetch(Rpk.SCONS_NOINSTALL)
+
+        # ######################################################################
+        # (package type - waf)
+        # ######################################################################
+
+        # waf noinstall flag
+        pkg_waf_noinstall = self._fetch(Rpk.WAF_NOINSTALL)
+
+        # ######################################################################
+        # (package type - xmake)
+        # ######################################################################
+
+        # xmake build type
+        pkg_xmake_build_type = self._fetch(Rpk.XMAKE_BUILD_TYPE)
+
+        if not pkg_xmake_build_type:
+            if opts.default_xmake_build_type is not None:
+                pkg_xmake_build_type = opts.default_xmake_build_type
+
+        # xmake noinstall flag
+        pkg_xmake_noinstall = self._fetch(Rpk.XMAKE_NOINSTALL)
+
+        # ######################################################################
+        # (post checks)
+        # ######################################################################
+
+        if pkg_host_provides and pkg_install_type != PackageInstallType.HOST:
+            verbose('non-host package providing host package: {}', name)
+            pkg_host_provides = None
+
+        # ######################################################################
+        # build the package
+        # ######################################################################
+
         pkg = RelengPackage(name, pkg_version)
         pkg.asc_file = Path(pkg_def_dir) / f'{name}.asc'
+        pkg.autotools_autoreconf = pkg_autotools_autoreconf
+        pkg.build_defs = pkg_build_defs
         pkg.build_dir = pkg_build_dir
+        pkg.build_env = pkg_build_env
+        pkg.build_env_pkg = pkg_build_env_pkg
+        pkg.build_opts = pkg_build_opts
         pkg.build_output_dir = pkg_build_output_dir
         pkg.build_subdir = pkg_build_subdir
         pkg.build_tree = pkg_build_tree
         pkg.cache_dir = pkg_cache_dir
         pkg.cache_file = pkg_cache_file
+        pkg.cargo_name = pkg_cargo_name
+        pkg.cargo_noinstall = pkg_cargo_noinstall
+        pkg.cargo_target = pkg_cargo_target
+        pkg.cmake_build_type = pkg_cmake_build_type
+        pkg.cmake_noinstall = pkg_cmake_noinstall
+        pkg.conf_defs = pkg_conf_defs
+        pkg.conf_env = pkg_conf_env
+        pkg.conf_env_pkg = pkg_conf_env_pkg
+        pkg.conf_opts = pkg_conf_opts
         pkg.def_dir = pkg_def_dir
         pkg.def_file = Path(script)
         pkg.devmode = pkg_devmode
@@ -992,7 +1260,10 @@ explicit url vcs-type with files is deprecated: {}
         pkg.devmode_patches = pkg_devmode_patches
         pkg.devmode_skip_ic = pkg_devmode_skip_ic
         pkg.exclude_sbom = pkg_exclude_sbom
+        pkg.ext_modifiers = pkg_ext_modifiers
         pkg.extract_type = pkg_extract_type
+        pkg.fetch_opts = pkg_fetch_opts
+        pkg.fixed_jobs = pkg_fixed_jobs
         pkg.git_config = pkg_git_config
         pkg.git_depth = pkg_git_depth
         pkg.git_object_format = pkg_git_object_format
@@ -1003,22 +1274,45 @@ explicit url vcs-type with files is deprecated: {}
         pkg.hash_relaxed = pkg_hash_relaxed
         pkg.host_provides = pkg_host_provides
         pkg.ignore_patches = pkg_ignore_patches
+        pkg.install_defs = pkg_install_defs
+        pkg.install_env = pkg_install_env
+        pkg.install_env_pkg = pkg_install_env_pkg
+        pkg.install_opts = pkg_install_opts
+        pkg.install_type = pkg_install_type
         pkg.is_internal = pkg_is_internal
+        pkg.license = pkg_license
+        pkg.license_files = pkg_license_files
         pkg.local_srcs = pkg_local_srcs
+        pkg.make_configure = pkg_make_configure
+        pkg.make_noinstall = pkg_make_noinstall
+        pkg.max_jobs = pkg_max_jobs
+        pkg.meson_build_type = pkg_meson_build_type
+        pkg.meson_noinstall = pkg_meson_noinstall
         pkg.network_isolation = pkg_network_isolation
         pkg.no_extraction = pkg_no_extraction
         pkg.no_mirror = pkg_no_mirror
         pkg.only_devmode = pkg_only_devmode
         pkg.patch_subdir = pkg_patch_subdir
         pkg.preextract = pkg_preextract
+        pkg.prefix = pkg_prefix
+        pkg.python_dist_path = pkg_python_dist_path
+        pkg.python_installer_interpreter = pkg_python_installer_interpreter
+        pkg.python_installer_launcher_kind = pkg_python_installer_launcher_kind
+        pkg.python_installer_scheme = pkg_python_installer_scheme
+        pkg.python_interpreter = pkg_python_interpreter
+        pkg.python_setup_type = pkg_python_setup_type
         pkg.revision = pkg_revision
         pkg.revision_forced = bool(pkg_forced_revision)
+        pkg.scons_noinstall = pkg_scons_noinstall
         pkg.site = pkg_site
         pkg.strip_count = pkg_strip_count
         pkg.type = pkg_type
         pkg.vcs_type = pkg_vcs_type
-
-        self._apply_postinit_options(pkg)
+        pkg.vsdevcmd = pkg_vsdevcmd
+        pkg.vsdevcmd_products = pkg_vsdevcmd_products
+        pkg.waf_noinstall = pkg_waf_noinstall
+        pkg.xmake_build_type = pkg_xmake_build_type
+        pkg.xmake_noinstall = pkg_xmake_noinstall
 
         # (additional environment helpers)
         for ctx in (env_wrap(), env):
@@ -1131,324 +1425,6 @@ explicit url vcs-type with files is deprecated: {}
                     interim_ids.remove(ref_id)
 
         return env
-
-    def _apply_postinit_options(self, pkg):
-        """
-        apply post-initialization package options
-
-        Using the active package instance/environment, this call will fetch a
-        subset of post-initialization-supported package configuration options
-        and apply them onto the package instance. This call will set a package
-        attribute only if the attribute has yet to be configured. This allows
-        applying package options with multiple environments where an additional
-        environment may have additional information to "complete" a package's
-        configuration state.
-
-        Args:
-            pkg: the package
-
-        Raises:
-            RelengToolInvalidPackageConfiguration: when an error has been
-                                                    detected loading a package
-                                                    option
-        """
-
-        opts = self.opts
-
-        # ######################################################################
-        # (common)
-        # ######################################################################
-
-        # extension modifiers
-        if pkg.ext_modifiers is None:
-            pkg.ext_modifiers = self._fetch(Rpk.EXTOPT)
-
-        # fetch options
-        if pkg.fetch_opts is None:
-            pkg.fetch_opts = self._fetch(Rpk.FETCH_OPTS)
-
-        # fixed jobs
-        if pkg.fixed_jobs is None:
-            pkg.fixed_jobs = self._fetch(Rpk.FIXED_JOBS)
-
-        # install type
-        if pkg.install_type is None:
-            pkg_install_type_raw = self._fetch(Rpk.INSTALL_TYPE)
-            if pkg_install_type_raw:
-                pkg_install_type_raw = pkg_install_type_raw.lower()
-                if pkg_install_type_raw in PackageInstallType:
-                    pkg.install_type = pkg_install_type_raw
-                else:
-                    raise RelengToolUnknownInstallType({
-                        'pkg_name': pkg.name,
-                        'pkg_key': pkg_key(pkg.name, Rpk.INSTALL_TYPE),
-                    })
-
-        # license
-        if pkg.license is None:
-            pkg.license = self._fetch(Rpk.LICENSE)
-
-        # license files
-        if pkg.license_files is None:
-            pkg.license_files = self._fetch(Rpk.LICENSE_FILES)
-
-        # maximum jobs
-        if pkg.max_jobs is None:
-            pkg.max_jobs = self._fetch(Rpk.MAX_JOBS)
-
-        # prefix
-        if pkg.prefix is None:
-            pkg.prefix = self._fetch(Rpk.PREFIX)
-            if pkg.prefix:
-                target_dir = Path(opts.target_dir).resolve(strict=False)
-                suffix = pkg.prefix.lstrip('/')
-                target_pdir = (target_dir / suffix).resolve(strict=False)
-                if not target_pdir.is_relative_to(target_dir):
-                    raise RelengToolPathPackageTraversal({
-                        'pkg_name': pkg.name,
-                        'pkg_key': pkg_key(pkg.name, Rpk.PREFIX),
-                    })
-
-        # vsdevcmd configuration
-        if pkg.vsdevcmd is None:
-            pkg.vsdevcmd = self._fetch(Rpk.VSDEVCMD)
-
-        if pkg.vsdevcmd_products is None:
-            pkg.vsdevcmd_products = self._fetch(Rpk.VSDEVCMD_PRODUCTS)
-
-        # ######################################################################
-        # (package type - shared)
-        # ######################################################################
-
-        # package-type environment options (all stages)
-        pkg_env = self._fetch(Rpk.ENV)
-
-        # package-type build definitions
-        if pkg.build_defs is None:
-            pkg.build_defs = self._fetch(Rpk.BUILD_DEFS)
-
-        # package-type build environment options
-        if pkg.build_env is None:
-            pkg.build_env = dict(pkg_env) if pkg_env else None
-            pkg.build_env_pkg = self._fetch(Rpk.BUILD_ENV)
-            if pkg.build_env_pkg:
-                if pkg.build_env is None:
-                    pkg.build_env = {}
-                pkg.build_env.update(pkg.build_env_pkg)
-
-        # package-type build options
-        if pkg.build_opts is None:
-            pkg.build_opts = self._fetch(Rpk.BUILD_OPTS)
-
-        # package-type configuration definitions
-        if pkg.conf_defs is None:
-            pkg.conf_defs = self._fetch(Rpk.CONF_DEFS)
-
-        # package-type configuration environment options
-        if pkg.conf_env is None:
-            pkg.conf_env = dict(pkg_env) if pkg_env else None
-            pkg.conf_env_pkg = self._fetch(Rpk.CONF_ENV)
-            if pkg.conf_env_pkg:
-                if pkg.conf_env is None:
-                    pkg.conf_env = {}
-                pkg.conf_env.update(pkg.conf_env_pkg)
-
-        # package-type configuration options
-        if pkg.conf_opts is None:
-            pkg.conf_opts = self._fetch(Rpk.CONF_OPTS)
-
-        # package-type installation definitions
-        if pkg.install_defs is None:
-            pkg.install_defs = self._fetch(Rpk.INSTALL_DEFS)
-
-            if pkg.install_defs and pkg.type == PackageType.PYTHON:
-                self._obsolete(pkg.name, Rpk.INSTALL_DEFS)
-
-        # package-type installation environment options
-        if pkg.install_env is None:
-            pkg.install_env = dict(pkg_env) if pkg_env else None
-            pkg.install_env_pkg = self._fetch(Rpk.INSTALL_ENV)
-            if pkg.install_env_pkg:
-                if pkg.install_env is None:
-                    pkg.install_env = {}
-                pkg.install_env.update(pkg.install_env_pkg)
-
-            if pkg.install_env_pkg and pkg.type == PackageType.PYTHON:
-                self._obsolete(pkg.name, Rpk.INSTALL_ENV)
-
-        # package-type installation options
-        if pkg.install_opts is None:
-            pkg.install_opts = self._fetch(Rpk.INSTALL_OPTS)
-
-            if pkg.install_opts and pkg.type == PackageType.PYTHON:
-                self._obsolete(pkg.name, Rpk.INSTALL_OPTS)
-
-        # ######################################################################
-        # (package type - autotools)
-        # ######################################################################
-
-        # autotools autoreconf flag
-        if pkg.autotools_autoreconf is None:
-            pkg.autotools_autoreconf = self._fetch(Rpk.AUTOTOOLS_AUTORECONF)
-
-        # ######################################################################
-        # (package type - cargo)
-        # ######################################################################
-
-        # cargo name
-        if pkg.cargo_name is None:
-            pkg.cargo_name = self._fetch(Rpk.CARGO_NAME)
-
-        if pkg.cargo_name is None:
-            pkg.cargo_name = pkg.name
-
-        # cargo noinstall flag
-        if pkg.cargo_noinstall is None:
-            pkg.cargo_noinstall = self._fetch(Rpk.CARGO_NOINSTALL)
-
-        # cargo target
-        if pkg.cargo_target is None:
-            pkg.cargo_target = self._fetch(Rpk.CARGO_TARGET)
-
-        if not pkg.cargo_target:
-            if opts.default_cargo_target is not None:
-                pkg.cargo_target = opts.default_cargo_target
-
-        # ######################################################################
-        # (package type - cmake)
-        # ######################################################################
-
-        # cmake build type
-        if pkg.cmake_build_type is None:
-            pkg.cmake_build_type = self._fetch(Rpk.CMAKE_BUILD_TYPE)
-
-        if not pkg.cmake_build_type:
-            if opts.default_cmake_build_type is not None:
-                pkg.cmake_build_type = opts.default_cmake_build_type
-            else:
-                pkg.cmake_build_type = DEFAULT_CMAKE_BUILD_TYPE
-
-        # cmake noinstall flag
-        if pkg.cmake_noinstall is None:
-            pkg.cmake_noinstall = self._fetch(Rpk.CMAKE_NOINSTALL)
-
-        # ######################################################################
-        # (package type - make)
-        # ######################################################################
-
-        # make configure command
-        if pkg.make_configure is None:
-            pkg.make_configure = self._fetch(Rpk.MAKE_CONFIGURE)
-
-        # make noinstall flag
-        if pkg.make_noinstall is None:
-            pkg.make_noinstall = self._fetch(Rpk.MAKE_NOINSTALL)
-
-        # ######################################################################
-        # (package type - meson)
-        # ######################################################################
-
-        # meson build type
-        if pkg.meson_build_type is None:
-            pkg.meson_build_type = self._fetch(Rpk.MESON_BUILD_TYPE)
-
-        if not pkg.meson_build_type:
-            if opts.default_meson_build_type is not None:
-                pkg.meson_build_type = opts.default_meson_build_type
-            else:
-                pkg.meson_build_type = DEFAULT_MESON_BUILD_TYPE
-
-        # meson noinstall flag
-        if pkg.meson_noinstall is None:
-            pkg.meson_noinstall = self._fetch(Rpk.MESON_NOINSTALL)
-
-        # ######################################################################
-        # (package type - python)
-        # ######################################################################
-
-        # python dist output path
-        if pkg.python_dist_path is None:
-            pkg.python_dist_path = self._fetch(Rpk.PYTHON_DIST_PATH)
-
-        # python installer interpreter
-        if pkg.python_installer_interpreter is None:
-            pkg.python_installer_interpreter = \
-                self._fetch(Rpk.PYTHON_INSTALLER_INTERPRETER)
-
-        # python installer launcher kind
-        if pkg.python_installer_launcher_kind is None:
-            pkg.python_installer_launcher_kind = \
-                self._fetch(Rpk.PYTHON_INSTALLER_LAUNCHER_KIND)
-
-        # python installer scheme flag
-        if pkg.python_installer_scheme is None:
-            pkg.python_installer_scheme = \
-                self._fetch(Rpk.PYTHON_INSTALLER_SCHEME)
-
-        # python interpreter
-        if pkg.python_interpreter is None:
-            pkg.python_interpreter = self._fetch(Rpk.PYTHON_INTERPRETER)
-
-        # python setup type
-        if pkg.python_setup_type is None:
-            python_setup_type_raw = self._fetch(Rpk.PYTHON_SETUP_TYPE)
-            if python_setup_type_raw:
-                python_setup_type_raw = python_setup_type_raw.lower()
-                if python_setup_type_raw in PythonSetupType:
-                    pkg.python_setup_type = python_setup_type_raw
-                else:
-                    raise RelengToolUnknownPythonSetupType({
-                        'pkg_name': pkg.name,
-                        'pkg_key': pkg_key(pkg.name, Rpk.PYTHON_SETUP_TYPE),
-                    })
-
-        # default to a pep-517 invoke
-        if pkg.type == PackageType.PYTHON and not pkg.python_setup_type:
-            pkg.python_setup_type = PythonSetupType.PEP517
-
-        if pkg.python_setup_type == PythonSetupType.DISTUTILS:
-            warn('''\
-use of Python distutils is deprecated; see package: {}''', pkg.name)
-
-        # ######################################################################
-        # (package type - scons)
-        # ######################################################################
-
-        # scons noinstall flag
-        if pkg.scons_noinstall is None:
-            pkg.scons_noinstall = self._fetch(Rpk.SCONS_NOINSTALL)
-
-        # ######################################################################
-        # (package type - waf)
-        # ######################################################################
-
-        # waf noinstall flag
-        if pkg.waf_noinstall is None:
-            pkg.waf_noinstall = self._fetch(Rpk.WAF_NOINSTALL)
-
-        # ######################################################################
-        # (package type - xmake)
-        # ######################################################################
-
-        # xmake build type
-        if pkg.xmake_build_type is None:
-            pkg.xmake_build_type = self._fetch(Rpk.XMAKE_BUILD_TYPE)
-
-        if not pkg.xmake_build_type:
-            if opts.default_xmake_build_type is not None:
-                pkg.xmake_build_type = opts.default_xmake_build_type
-
-        # xmake noinstall flag
-        if pkg.xmake_noinstall is None:
-            pkg.xmake_noinstall = self._fetch(Rpk.XMAKE_NOINSTALL)
-
-        # ######################################################################
-        # (post checks)
-        # ######################################################################
-
-        if pkg.host_provides and pkg.install_type != PackageInstallType.HOST:
-            verbose('non-host package providing host package: {}', pkg.name)
-            pkg.host_provides = None
 
     def _fetch(self, key, default=None, allow_expand=False,
             expand_extra=None):
