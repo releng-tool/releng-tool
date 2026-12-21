@@ -9,6 +9,7 @@ from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.string import expand
 from shutil import copyfileobj
+from typing import Any
 import os
 
 
@@ -27,11 +28,17 @@ class LicenseManager:
         generated: list of generated license files
         opts: options used to configure the engine
     """
-    def __init__(self, opts: RelengEngineOptions):
+    def __init__(
+        self,
+        opts: RelengEngineOptions,
+    ) -> None:
         self.generated: list[str] = []
         self.opts = opts
 
-    def build_cache(self, pkgs: list[RelengPackage]) -> dict[str, dict]:
+    def build_cache(
+        self,
+        pkgs: list[RelengPackage],
+    ) -> dict[str, dict]:
         """
         compile a cache of project license information
 
@@ -46,7 +53,7 @@ class LicenseManager:
             license file could not be generated
         """
 
-        license_cache = {}
+        license_cache: dict[str, dict[str, Any]] = {}
 
         # for each package, cache a list of license files for the applicable
         # package version
@@ -69,7 +76,10 @@ class LicenseManager:
 
         return license_cache
 
-    def generate(self, cache: dict[str, dict]) -> bool:
+    def generate(
+        self,
+        cache: dict[str, dict],
+    ) -> bool:
         """
         generate a license file for the project
 
