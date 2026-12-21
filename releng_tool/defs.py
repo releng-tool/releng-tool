@@ -326,7 +326,7 @@ class GlobalAction(StrCcEnum):
     STATE = 'state'
 
     @classmethod
-    def takes_input(cls, member: 'GlobalAction | str') -> bool:
+    def takes_input(cls, member: 'GlobalAction | str | None') -> bool:
         return member == cls.QUERY
 
 
@@ -386,7 +386,7 @@ class PkgAction(StrCcEnum):
     REINSTALL = 'reinstall'
 
     @classmethod
-    def takes_input(cls, member: 'PkgAction | str') -> bool:
+    def takes_input(cls, member: 'PkgAction | str | None') -> bool:
         return member in {
             cls.EXEC,
             cls.QUERY,
