@@ -4,6 +4,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 from releng_tool.apimode import API_STATE
+from releng_tool.apimode import ApiSubState
 from releng_tool.defs import PackageInstallType
 from releng_tool.defs import PackageType
 from releng_tool.defs import PythonSetupType
@@ -204,7 +205,10 @@ class RelengPackage:
         """
         return self.name
 
-    def populate_api(self, base=None):
+    def populate_api(
+        self,
+        base: ApiSubState | None = None,
+    ) -> None:
         """
         populate the global api state with this package's details
 
@@ -237,7 +241,9 @@ class RelengPackage:
         api_data['version'] = self.version
 
     @property
-    def resolved_revision(self) -> str | None:
+    def resolved_revision(
+        self,
+    ) -> str | None:
         """
         attempt to acquire the resolved revision of a package
 

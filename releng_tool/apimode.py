@@ -4,11 +4,15 @@
 # Note: if looking for API extension support, see the `api/` folder instead.
 
 from releng_tool import __version__ as releng_version
+from typing import Any
+from typing import Self
 import json
 
 
-class ApiState(dict):
-    def __init__(self):
+class ApiState(dict[str, Any]):
+    def __init__(
+        self,
+    ) -> None:
         """
         an api state tracker
 
@@ -20,11 +24,25 @@ class ApiState(dict):
         """
         self.reset()
 
-    def __missing__(self, key):
+    def __missing__(
+        self,
+        key: str,
+    ) -> Any:
+        """
+        create and store an api sub-state for a missing key
+
+        Args:
+            key: the key that is missing
+
+        Returns:
+            the new sub-state for this key
+        """
         value = self[key] = ApiSubState()
         return value
 
-    def reset(self):
+    def reset(
+        self,
+    ) -> None:
         """
         reset the state of the api
         """
@@ -36,21 +54,67 @@ class ApiState(dict):
         # always track the active version in the state
         self['releng-tool'] = releng_version
 
-    def __str__(self):
+    def __str__(
+        self,
+    ) -> str:
+        """
+        return a json string representing the active api state
+
+        Returns:
+            a json string
+        """
         return json.dumps(self, indent=4, cls=ApiStateEncoder)
 
 
-class ApiSubState(dict):
-    def fetch(self):
+class ApiSubState(dict[str, Any]):
+    def fetch(
+        self,
+    ) -> Self:
+        """
+        return this sub-state instance
+
+        Returns:
+            the instance
+        """
         return self
 
-    def __missing__(self, key):
+    def __missing__(
+        self,
+        key: str,
+    ) -> Any:
+        """
+        create and store an api sub-state for a missing key
+
+        Args:
+            key: the key that is missing
+
+        Returns:
+            the new sub-state for this key
+        """
         value = self[key] = type(self)()
         return value
 
 
 class ApiStateEncoder(json.JSONEncoder):
-    def default(self, obj):
+    def default(
+        self,
+        obj: Any,
+    ) -> Any:
+        """
+        converts unsupported objects into json-serializable values
+
+        An API output is a JSON-compatible string. releng-tool may populate
+        its internal state class with objects which are not serializable into
+        a JSON string. This encoders handles any required encoding.
+
+        Args:
+            obj: object to ensure is serializable
+
+        Returns:
+            json-serializable values of the provided object
+        """
+
+        # all sets are converted into sorted lists
         if isinstance(obj, set):
             return sorted(obj)
 
