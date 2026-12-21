@@ -7,13 +7,13 @@ from releng_tool.defs import GlobalAction
 from releng_tool.defs import PkgAction
 from releng_tool.defs import UNSET_VALUES
 from releng_tool.util.ci_build_id import detect_build_id
+from releng_tool.util.cpu import calculate_usable_cores
 from releng_tool.util.log import hint
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.string import normalize
 from releng_tool.util.version import str_to_version
 import contextlib
-import multiprocessing
 import os
 import re
 import sys
@@ -495,7 +495,7 @@ class RelengEngineOptions:
         # non-zero, or the value will be a non-zero value matching the CPU count
         # of the running system.
         if self.jobs < 1:
-            self.jobs = self._calculate_physical_cores()
+            self.jobs = calculate_usable_cores()
 
         # if a negative jobs configuration was provided, use this value to
         # subtract this many jobs for the detected job count
@@ -507,24 +507,3 @@ class RelengEngineOptions:
             delayed_start_value = env.get('RELENG_DELAYED_START')
             if delayed_start_value:
                 self.delay_start = True
-
-    def _calculate_physical_cores(self) -> int:
-        """
-        calculate the number of physical cores detected on the platform
-
-        The following attempts to detect the number of physical cores detected
-        on the platform.
-
-        Returns:
-            the assumed number of physical cores
-        """
-        try:
-            # if `sched_getaffinity` is available, use the call the acquire
-            # the number of physical cores on the system
-            return len(os.sched_getaffinity(0))  # type: ignore[attr-defined]
-        except AttributeError:
-            # if we cannot guarantee the number of physical cores, make an
-            # assumption that the physical core count is half of the
-            # (possible logical) core count provided by `cpu_count`
-            cpu_count = multiprocessing.cpu_count()
-            return max(int(cpu_count / 2), 1)  # fuzzy physical core count

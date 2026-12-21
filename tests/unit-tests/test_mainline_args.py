@@ -253,9 +253,8 @@ class TestMainlineArgs(RelengToolTestCase):
             ])
 
     def test_mainline_args_jobs_valid_negative1(self):
-        opts_cls = 'releng_tool.opts.RelengEngineOptions'
         with self._setup() as engine, patch(
-                f'{opts_cls}._calculate_physical_cores', return_value=500):
+                'releng_tool.opts.calculate_usable_cores', return_value=500):
             main([
                 '--jobs',
                 '-50',
@@ -264,9 +263,8 @@ class TestMainlineArgs(RelengToolTestCase):
             self.assertEqual(opts.jobs, 450)
 
     def test_mainline_args_jobs_valid_negative2(self):
-        opts_cls = 'releng_tool.opts.RelengEngineOptions'
         with self._setup() as engine, patch(
-                f'{opts_cls}._calculate_physical_cores', return_value=4):
+                'releng_tool.opts.calculate_usable_cores', return_value=4):
             main([
                 '--jobs',
                 '-5',
