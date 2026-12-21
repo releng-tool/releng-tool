@@ -849,12 +849,12 @@ has failed. Ensure the following path is accessible for this user:
             rv &= path_remove(self.opts.out_dir)
 
             verbose('removing file flags')
-            if os.path.exists(self.opts.ff_devmode):
+            if self.opts.ff_devmode.exists():
                 if path_remove(self.opts.ff_devmode):
                     warn('development mode has been unconfigured')
                 else:
                     rv = False
-            if os.path.exists(self.opts.ff_local_srcs):
+            if self.opts.ff_local_srcs.exists():
                 if path_remove(self.opts.ff_local_srcs):
                     warn('local-sources mode has been unconfigured')
                 else:
@@ -991,7 +991,7 @@ has failed. Ensure the following path is accessible for this user:
         devmode_changed = bool(opts.devmode)
 
         devmode_cfg = {}
-        if os.path.exists(opts.ff_devmode):
+        if opts.ff_devmode.is_file():
             # if we have an empty file, assume this is an old "file flag"
             # for development mode -- if we are not in a configured
             # development mode, enable it now
@@ -999,7 +999,7 @@ has failed. Ensure the following path is accessible for this user:
                 if not devmode_changed:
                     opts.devmode = True
             else:
-                with open(opts.ff_devmode) as f:
+                with opts.ff_devmode.open() as f:
                     try:
                         devmode_cfg = json.load(f)
                         if not devmode_changed:
@@ -1013,15 +1013,15 @@ failed to parse development mode file
 
 The file used to track `--development` options cannot be read. It is
 recommended to remove the file manually and reconfigure the environment
-for any desired locally sourced packages.
+for any desired development configuration.
 
      File: {}
-    Error: {}''', opts.ff_devmode, e)
+    Error: {}''', opts.ff_devmode.as_posix(), e)
 
         if devmode_changed:
             # check if the user is unconfiguring this mode
             if opts.devmode in UNSET_VALUES:
-                if os.path.exists(self.opts.ff_devmode):
+                if self.opts.ff_devmode.exists():
                     path_remove(self.opts.ff_devmode)
 
                 warn('development mode has been unconfigured')
@@ -1030,7 +1030,7 @@ for any desired locally sourced packages.
                 devmode_cfg['mode'] = opts.devmode
 
                 try:
-                    with open(opts.ff_devmode, 'w') as f:
+                    with opts.ff_devmode.open('w') as f:
                         json.dump(devmode_cfg, f, indent=4)
 
                         if opts.devmode is True:
@@ -1048,19 +1048,19 @@ failed to write development mode file
 The file used to track `--development` options cannot be written to.
 
      File: {}
-    Error: {}''', opts.ff_devmode, e)
+    Error: {}''', opts.ff_devmode.as_posix(), e)
 
         # parse and populate local sources configurations
         local_srcs_changed = bool(opts.local_srcs)
 
-        if os.path.exists(opts.ff_local_srcs):
+        if opts.ff_local_srcs.exists():
             # if we have an empty file, assume this is an old "file flag"
             # local sources configuration
             if os.stat(opts.ff_local_srcs).st_size == 0:
                 if GBL_LSRCS not in opts.local_srcs:
                     opts.local_srcs[GBL_LSRCS] = None
             else:
-                with open(opts.ff_local_srcs) as f:
+                with opts.ff_local_srcs.open() as f:
                     try:
                         # cache any new local sources configurations, pull in
                         # the configure local sources content and apply any new
@@ -1083,7 +1083,7 @@ recommended to remove the file manually and reconfigure the environment
 for any desired locally sourced packages.
 
      File: {}
-    Error: {}''', opts.ff_local_srcs, e)
+    Error: {}''', opts.ff_local_srcs.as_posix(), e)
 
         # check if the user is unconfiguring
         if local_srcs_changed:
@@ -1103,7 +1103,7 @@ for any desired locally sourced packages.
                         local_srcs_unconfigured = True
 
             if local_srcs_unconfigured and not opts.local_srcs:
-                if os.path.exists(self.opts.ff_local_srcs):
+                if self.opts.ff_local_srcs.exists():
                     path_remove(self.opts.ff_local_srcs)
 
                 warn('local-sources mode has been unconfigured')
@@ -1112,7 +1112,7 @@ for any desired locally sourced packages.
 
         if local_srcs_changed:
             try:
-                with open(opts.ff_local_srcs, 'w') as f:
+                with opts.ff_local_srcs.open('w') as f:
                     json.dump(opts.local_srcs, f, indent=4)
 
                     log('[local sources configuration]')
@@ -1138,7 +1138,7 @@ failed to write local sources file
 The file used to track `--local-sources` options cannot be written to.
 
      File: {}
-    Error: {}''', opts.ff_local_srcs, e)
+    Error: {}''', opts.ff_local_srcs.as_posix(), e)
 
         if err_flag:
             return False

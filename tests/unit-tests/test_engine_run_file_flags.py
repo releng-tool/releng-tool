@@ -3,7 +3,6 @@
 
 from tests import RelengToolTestCase
 from tests import prepare_testenv
-import os
 
 
 class TestEngineRunFileFlags(RelengToolTestCase):
@@ -14,4 +13,4 @@ class TestEngineRunFileFlags(RelengToolTestCase):
 
         with prepare_testenv(config=config, template='minimal') as engine:
             engine.run()
-            self.assertTrue(os.path.exists(engine.opts.ff_devmode))
+            self.assertTrue(engine.opts.ff_devmode.is_file())

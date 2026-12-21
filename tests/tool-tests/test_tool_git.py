@@ -231,7 +231,7 @@ class TestToolGitBase(_Base):
         first_hash = self._create_commit('first')
 
         # enable development mode
-        touch(self.engine.opts.ff_devmode)
+        self.engine.opts.ff_devmode.touch()
 
         # note: default state should be automatic cache-ignoring
         #        (i.e enabled in development mode)

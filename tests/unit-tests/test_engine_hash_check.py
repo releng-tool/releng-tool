@@ -31,7 +31,7 @@ class TestEngineHashCheck(RelengToolTestCase):
     def test_engine_hash_check_sic_not_devmode_pkg(self):
         with self._setup_engine() as engine:
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             self._override_hash(engine, 'bad-hash')
             setpkgcfg(engine, 'minimal',
@@ -55,7 +55,7 @@ class TestEngineHashCheck(RelengToolTestCase):
     def test_engine_hash_check_sic_valid(self):
         with self._setup_engine() as engine:
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             self._override_hash(engine, 'bad-hash')
             self._override_filename(engine, 'minimal-dummy')

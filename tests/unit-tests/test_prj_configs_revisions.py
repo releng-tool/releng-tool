@@ -2,7 +2,6 @@
 # Copyright releng-tool
 
 from functools import wraps
-from pathlib import Path
 from releng_tool.defs import Rpk
 from releng_tool.exceptions import RelengToolInvalidConfigurationSettings
 from tests import redirect_stdout
@@ -45,7 +44,7 @@ class TestPrjConfigsRevisions(TestDefaultEngineBase):
     @expect_revision_warning(find=False)
     def test_prjconfig_revisions_check_devmode_rev1(self):
         # force enable development mode
-        with open(self.engine.opts.ff_devmode, 'w') as f:
+        with self.engine.opts.ff_devmode.open('w') as f:
             json.dump({
                 'mode': 'example',
             }, f)
@@ -65,7 +64,7 @@ class TestPrjConfigsRevisions(TestDefaultEngineBase):
     @expect_revision_warning(find=False)
     def test_prjconfig_revisions_check_devmode_rev2(self):
         # force enable development mode
-        Path(self.engine.opts.ff_devmode).touch()
+        self.engine.opts.ff_devmode.touch()
 
         self.setprjcfg('revisions', {
             'minimal': '5.4',

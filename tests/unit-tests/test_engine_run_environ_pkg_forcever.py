@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-from pathlib import Path
 from releng_tool.defs import Rpk
 from tests import RelengToolTestCase
 from tests import prepare_testenv
@@ -15,7 +14,7 @@ class TestEngineRunEnvironPkgForceVersion(RelengToolTestCase):
             self._setup_project(engine)
 
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             engine.run()
 
@@ -37,7 +36,7 @@ class TestEngineRunEnvironPkgForceVersion(RelengToolTestCase):
             self._setup_project(engine)
 
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             engine.run()
 
@@ -65,7 +64,7 @@ class TestEngineRunEnvironPkgForceVersion(RelengToolTestCase):
             self._setup_project(engine)
 
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             engine.run()
 

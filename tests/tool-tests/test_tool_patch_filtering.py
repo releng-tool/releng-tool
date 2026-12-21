@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-from pathlib import Path
 from releng_tool.defs import Rpk
 from tests import RelengToolTestCase
 from tests import prepare_testenv
@@ -14,7 +13,7 @@ class TestToolPatchFiltering(RelengToolTestCase):
     def test_tool_patch_filter_devmode_custom_disabled(self):
         with prepare_testenv(template='patch-file-valid') as engine:
             # force enable development mode
-            with open(engine.opts.ff_devmode, 'w') as f:
+            with engine.opts.ff_devmode.open('w') as f:
                 json.dump({
                     'mode': 'custom',
                 }, f)
@@ -38,7 +37,7 @@ class TestToolPatchFiltering(RelengToolTestCase):
     def test_tool_patch_filter_devmode_custom_enabled(self):
         with prepare_testenv(template='patch-file-valid') as engine:
             # force enable development mode
-            with open(engine.opts.ff_devmode, 'w') as f:
+            with engine.opts.ff_devmode.open('w') as f:
                 json.dump({
                     'mode': 'custom',
                 }, f)
@@ -62,7 +61,7 @@ class TestToolPatchFiltering(RelengToolTestCase):
     def test_tool_patch_filter_devmode_custom_filter_disabled(self):
         with prepare_testenv(template='patch-file-valid') as engine:
             # force enable development mode
-            with open(engine.opts.ff_devmode, 'w') as f:
+            with engine.opts.ff_devmode.open('w') as f:
                 json.dump({
                     'mode': 'custom',
                 }, f)
@@ -86,7 +85,7 @@ class TestToolPatchFiltering(RelengToolTestCase):
     def test_tool_patch_filter_devmode_custom_filter_enabled(self):
         with prepare_testenv(template='patch-file-valid') as engine:
             # force enable development mode
-            with open(engine.opts.ff_devmode, 'w') as f:
+            with engine.opts.ff_devmode.open('w') as f:
                 json.dump({
                     'mode': 'custom',
                 }, f)
@@ -110,7 +109,7 @@ class TestToolPatchFiltering(RelengToolTestCase):
     def test_tool_patch_filter_devmode_filter(self):
         with prepare_testenv(template='patch-file-valid') as engine:
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             setpkgcfg(engine, 'test', Rpk.DEVMODE_PATCHES, '001-*')
             setpkgcfg(engine, 'test', Rpk.DEVMODE_REVISION, 'main')
@@ -129,7 +128,7 @@ class TestToolPatchFiltering(RelengToolTestCase):
     def test_tool_patch_filter_devmode_flag_disabled(self):
         with prepare_testenv(template='patch-file-valid') as engine:
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             setpkgcfg(engine, 'test', Rpk.DEVMODE_PATCHES, value=False)
             setpkgcfg(engine, 'test', Rpk.DEVMODE_REVISION, 'main')
@@ -148,7 +147,7 @@ class TestToolPatchFiltering(RelengToolTestCase):
     def test_tool_patch_filter_devmode_flag_enabled(self):
         with prepare_testenv(template='patch-file-valid') as engine:
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             setpkgcfg(engine, 'test', Rpk.DEVMODE_PATCHES, value=True)
             setpkgcfg(engine, 'test', Rpk.DEVMODE_REVISION, 'main')

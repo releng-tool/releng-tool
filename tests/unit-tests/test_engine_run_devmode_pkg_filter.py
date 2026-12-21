@@ -2,7 +2,6 @@
 # Copyright releng-tool
 
 from contextlib import contextmanager
-from pathlib import Path
 from releng_tool.defs import Rpk
 from releng_tool.packages.pipeline import PipelineResult
 from tests import RelengToolTestCase
@@ -22,7 +21,7 @@ class TestEngineRunDevModePkgFilter(RelengToolTestCase):
 
         with self._setup(expected_pkgs) as engine:
             # force enable development mode
-            Path(engine.opts.ff_devmode).touch()
+            engine.opts.ff_devmode.touch()
 
             setpkgcfg(engine, 'libb', Rpk.DEVMODE_REVISION, value='main')
             setpkgcfg(engine, 'libb', Rpk.ONLY_DEVMODE, value=True)
@@ -36,7 +35,7 @@ class TestEngineRunDevModePkgFilter(RelengToolTestCase):
 
         with self._setup(expected_pkgs) as engine:
             # force enable development mode
-            with open(engine.opts.ff_devmode, 'w') as f:
+            with engine.opts.ff_devmode.open('w') as f:
                 json.dump({
                     'mode': 'example',
                 }, f)
@@ -57,7 +56,7 @@ class TestEngineRunDevModePkgFilter(RelengToolTestCase):
 
         with self._setup(expected_pkgs) as engine:
             # force enable development mode
-            with open(engine.opts.ff_devmode, 'w') as f:
+            with engine.opts.ff_devmode.open('w') as f:
                 json.dump({
                     'mode': 'example',
                 }, f)
@@ -83,7 +82,7 @@ class TestEngineRunDevModePkgFilter(RelengToolTestCase):
 
         with self._setup(expected_pkgs) as engine:
             # force enable development mode
-            with open(engine.opts.ff_devmode, 'w') as f:
+            with engine.opts.ff_devmode.open('w') as f:
                 json.dump({
                     'mode': 'other-mode',
                 }, f)

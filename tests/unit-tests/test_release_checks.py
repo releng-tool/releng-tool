@@ -29,7 +29,7 @@ class TestReleaseChecks(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_devmode))
+                self.assertTrue(engine.opts.ff_devmode.is_file())
 
             # flag release mode and verify the engine fails to run
             config['release'] = True
@@ -82,7 +82,7 @@ class TestReleaseChecks(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_local_srcs))
+                self.assertTrue(engine.opts.ff_local_srcs.is_file())
 
             # flag release mode and verify the engine fails to run
             config['release'] = True

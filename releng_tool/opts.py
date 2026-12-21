@@ -144,8 +144,8 @@ class RelengEngineOptions:
     environment: dict[str, str]
     extern_pkg_dirs: list[str]
     extract_override: dict[str, str]
-    ff_devmode: Any
-    ff_local_srcs: Any
+    ff_devmode: Path
+    ff_local_srcs: Path
     force: bool
     forward_args: Sequence[str] | None
     gbl_action: GlobalAction | None
@@ -347,8 +347,8 @@ class RelengEngineOptions:
             dl_dir = join(root_dir, DEFAULT_DL_DIR)
 
         # file flags
-        ff_devmode = join(root_dir, FF_PREFIX + FF_DEVMODE_NAME)
-        ff_local_srcs = join(root_dir, FF_PREFIX + FF_LOCALSRCS_NAME)
+        ff_devmode = Path(root_dir) / (FF_PREFIX + FF_DEVMODE_NAME)
+        ff_local_srcs = Path(root_dir) / (FF_PREFIX + FF_LOCALSRCS_NAME)
 
         # force mode
         force = bool(args and args.force)

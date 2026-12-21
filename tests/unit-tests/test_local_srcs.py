@@ -36,7 +36,7 @@ class TestLocalSources(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_local_srcs))
+                self.assertTrue(engine.opts.ff_local_srcs.is_file())
 
             # verify desired local sources are used
             with prepare_testenv(config=config) as engine:
@@ -72,7 +72,7 @@ class TestLocalSources(RelengToolTestCase):
 
             rv = engine.run()
             self.assertTrue(rv)
-            self.assertFalse(os.path.exists(engine.opts.ff_local_srcs))
+            self.assertFalse(engine.opts.ff_local_srcs.is_file())
 
             mdf_a = os.path.join(target_dir, 'metadata-a')
             mdf_b = os.path.join(target_dir, 'metadata-b')
@@ -120,7 +120,7 @@ class TestLocalSources(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_local_srcs))
+                self.assertTrue(engine.opts.ff_local_srcs.is_file())
 
             # verify desired local sources are used
             with prepare_testenv(config=config) as engine:
@@ -174,7 +174,7 @@ class TestLocalSources(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_local_srcs))
+                self.assertTrue(engine.opts.ff_local_srcs.is_file())
 
             # verify desired local sources are used
             with prepare_testenv(config=config) as engine:
@@ -226,7 +226,7 @@ class TestLocalSources(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_local_srcs))
+                self.assertTrue(engine.opts.ff_local_srcs.is_file())
 
             # verify desired local sources are used
             with prepare_testenv(config=config) as engine:
@@ -277,7 +277,7 @@ class TestLocalSources(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_local_srcs))
+                self.assertTrue(engine.opts.ff_local_srcs.is_file())
 
             # verify desired local sources are used
             with prepare_testenv(config=config) as engine:
@@ -332,7 +332,7 @@ class TestLocalSources(RelengToolTestCase):
             with prepare_testenv(config=init_config) as engine:
                 rv = engine.run()
                 self.assertTrue(rv)
-                self.assertTrue(os.path.exists(engine.opts.ff_local_srcs))
+                self.assertTrue(engine.opts.ff_local_srcs.is_file())
 
             # verify desired local sources are used
             with prepare_testenv(config=config) as engine:
