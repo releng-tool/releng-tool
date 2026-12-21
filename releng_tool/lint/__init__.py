@@ -28,7 +28,7 @@ R = TypeVar('R')
 class LintState:
     def __init__(
         self,
-        lint_max_version: list[int],
+        lint_max_version: list[int] | None,
     ) -> None:
         """
         track the state of a lint event
