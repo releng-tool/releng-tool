@@ -8,7 +8,7 @@ from tests import RelengToolTestCase
 class TestMisc(RelengToolTestCase):
     def test_opts_accept_profiles(self):
         # default no profiles
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         self.assertFalse(opts.profiles)
 
         # can provide a single profile
@@ -17,7 +17,7 @@ class TestMisc(RelengToolTestCase):
             'example',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.profiles, [
             'example',
         ])
@@ -31,7 +31,7 @@ class TestMisc(RelengToolTestCase):
             'third',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.profiles, [
             'zulu',
             'first',
@@ -46,7 +46,7 @@ class TestMisc(RelengToolTestCase):
             'bravo;delta',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.profiles, [
             'alpha',
             'charlie',
@@ -60,7 +60,7 @@ class TestMisc(RelengToolTestCase):
             ' this is an--example',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.profiles, [
             'this-is-an-example',
         ])
@@ -74,14 +74,14 @@ class TestMisc(RelengToolTestCase):
             ' test1',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.profiles, [
             'test1',
         ])
 
     def test_opts_accept_quirks(self):
         # default no quirks
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         self.assertFalse(opts.quirks)
 
         # can provide a single quirks
@@ -90,7 +90,7 @@ class TestMisc(RelengToolTestCase):
             'example',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.quirks, [
             'example',
         ])
@@ -104,7 +104,7 @@ class TestMisc(RelengToolTestCase):
             'third',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.quirks, [
             'zulu',
             'first',
@@ -121,7 +121,7 @@ class TestMisc(RelengToolTestCase):
             ' test1',
         ]
 
-        opts = RelengEngineOptions(args)
+        opts = RelengEngineOptions.populate(args)
         self.assertEqual(opts.quirks, [
             'test1',
         ])

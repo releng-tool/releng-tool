@@ -157,7 +157,7 @@ class TestPkgConfigs(TestPkgConfigsBase):
 
     def test_pkgconfig_is_internal_missing_implicit_internal(self):
         # force engine options to default packages to internal
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.default_internal_pkgs = True
 
         registry = RelengRegistry()

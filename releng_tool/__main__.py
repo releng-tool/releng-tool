@@ -210,7 +210,10 @@ def main(launch_args: list[str] | None = None):
                             return retval
 
         # prepare engine options
-        opts = RelengEngineOptions(args=args, forward_args=forward_args)
+        opts = RelengEngineOptions.populate(
+            args=args,
+            forward_args=forward_args,
+        )
 
         # create and start the engine
         engine = RelengEngine(opts)

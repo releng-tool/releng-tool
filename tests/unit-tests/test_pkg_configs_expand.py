@@ -15,7 +15,7 @@ class TestPkgConfigsExpand(TestPkgConfigsBase):
         self.assertEqual(pkg.site, 'site-revision')
 
     def test_pkgconfig_expand_check02(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'version-lts'
 
         registry = RelengRegistry()

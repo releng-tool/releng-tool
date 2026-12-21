@@ -23,7 +23,7 @@ class TestPkgConfigsSite(TestPkgConfigsBase):
         self.assertEqual(pkg.site, 'https://example.org/file.tgz')
 
     def test_pkgconfig_site_valid_devmode_explicit(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'build-a'
 
         registry = RelengRegistry()
@@ -33,7 +33,7 @@ class TestPkgConfigsSite(TestPkgConfigsBase):
         self.assertEqual(pkg.site, 'git@git.example.org:my-group/my-prj.git')
 
     def test_pkgconfig_site_valid_devmode_fallback(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'build-c'
 
         registry = RelengRegistry()

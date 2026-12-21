@@ -22,7 +22,7 @@ class TestPkgConfigsDevmode(TestPkgConfigsBase):
             self.LOAD('devmode-ignore-cache-invalid')
 
     def test_pkgconfig_devmode_ignore_cache_default_on(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.default_dev_ignore_cache = True
 
         registry = RelengRegistry()
@@ -32,7 +32,7 @@ class TestPkgConfigsDevmode(TestPkgConfigsBase):
         self.assertTrue(pkg.devmode_ignore_cache)
 
     def test_pkgconfig_devmode_ignore_cache_default_off(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.default_dev_ignore_cache = False
 
         registry = RelengRegistry()
@@ -60,7 +60,7 @@ class TestPkgConfigsDevmode(TestPkgConfigsBase):
         self.assertFalse(pkg.devmode)
 
     def test_pkgconfig_devmode_revision_valid_enabled(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'custom2'
 
         registry = RelengRegistry()
@@ -72,7 +72,7 @@ class TestPkgConfigsDevmode(TestPkgConfigsBase):
         self.assertTrue(pkg.devmode)
 
     def test_pkgconfig_devmode_revision_valid_enabled_deprecated(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = True
 
         registry = RelengRegistry()
@@ -86,7 +86,7 @@ class TestPkgConfigsDevmode(TestPkgConfigsBase):
         self.assertTrue(pkg.devmode)
 
     def test_pkgconfig_devmode_revision_valid_fallback_asterisk_raw(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'another-mode'
 
         registry = RelengRegistry()
@@ -100,7 +100,7 @@ class TestPkgConfigsDevmode(TestPkgConfigsBase):
         self.assertFalse(pkg.devmode)
 
     def test_pkgconfig_devmode_revision_valid_fallback_asterisk_var(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'some-mode'
 
         registry = RelengRegistry()
@@ -114,7 +114,7 @@ class TestPkgConfigsDevmode(TestPkgConfigsBase):
         self.assertFalse(pkg.devmode)
 
     def test_pkgconfig_devmode_revision_valid_fallback_version(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'custom4'
 
         registry = RelengRegistry()

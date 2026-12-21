@@ -21,7 +21,7 @@ class TestEngineScriptEnv(RelengToolTestCase):
         # using tox
         os.environ.clear()
 
-        self.opts = RelengEngineOptions()
+        self.opts = RelengEngineOptions.populate()
 
     def test_engine_scriptenv_env_jobs(self):
         self.opts.jobs = 24

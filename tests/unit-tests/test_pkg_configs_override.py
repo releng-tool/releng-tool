@@ -10,7 +10,7 @@ from tests.support.pkg_config_test import TestPkgConfigsBase
 class TestPkgConfigsOverride(TestPkgConfigsBase):
     def test_pkgconfig_override_configured(self):
         # provide an override for the package's revision
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.injected_kv = {
             'TEST_REVISION': 'overridden',
         }

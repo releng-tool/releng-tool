@@ -29,7 +29,7 @@ class TestPkgConfigsBase(RelengToolTestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.opts = RelengEngineOptions()
+        cls.opts = RelengEngineOptions.populate()
         cls.registry = RelengRegistry()
 
         assets_dir = fetch_unittest_assets_dir()

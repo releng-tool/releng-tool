@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from argparse import Namespace
+from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from releng_tool.defs import GBL_LSRCS
 from releng_tool.defs import GlobalAction
@@ -8,11 +11,14 @@ from releng_tool.defs import PkgAction
 from releng_tool.defs import UNSET_VALUES
 from releng_tool.util.ci_build_id import detect_build_id
 from releng_tool.util.cpu import calculate_usable_cores
+from releng_tool.util.env import env_flag
 from releng_tool.util.log import hint
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.string import normalize
 from releng_tool.util.version import str_to_version
+from typing import Any
+from typing import Self
 import contextlib
 import os
 import re
@@ -44,17 +50,12 @@ else:
     DEFAULT_SYSROOT_PREFIX = os.sep + 'usr'
 
 
+@dataclass
 class RelengEngineOptions:
     """
     engine options
 
     Configuration options to be passed into an engine instance.
-
-    Args:
-        args (optional): handle user-provided configuration options (argparse)
-            and apply them to respective attributes
-        forward_args (optional): handle arguments provided by the user which can
-            be forwarded to the releng-tool project's configuration
 
     Attributes:
         assets_dir: directory container for cache/download directories
@@ -118,137 +119,309 @@ class RelengEngineOptions:
         vsdevcmd: configuration for loading vsdevcmd environment variables
         vsdevcmd_products: vswhere products to search for
     """
-    def __init__(self, args=None, forward_args=None):
-        self.assets_dir = None
-        self.build_dir = None
-        self.build_id = None
-        self.build_variant = None
-        self.cache_dir = None
-        self.cache_ext_transform = None
-        self.conf_point = None
-        self.debug = False
-        self.debug_extended = False
-        self.default_cargo_target = None
-        self.default_cmake_build_type = None
-        self.default_dev_ignore_cache = None
-        self.default_internal_pkgs = False
-        self.default_meson_build_type = None
-        self.default_pkg_dir = None
-        self.default_xmake_build_type = None
-        self.delay_start = None
-        self.devmode = None
-        self.dl_dir = None
-        self.environment = {}
-        self.extern_pkg_dirs = []
-        self.extract_override = None
-        self.ff_devmode = None
-        self.ff_local_srcs = None
-        self.force = False
-        self.forward_args = forward_args
-        self.gbl_action = None
-        self.host_dir = None
-        self.images_dir = None
-        self.injected_kv = {}
-        self.jobs = 1
-        self.jobsconf = 0
-        self.license_dir = None
-        self.license_header = None
-        self.lint_max_version = None
-        self.local_srcs = {}
-        self.network_isolation = False
-        self.no_color_out = False
-        self.only_mirror = False
-        self.out_dir = None
-        self.pkg_action = None
-        self.prerequisites = []
-        self.profiles = []
-        self.quirks = []
-        self.release = False
-        self.revisions = None
-        self.root_dir = None
-        self.sbom_format = []
-        self.spdx = {}
-        self.staging_dir = None
-        self.symbols_dir = None
-        self.sysroot_prefix = DEFAULT_SYSROOT_PREFIX
-        self.target_action = None
-        self.target_action_input = None
-        self.target_dir = None
-        self.url_mirror = None
-        self.urlopen_context = None
-        self.verbose = False
-        self.vsdevcmd = None
-        self.vsdevcmd_products = None
 
-        # default have an empty license/exception entries, until SPDX data
-        # is loaded into the options
-        self.spdx['exceptions'] = {}
-        self.spdx['licenses'] = {}
+    assets_dir: Any
+    build_dir: Any
+    build_id: Any
+    build_variant: Any
+    cache_dir: Any
+    cache_ext_transform: Any
+    conf_point: Any
+    debug: bool
+    debug_extended: bool
+    default_cargo_target: Any
+    default_cmake_build_type: Any
+    default_dev_ignore_cache: Any
+    default_internal_pkgs: bool
+    default_meson_build_type: Any
+    default_pkg_dir: Any
+    default_xmake_build_type: Any
+    delay_start: Any
+    devmode: Any
+    dl_dir: Any
+    environment: dict[str, str]
+    extern_pkg_dirs: list[str]
+    extract_override: Any
+    ff_devmode: Any
+    ff_local_srcs: Any
+    force: bool
+    forward_args: Sequence[str] | None
+    gbl_action: Any
+    host_dir: Any
+    images_dir: Any
+    injected_kv: dict[str, str]
+    jobs: int
+    jobsconf: int
+    license_dir: Any
+    license_header: Any
+    lint_max_version: Any
+    local_srcs: dict[str, str | None]
+    network_isolation: bool
+    no_color_out: bool
+    only_mirror: bool
+    out_dir: Any
+    pkg_action: Any
+    prerequisites: list[str]
+    profiles: list[str]
+    quirks: list[str]
+    release: bool
+    revisions: Any
+    root_dir: Any
+    sbom_format: list[str]
+    spdx: dict[str, dict[str, dict[str, Any]]]
+    staging_dir: Any
+    symbols_dir: Any
+    sysroot_prefix: str
+    target_action: Any
+    target_action_input: Any
+    target_dir: Any
+    url_mirror: Any
+    urlopen_context: Any
+    verbose: bool
+    vsdevcmd: Any
+    vsdevcmd_products: Any
 
-        if args:
-            self._handle_arguments(args)
-        self._handle_environment_opts()
-        self._finalize_options()
-
-    def _handle_arguments(self, args):
+    @classmethod
+    def populate(
+        cls,
+        args: Namespace | None = None,
+        forward_args: Sequence[str] | None = None,
+    ) -> Self:
         """
-        handle argparse-processed arguments to populate engine options
-
-        Accepts the result of an argparse's parsed arguments and updates
-        engine options with respective argument options.
+        populate options from provided arguments
 
         Args:
-            args: the arguments
+            args: handle user-provided configuration options (argparse) and
+                apply them to respective attributes
+            forward_args: handle arguments provided by the user which can be
+                forwarded to the releng-tool project's configuration
         """
-        if args.assets_dir:
-            self.assets_dir = os.path.abspath(args.assets_dir)
-        if args.cache_dir:
-            self.cache_dir = os.path.abspath(args.cache_dir)
-        if args.dl_dir:
-            self.dl_dir = os.path.abspath(args.dl_dir)
-        if args.images_dir:
-            self.images_dir = os.path.abspath(args.images_dir)
-        if args.out_dir:
-            self.out_dir = os.path.abspath(args.out_dir)
-        elif args.output_dir:
-            self.out_dir = os.path.abspath(args.output_dir)
-        if args.root_dir:
-            self.root_dir = os.path.abspath(args.root_dir)
 
-        self.build_id = args.build_id
-        self.build_variant = args.build_variant
-        self.conf_point = args.config
-        self.debug = args.debug
-        self.debug_extended = args.debug_extended
-        self.force = args.force
-        self.jobs = self.jobsconf = (args.jobs or 0)
-        self.no_color_out = args.nocolorout
-        self.only_mirror = args.only_mirror
-        self.release = args.release
-        self.verbose = args.verbose
+        env = os.environ
+        join = os.path.join
 
-        if args.development:
-            self.devmode = args.development
-        if args.injected_kv:
-            self.injected_kv = args.injected_kv
-        if args.sbom_format:
-            self.sbom_format = args.sbom_format
+        # root directory
+        if args and args.root_dir:
+            root_dir = os.path.abspath(args.root_dir)
+        else:
+            root_dir = os.getcwd()
 
-        # add any new profile entries
-        if args.profile:
-            for entry in args.profile:
-                for subentry in re.split(',|;', entry):
-                    profile = normalize(subentry)
-                    if profile not in self.profiles:
-                        self.profiles.append(profile)
+        project_folder = os.path.basename(root_dir)
 
-        # add any new quirks
-        if args.quirk:
-            for entry in args.quirk:
-                quirk = entry.strip()
-                if quirk not in self.quirks:
-                    self.quirks.append(quirk)
+        # assets directory
+        if args and args.assets_dir is not None:
+            assets_dir = args.assets_dir or None
+        else:
+            assets_dir = env.get('RELENG_ASSETS_DIR') or None
+            if assets_dir:
+                verbose('configured asset directory from environment')
 
+            if not assets_dir:
+                cdir = env.get('RELENG_GLOBAL_ASSETS_CONTAINER_DIR') or None
+                if cdir:
+                    assets_dir = join(cdir, project_folder)
+
+                    hinted_path = Path(assets_dir).as_posix()
+                    hint(f'using user-defined assets container: {hinted_path}')
+
+        if assets_dir:
+            assets_dir = os.path.abspath(assets_dir)
+
+        # output directory
+        images_base_dir = None
+
+        if args and args.out_dir is not None:
+            out_dir = args.out_dir or None
+        elif args and args.output_dir is not None:
+            out_dir = args.output_dir or None
+        else:
+            out_dir = env.get('RELENG_OUTPUT_DIR') or None
+            if out_dir:
+                verbose('configured output directory from environment')
+
+            if not out_dir:
+                cdir = env.get('RELENG_GLOBAL_OUTPUT_CONTAINER_DIR') or None
+                if cdir:
+                    out_dir = join(cdir, project_folder)
+
+                    hinted_path = Path(out_dir).as_posix()
+                    hint(f'using user-defined output container: {hinted_path}')
+
+                    # users may opt-out of placing generates images in an
+                    # output container path, allowing build effort to be
+                    # done in a container area but allow generates images to
+                    # be local
+                    if env.get('RELENG_GLOBAL_OUTPUT_CONTAINER_NO_IMAGES'):
+                        images_base_dir = join(root_dir, DEFAULT_OUTPUT_DIR)
+                        verbose(
+                            'ignoring user-defined output container for images')
+                    else:
+                        images_base_dir = os.path.abspath(out_dir)
+
+        if out_dir:
+            out_dir = os.path.abspath(out_dir)
+        else:
+            out_dir = join(root_dir, DEFAULT_OUTPUT_DIR)
+
+        # build directory
+        build_dir = join(out_dir, DEFAULT_BUILD_DIR)
+
+        # build identifier
+        build_id = None
+
+        if args and args.build_id is not None:
+            build_id = args.build_id or None
+        else:
+            raw_build_key, raw_build_id = detect_build_id()
+            if raw_build_key and raw_build_id:
+                try:
+                    bid = int(raw_build_id)
+                    if bid >= 0:
+                        verbose('configured build identifier from environment')
+                        build_id = bid
+                    else:
+                        warn(f'ignoring out-of-range {raw_build_key}: {bid}')
+                except ValueError:
+                    warn(f'ignoring invalid {raw_build_key}: {raw_build_id}')
+
+        # build variant
+        build_variant = None
+
+        if args and args.build_variant is not None:
+            build_variant = args.build_variant or None
+        else:
+            build_variant = os.environ.get('RELENG_BUILD_VARIANT') or None
+            if build_variant:
+                verbose('configured build variant from environment')
+
+        # cache cache_dir
+        if args and args.cache_dir is not None:
+            cache_dir = args.cache_dir or None
+        else:
+            cache_dir = env.get('RELENG_CACHE_DIR') or None
+            if cache_dir:
+                verbose('configured cache directory from environment')
+
+        if not cache_dir and assets_dir:
+            cache_dir = join(assets_dir, DEFAULT_CACHE_DIR)
+
+        if cache_dir:
+            cache_dir = os.path.abspath(cache_dir)
+        else:
+            cache_dir = join(root_dir, DEFAULT_CACHE_DIR)
+
+        # configuration point (releng-tool.rt)
+        conf_point = (args and args.config) or None
+
+        # debugging flag
+        debug_flag = bool(args and args.debug)
+
+        # debugging (extended) flag
+        debug_extended = bool(args and args.debug_extended)
+
+        # default package directory
+        default_pkg_dir = join(root_dir, DEFAULT_PKG_DIR)
+
+        # check if a user has configured a delayed start via environment
+        delay_start = env_flag('RELENG_DELAYED_START')
+
+        # development mode
+        devmode = (args and args.development) or None
+
+        # download directory
+        if args and args.dl_dir is not None:
+            dl_dir = args.dl_dir or None
+        else:
+            dl_dir = env.get('RELENG_DL_DIR') or None
+            if dl_dir:
+                verbose('configured download directory from environment')
+
+        if not dl_dir and assets_dir:
+            dl_dir = join(assets_dir, DEFAULT_DL_DIR)
+
+        if dl_dir:
+            dl_dir = os.path.abspath(dl_dir)
+        else:
+            dl_dir = join(root_dir, DEFAULT_DL_DIR)
+
+        # file flags
+        ff_devmode = join(root_dir, FF_PREFIX + FF_DEVMODE_NAME)
+        ff_local_srcs = join(root_dir, FF_PREFIX + FF_LOCALSRCS_NAME)
+
+        # force mode
+        force = bool(args and args.force)
+
+        # host directory
+        host_dir = join(out_dir, DEFAULT_HOST_DIR)
+
+        # images directory
+        if args and args.images_dir is not None:
+            images_dir = args.images_dir or None
+        else:
+            images_dir = env.get('RELENG_IMAGES_DIR') or None
+            if images_dir:
+                verbose('configured images directory from environment')
+
+        if images_dir:
+            images_dir = os.path.abspath(images_dir)
+        elif images_base_dir:
+            images_dir = join(images_base_dir, DEFAULT_IMAGES_DIR)
+        else:
+            images_dir = join(out_dir, DEFAULT_IMAGES_DIR)
+
+        # injected key-value configurations
+        injected_kv = (args and args.injected_kv) or {}
+
+        # jobs (configuration)
+        jobsconf = (args and args.jobs) or 0
+
+        if not jobsconf and 'RELENG_PARALLEL_LEVEL' in os.environ:
+            raw_jobs = os.environ.get('RELENG_PARALLEL_LEVEL')
+            if raw_jobs:
+                with contextlib.suppress(ValueError):
+                    jobsconf = int(raw_jobs)
+
+                if jobsconf:
+                    verbose('configured job count from environment')
+
+        # jobs (applied)
+        jobs = jobsconf
+
+        ## provided fixed job count with auto-configuration (value: 0)
+        ##
+        ## The option ``jobsconf`` defines the number of jobs the user wants
+        ## to use for the process. When providing this information to tools, a
+        ## value of zero allows a tool to configure its own automatic parallel
+        ## processing. In some scenarios, a tool may not provide the ability to
+        ## automatically determine job count to use. For these cases, the value
+        ## ``jobs`` can be used which either be a value matching ``jobsconf``
+        ## if non-zero, or the value will be a non-zero value matching the CPU
+        ## count of the running system.
+        if jobs < 1:
+            jobs = calculate_usable_cores()
+
+        ## if a negative jobs configuration was provided, use this value to
+        ## subtract this many jobs for the detected job count
+        if jobsconf < 0:
+            jobs = max(jobs + jobsconf, 1)
+
+        # license directory
+        license_dir = join(out_dir, DEFAULT_LICENSE_DIR)
+
+        # lint maximum version
+        lint_max_version = None
+
+        rlmv = os.environ.get('RELENG_LINT_MAX_VERSION')
+        if rlmv:
+            try:
+                lint_max_version = str_to_version(rlmv)
+                if lint_max_version:
+                    verbose('configured maximum lint version from environment')
+            except ValueError:
+                warn(f'ignoring invalid RELENG_LINT_MAX_VERSION: {rlmv}')
+
+        # local sources mode
+        #
         # cycle through the provided local source arguments to configure
         # global and package-specific local sources modes; we use the `:`/`@`
         # character to indicate module-specific paths, which if the trailing
@@ -257,7 +430,9 @@ class RelengEngineOptions:
         # which is a special indication to activate for local sources mode,
         # but we are targeting "default" paths found in the folder/container
         # of the configured root path (the "original" local sources mode)
-        if args.local_sources:
+        local_srcs = {}
+
+        if args and args.local_sources:
             for local_src_ref in args.local_sources:
                 module = GBL_LSRCS
                 path = local_src_ref
@@ -297,24 +472,72 @@ class RelengEngineOptions:
                     .removeprefix(f'{DEFAULT_PKG_DIR}/') \
                     .removesuffix('/')
 
-                self.local_srcs[module] = path or None
+                local_srcs[module] = path or None
 
-        if args.action:
+        # no color mode
+        no_color_out = bool(args and args.nocolorout)
+
+        # only mirror mode
+        only_mirror = bool(args and args.only_mirror)
+
+        # profiles
+        profiles = []
+
+        if args and args.profile:
+            for entry in args.profile:
+                for subentry in re.split(',|;', entry):
+                    profile = normalize(subentry)
+                    if profile and profile not in profiles:
+                        profiles.append(profile)
+
+        # quirks
+        quirks = []
+
+        if args and args.quirk:
+            for entry in args.quirk:
+                quirk = entry.strip()
+                if quirk and quirk not in quirks:
+                    quirks.append(quirk)
+
+        # release mode
+        release = bool(args and args.release)
+
+        # sbom format
+        sbom_format = (args and args.sbom_format) or []
+
+        # staging directory
+        staging_dir = join(out_dir, DEFAULT_STAGING_DIR)
+
+        # symbols directory
+        symbols_dir = join(out_dir, DEFAULT_SYMBOLS_DIR)
+
+        # target directory
+        target_dir = join(out_dir, DEFAULT_TARGET_DIR)
+
+        # verbose mode
+        verbose_flag = bool(args and args.verbose)
+
+        # actions
+        gbl_action = None
+        pkg_action = None
+        target_action = None
+        target_action_input = None
+
+        if args and args.action:
             action_val = args.action.lower().replace('-', '_')
             if action_val in GlobalAction:
-                self.gbl_action = action_val
+                gbl_action = action_val
             else:
-                target_action = None
+                # assume target action is a provided package, unless we
+                # find out below we are performing a package action
+                target_action = args.action
 
                 for subaction_val in PkgAction:
                     if action_val.endswith('_' + subaction_val):
-                        self.pkg_action = subaction_val
+                        pkg_action = subaction_val
                         idx = action_val.rindex(subaction_val) - 1
                         target_action = args.action[:idx]
                         break
-
-                if not self.pkg_action:
-                    target_action = args.action
 
                 # if a provided action starts with a "package/" prefix
                 # (a result of shell completion of users looking for a
@@ -326,184 +549,75 @@ class RelengEngineOptions:
                     .removeprefix(f'{DEFAULT_PKG_DIR}/') \
                     .removesuffix('/')
 
-                self.target_action = target_action
-
             # if an action that takes input, populate the input from the
             # detected action input; or, if set, fallback to the forwarded
             # arguments
-            if GlobalAction.takes_input(self.gbl_action) or \
-                    PkgAction.takes_input(self.pkg_action):
+            if GlobalAction.takes_input(gbl_action) or \
+                    PkgAction.takes_input(pkg_action):
                 if args.action_input:
-                    self.target_action_input = args.action_input
-                elif self.forward_args:
-                    self.target_action_input = self.forward_args
+                    target_action_input = args.action_input
+                elif forward_args:
+                    target_action_input = forward_args
 
-    def _handle_environment_opts(self):
-        """
-        handle environment variables to populate engine options
-
-        Configure various options which support assignment from an
-        environment variable.
-        """
-
-        if not self.assets_dir:
-            self.assets_dir = os.environ.get('RELENG_ASSETS_DIR')
-            if self.assets_dir:
-                verbose('configured asset directory from environment')
-        if not self.build_id:
-            raw_build_key, raw_build_id = detect_build_id()
-            if raw_build_key and raw_build_id:
-                try:
-                    bid = int(raw_build_id)
-                    if bid >= 0:
-                        verbose('configured build identifier from environment')
-                        self.build_id = bid
-                    else:
-                        warn(f'ignoring out-of-range {raw_build_key}: {bid}')
-                except ValueError:
-                    warn(f'ignoring invalid {raw_build_key}: {raw_build_id}')
-        if not self.build_variant:
-            self.build_variant = os.environ.get('RELENG_BUILD_VARIANT')
-            if self.build_variant:
-                verbose('configured build variant from environment')
-        if not self.cache_dir:
-            self.cache_dir = os.environ.get('RELENG_CACHE_DIR')
-            if self.cache_dir:
-                verbose('configured cache directory from environment')
-        if not self.dl_dir:
-            self.dl_dir = os.environ.get('RELENG_DL_DIR')
-            if self.dl_dir:
-                verbose('configured download directory from environment')
-        if not self.images_dir:
-            self.images_dir = os.environ.get('RELENG_IMAGES_DIR')
-            if self.images_dir:
-                verbose('configured images directory from environment')
-        if not self.out_dir:
-            self.out_dir = os.environ.get('RELENG_OUTPUT_DIR')
-            if self.out_dir:
-                verbose('configured output directory from environment')
-
-        if not self.jobs and 'RELENG_PARALLEL_LEVEL' in os.environ:
-            with contextlib.suppress(ValueError):
-                self.jobs = self.jobsconf = \
-                    int(os.environ.get('RELENG_PARALLEL_LEVEL'))
-                if self.jobs:
-                    verbose('configured job count from environment')
-
-        rlmv = os.environ.get('RELENG_LINT_MAX_VERSION')
-        if rlmv:
-            try:
-                self.lint_max_version = str_to_version(rlmv)
-                if self.lint_max_version:
-                    verbose('configured maximum lint version from environment')
-            except ValueError:
-                warn(f'ignoring invalid RELENG_LINT_MAX_VERSION: {rlmv}')
-
-    def _finalize_options(self):
-        """
-        finalize all engine options for use
-
-        Ensures all options are properly configured to expected values to ensure
-        default values are set which may depend on other currently provided
-        options.
-        """
-        if not self.root_dir:
-            self.root_dir = os.getcwd()
-
-        env = os.environ
-        join = os.path.join
-        root = self.root_dir
-
-        # asset container
-        if not self.assets_dir:
-            container_dir = env.get('RELENG_GLOBAL_ASSETS_CONTAINER_DIR')
-            if container_dir:
-                project_folder = os.path.basename(root)
-                self.assets_dir = join(container_dir, project_folder)
-
-                hinted_path = Path(self.assets_dir).as_posix()
-                hint(f'using user-defined assets container: {hinted_path}')
-
-        if self.assets_dir:
-            if not self.cache_dir:
-                self.cache_dir = join(self.assets_dir, DEFAULT_CACHE_DIR)
-            if not self.dl_dir:
-                self.dl_dir = join(self.assets_dir, DEFAULT_DL_DIR)
-
-        # special output directory override
-        images_base_dir = None
-
-        if not self.out_dir:
-            container_dir = env.get('RELENG_GLOBAL_OUTPUT_CONTAINER_DIR')
-            if container_dir:
-                project_folder = os.path.basename(root)
-                self.out_dir = join(container_dir, project_folder)
-
-                hinted_path = Path(self.out_dir).as_posix()
-                hint(f'using user-defined output container: {hinted_path}')
-
-                # users may opt-out of placing generates images in an output
-                # container path, allowing build effort to be done in a
-                # container area but allow generates images to be local
-                if env.get('RELENG_GLOBAL_OUTPUT_CONTAINER_NO_IMAGES'):
-                    verbose('ignoring user-defined output container for images')
-                else:
-                    images_base_dir = self.out_dir
-
-        # root container
-        if not self.cache_dir:
-            self.cache_dir = join(root, DEFAULT_CACHE_DIR)
-        if not self.default_pkg_dir:
-            self.default_pkg_dir = join(root, DEFAULT_PKG_DIR)
-        if not self.dl_dir:
-            self.dl_dir = join(root, DEFAULT_DL_DIR)
-        if not self.out_dir:
-            self.out_dir = join(root, DEFAULT_OUTPUT_DIR)
-        if not images_base_dir:
-            images_base_dir = join(root, DEFAULT_OUTPUT_DIR)
-
-        # output container
-        if not self.build_dir:
-            self.build_dir = join(self.out_dir, DEFAULT_BUILD_DIR)
-        if not self.host_dir:
-            self.host_dir = join(self.out_dir, DEFAULT_HOST_DIR)
-        if not self.images_dir:
-            self.images_dir = join(images_base_dir, DEFAULT_IMAGES_DIR)
-        if not self.license_dir:
-            self.license_dir = join(self.out_dir, DEFAULT_LICENSE_DIR)
-        if not self.staging_dir:
-            self.staging_dir = join(self.out_dir, DEFAULT_STAGING_DIR)
-        if not self.symbols_dir:
-            self.symbols_dir = join(self.out_dir, DEFAULT_SYMBOLS_DIR)
-        if not self.target_dir:
-            self.target_dir = join(self.out_dir, DEFAULT_TARGET_DIR)
-
-        # files
-        if not self.ff_devmode:
-            self.ff_devmode = join(root, FF_PREFIX + FF_DEVMODE_NAME)
-        if not self.ff_local_srcs:
-            self.ff_local_srcs = join(root, FF_PREFIX + FF_LOCALSRCS_NAME)
-
-        # provided fixed job count with auto-configuration (value: 0)
-        #
-        # The option ``jobsconf`` defines the number of jobs the user wants to
-        # use for the process. When providing this information to tools, a value
-        # of zero allows a tool to configure its own automatic parallel
-        # processing. In some scenarios, a tool may not provide the ability to
-        # automatically determine job count to use. For these cases, the value
-        # ``jobs`` can be used which either be a value matching ``jobsconf`` if
-        # non-zero, or the value will be a non-zero value matching the CPU count
-        # of the running system.
-        if self.jobs < 1:
-            self.jobs = calculate_usable_cores()
-
-        # if a negative jobs configuration was provided, use this value to
-        # subtract this many jobs for the detected job count
-        if self.jobsconf < 0:
-            self.jobs = max(self.jobs + self.jobsconf, 1)
-
-        # check if a user has configured a delayed start via environment
-        if self.delay_start is None:
-            delayed_start_value = env.get('RELENG_DELAYED_START')
-            if delayed_start_value:
-                self.delay_start = True
+        return cls(
+            assets_dir=assets_dir,
+            build_dir=build_dir,
+            build_id=build_id,
+            build_variant=build_variant,
+            cache_dir=cache_dir,
+            cache_ext_transform=None,
+            conf_point=conf_point,
+            debug=debug_flag,
+            debug_extended=debug_extended,
+            default_cargo_target=None,
+            default_cmake_build_type=None,
+            default_dev_ignore_cache=None,
+            default_internal_pkgs=False,
+            default_meson_build_type=None,
+            default_pkg_dir=default_pkg_dir,
+            default_xmake_build_type=None,
+            delay_start=delay_start,
+            devmode=devmode,
+            dl_dir=dl_dir,
+            environment={},
+            extern_pkg_dirs=[],
+            extract_override=None,
+            ff_devmode=ff_devmode,
+            ff_local_srcs=ff_local_srcs,
+            force=force,
+            forward_args=forward_args,
+            gbl_action=gbl_action,
+            host_dir=host_dir,
+            images_dir=images_dir,
+            injected_kv=injected_kv,
+            jobs=jobs,
+            jobsconf=jobsconf,
+            license_dir=license_dir,
+            license_header=None,
+            lint_max_version=lint_max_version,
+            local_srcs=local_srcs,
+            network_isolation=False,
+            no_color_out=no_color_out,
+            only_mirror=only_mirror,
+            out_dir=out_dir,
+            pkg_action=pkg_action,
+            prerequisites=[],
+            profiles=profiles,
+            quirks=quirks,
+            release=release,
+            revisions=None,
+            root_dir=root_dir,
+            sbom_format=sbom_format,
+            spdx={},
+            staging_dir=staging_dir,
+            symbols_dir=symbols_dir,
+            sysroot_prefix=DEFAULT_SYSROOT_PREFIX,
+            target_action=target_action,
+            target_action_input=target_action_input,
+            target_dir=target_dir,
+            url_mirror=None,
+            urlopen_context=None,
+            verbose=verbose_flag,
+            vsdevcmd=None,
+            vsdevcmd_products=None,
+        )

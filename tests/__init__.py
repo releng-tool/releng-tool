@@ -172,7 +172,7 @@ def prepare_testenv(config=None, template=None, args=None):
             setattr(test_args, k, v)
 
         # prepare engine options and build an engine instance
-        opts = RelengEngineOptions(args=test_args, forward_args=args)
+        opts = RelengEngineOptions.populate(args=test_args, forward_args=args)
         engine = RelengEngine(opts)
 
         yield engine

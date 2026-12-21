@@ -14,7 +14,7 @@ from tests.support.pkg_config_test import TestPkgConfigsBase
 
 class TestPkgConfigsVcsType(TestPkgConfigsBase):
     def test_pkgconfig_vcs_type_devmode_override(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         opts.devmode = 'override'
 
         registry = RelengRegistry()

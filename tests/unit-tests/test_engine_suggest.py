@@ -9,7 +9,7 @@ from tests import RelengToolTestCase
 
 class TestEngineSuggest(RelengToolTestCase):
     def setUp(self):
-        self.opts = RelengEngineOptions()
+        self.opts = RelengEngineOptions.populate()
 
     def test_engine_suggest_action_multiple(self):
         def pkg_finder(opts):  # noqa: ARG001

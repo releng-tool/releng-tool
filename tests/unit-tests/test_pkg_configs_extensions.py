@@ -41,7 +41,7 @@ class TestPkgConfigsExtensions(TestPkgConfigsBase):
         self.assertIsNone(pkg.extract_type)
 
     def test_pkgconfig_extract_type_registered(self):
-        opts = RelengEngineOptions()
+        opts = RelengEngineOptions.populate()
         registry = RelengRegistry()
         manager = RelengPackageManager(opts, registry)
 
