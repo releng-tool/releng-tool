@@ -966,6 +966,16 @@ explicit url vcs-type with files is deprecated: {}
         pkg_hash_relaxed = opts.devmode and pkg_devmode and \
             (pkg_is_internal or pkg_devmode_skip_ic)
 
+        # if this package has a development mode variant, check if see if
+        # there is an alternative hash file for this revision; if so, use it
+        # over the default one
+        pkg_hash_file = os.path.join(pkg_def_dir, name + '.hash')
+        if pkg_devmode:
+            devfix = re.sub('\\W', '_', pkg_revision)
+            alt_hash_file = f'{pkg_hash_file}-{devfix}'
+            if os.path.isfile(alt_hash_file):
+                pkg_hash_file = alt_hash_file
+
         # (commons)
         pkg = RelengPackage(name, pkg_version)
         pkg.asc_file = Path(pkg_def_dir) / f'{name}.asc'
@@ -989,7 +999,7 @@ explicit url vcs-type with files is deprecated: {}
         pkg.git_refspecs = pkg_git_refspecs
         pkg.git_submodules = pkg_git_submodules
         pkg.git_verify_revision = pkg_git_verify_revision
-        pkg.hash_file = os.path.join(pkg_def_dir, name + '.hash')
+        pkg.hash_file = pkg_hash_file
         pkg.hash_relaxed = pkg_hash_relaxed
         pkg.host_provides = pkg_host_provides
         pkg.ignore_patches = pkg_ignore_patches
@@ -1007,15 +1017,6 @@ explicit url vcs-type with files is deprecated: {}
         pkg.strip_count = pkg_strip_count
         pkg.type = pkg_type
         pkg.vcs_type = pkg_vcs_type
-
-        # if this package has a development mode variant, check if see if
-        # there is an alternative hash file for this revision; if so, use it
-        # over the default one
-        if pkg.devmode:
-            devfix = re.sub('\\W', '_', pkg_revision)
-            alt_hash_file = f'{pkg.hash_file}-{devfix}'
-            if os.path.isfile(alt_hash_file):
-                pkg.hash_file = alt_hash_file
 
         self._apply_postinit_options(pkg)
 
