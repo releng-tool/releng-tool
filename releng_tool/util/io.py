@@ -116,7 +116,9 @@ def interpret_stem_extension(basename):
     return stem, ext
 
 
-def prepare_arguments(args):
+def prepare_arguments(
+    args: dict[str, object],
+) -> list[str]:
     """
     prepares arguments from a dictionary
 
@@ -139,14 +141,17 @@ def prepare_arguments(args):
             if val is None:
                 continue
 
-            final.append(key)
+            final.append(f'{key}')
             if val:
-                final.append(val)
+                final.append(f'{val}')
 
     return final
 
 
-def prepare_definitions(defs, prefix=None):
+def prepare_definitions(
+    defs: dict[str, object],
+    prefix: str | None = None,
+) -> list[str]:
     """
     prepares definitions from a dictionary
 
