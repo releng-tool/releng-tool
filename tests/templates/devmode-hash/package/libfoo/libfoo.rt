@@ -1,0 +1,2 @@
+LIBFOO_DEVMODE_REVISION = 'canary'
+LIBFOO_SITE = 'file://$PKG_DEFDIR/libfoo-srcs.tar'
