@@ -2,8 +2,8 @@
 # Copyright releng-tool
 
 from releng_tool.util.env import env_value
-from releng_tool.util.env import extend_script_env
 from releng_tool.util.env import env_wrap
+from releng_tool.util.env import extend_script_env
 from tests import RelengToolTestCase
 import os
 import types
