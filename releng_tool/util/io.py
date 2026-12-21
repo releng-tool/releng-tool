@@ -49,6 +49,7 @@ def cmd_arg_to_str(arg):
 
     return quote(arg)
 
+
 def cmd_args_to_str(args):
     """
     convert an argument list to a platform escaped string
