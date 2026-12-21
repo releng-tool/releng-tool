@@ -58,8 +58,8 @@ def extract(opts):
         # if the user defines a tool override for this extension type, use
         # whatever the user wants to use (passing the file and directory to
         # extract to)
-        extract_override = getattr(opts, '_extract_override', None)
-        if extract_override and cache_ext in extract_override:
+        extract_override = getattr(opts, '_extract_override', None) or {}
+        if cache_ext in extract_override:
             is_extractable = True
 
             tool_cmd = extract_override[cache_ext].format(

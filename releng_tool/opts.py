@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from argparse import Namespace
+from collections.abc import Callable
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,6 +23,7 @@ from typing import Self
 import contextlib
 import os
 import re
+import ssl
 import sys
 
 # default directory/file paths
@@ -122,64 +124,64 @@ class RelengEngineOptions:
 
     assets_dir: Any
     build_dir: Any
-    build_id: Any
-    build_variant: Any
+    build_id: int | None
+    build_variant: str | None
     cache_dir: Any
-    cache_ext_transform: Any
+    cache_ext_transform: Callable[[str], str | None] | None
     conf_point: Any
     debug: bool
     debug_extended: bool
-    default_cargo_target: Any
-    default_cmake_build_type: Any
-    default_dev_ignore_cache: Any
+    default_cargo_target: str | None
+    default_cmake_build_type: str | None
+    default_dev_ignore_cache: bool | None
     default_internal_pkgs: bool
-    default_meson_build_type: Any
+    default_meson_build_type: str | None
     default_pkg_dir: Any
-    default_xmake_build_type: Any
-    delay_start: Any
+    default_xmake_build_type: str | None
+    delay_start: bool
     devmode: Any
     dl_dir: Any
     environment: dict[str, str]
     extern_pkg_dirs: list[str]
-    extract_override: Any
+    extract_override: dict[str, str]
     ff_devmode: Any
     ff_local_srcs: Any
     force: bool
     forward_args: Sequence[str] | None
-    gbl_action: Any
+    gbl_action: GlobalAction | None
     host_dir: Any
     images_dir: Any
     injected_kv: dict[str, str]
     jobs: int
     jobsconf: int
     license_dir: Any
-    license_header: Any
-    lint_max_version: Any
+    license_header: str | None
+    lint_max_version: list[int] | None
     local_srcs: dict[str, str | None]
     network_isolation: bool
     no_color_out: bool
     only_mirror: bool
     out_dir: Any
-    pkg_action: Any
+    pkg_action: PkgAction | None
     prerequisites: list[str]
     profiles: list[str]
     quirks: list[str]
     release: bool
-    revisions: Any
+    revisions: dict[str, str] | None
     root_dir: Any
     sbom_format: list[str]
     spdx: dict[str, dict[str, dict[str, Any]]]
     staging_dir: Any
     symbols_dir: Any
     sysroot_prefix: str
-    target_action: Any
+    target_action: str | None
     target_action_input: Any
     target_dir: Any
-    url_mirror: Any
-    urlopen_context: Any
+    url_mirror: str | None
+    urlopen_context: ssl.SSLContext | None
     verbose: bool
-    vsdevcmd: Any
-    vsdevcmd_products: Any
+    vsdevcmd: bool | str | None
+    vsdevcmd_products: str | None
 
     @classmethod
     def populate(
@@ -581,7 +583,7 @@ class RelengEngineOptions:
             dl_dir=dl_dir,
             environment={},
             extern_pkg_dirs=[],
-            extract_override=None,
+            extract_override={},
             ff_devmode=ff_devmode,
             ff_local_srcs=ff_local_srcs,
             force=force,
