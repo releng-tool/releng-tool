@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from dataclasses import fields
 from releng_tool.defs import PackageType
 from releng_tool.defs import PythonSetupType
 from releng_tool.defs import VcsType
@@ -16,7 +17,12 @@ PFX = 'releng_tool.prerequisites'
 
 class TestPrerequisites(RelengToolTestCase):
     def setUp(self):
-        self.pkg = RelengPackage('test', '1.0')
+        self.pkg = RelengPackage(
+            **{f.name: None for f in fields(RelengPackage)} | {
+                'name': 'test',
+                'version': '1.0',
+            },
+        )
 
     def test_prerequisites_exclude(self):
         prerequisites = RelengPrerequisites([], ['misc-command'])

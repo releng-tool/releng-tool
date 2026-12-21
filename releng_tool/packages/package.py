@@ -1,32 +1,46 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from dataclasses import dataclass
 from pathlib import Path
 from releng_tool.apimode import API_STATE
 from releng_tool.defs import PackageInstallType
+from releng_tool.defs import PackageType
+from releng_tool.defs import PythonSetupType
 from releng_tool.defs import VcsType
 from releng_tool.tool.git import GIT
 from releng_tool.tool.hg import HG
+from typing import Any
 
 
+@dataclass(eq=False)
 class RelengPackage:
     """
     a releng package
 
     A package tracks the name, options and dependencies of the package.
 
-    Args:
-        name: the name of the package
-        version: the version of the package
-
     Attributes:
         asc_file: file containing ascii-armored data to validate this package
+        autotools_autoreconf: flag to invoke autoreconf
+        build_defs: package-type build definitions
         build_dir: directory for a package's buildable content
+        build_env: package-type build environment overrides
+        build_opts: package-type build option overrides
         build_output_dir: build output directory for the package process
         build_subdir: override for a package's buildable content (if applicable)
         build_tree: the build tree directory for a package
         cache_dir: cache directory for the package (if applicable)
         cache_file: cache file for the package (if applicable)
+        cargo_depargs: generated patch arguments for detected dependencies
+        cargo_name: name of the cargo package
+        cargo_noinstall: flag to disable the install stage for a cargo project
+        cargo_target: cargo target to use
+        cmake_build_type: cmake build type to use
+        cmake_noinstall: flag to disable the install stage for a cmake project
+        conf_defs: package-type configuration definitions
+        conf_env: package-type configuration environment overrides
+        conf_opts: package-type configuration option overrides
         def_dir: directory for the package definition
         def_file: package definition script (if applicable)
         deps: list of dependencies for this package
@@ -49,12 +63,19 @@ class RelengPackage:
         hash_relaxed: whether hash checks can be relaxed
         host_provides: host tools the package will provide
         ignore_patches: whether to ignore patches
+        install_defs: package-type installation definitions
+        install_env: package-type installation environment overrides
+        install_opts: package-type installation option overrides
         install_type: install container for the package (target, staged, etc.)
         is_internal: whether or not this package is an project internal package
         license: license(s) of the package
         license_files: list of files in sources holding license information
         local_srcs: whether this package is acquired locally
+        make_configure: executable to invoke for configuration state
+        make_noinstall: flag to disable the install stage for a make project
         max_jobs: maximum job count for this specific package
+        meson_build_type: meson build type to use
+        meson_noinstall: flag to disable the install stage for a meson project
         name: name of the package
         network_isolation: enforce network isolation on non-fetch stages
         no_extraction: whether or not this package will extract
@@ -64,8 +85,15 @@ class RelengPackage:
         patch_subdir: override for a package's patch base (if applicable)
         preextract: whether this package will extract before any build phase
         prefix: system root prefix override (if applicable)
+        python_dist_path: output folder for dist
+        python_installer_interpreter: interpreter to use for installation
+        python_installer_launcher_kind: launcher kind to use for installation
+        python_installer_scheme: scheme to use for installation
+        python_interpreter: python interpreter to invoke stages with
+        python_setup_type: setup type to build/install with
         revision: revision to use to fetch from vcs (if applicable)
         revision_forced: flag that the revision was forced
+        scons_noinstall: flag to disable the install stage for a scons project
         site: site to acquire package assets
         strip_count: archive extraction strip count (if applicable)
         type: package type (script-based, cmake, etc.)
@@ -73,151 +101,107 @@ class RelengPackage:
         version: package version
         vsdevcmd: vsdevcmd configuration
         vsdevcmd_products: vsdevcmd products configuration
-        (package type - common)
-        build_defs: package-type build definitions
-        build_env: package-type build environment overrides
-        build_opts: package-type build option overrides
-        conf_defs: package-type configuration definitions
-        conf_env: package-type configuration environment overrides
-        conf_opts: package-type configuration option overrides
-        install_defs: package-type installation definitions
-        install_env: package-type installation environment overrides
-        install_opts: package-type installation option overrides
-        (package type - autotools)
-        autotools_autoreconf: flag to invoke autoreconf
-        (package type - cargo)
-        cargo_depargs: generated patch arguments for detected dependencies
-        cargo_name: name of the cargo package
-        cargo_noinstall: flag to disable the install stage for a cargo project
-        cargo_target: cargo target to use
-        (package type - cmake)
-        cmake_build_type: cmake build type to use
-        cmake_noinstall: flag to disable the install stage for a cmake project
-        (package type - make)
-        make_configure: executable to invoke for configuration state
-        make_noinstall: flag to disable the install stage for a make project
-        (package type - meson)
-        meson_build_type: meson build type to use
-        meson_noinstall: flag to disable the install stage for a meson project
-        (other - python)
-        python_dist_path: output folder for dist
-        python_installer_interpreter: interpreter to use for installation
-        python_installer_launcher_kind: launcher kind to use for installation
-        python_installer_scheme: scheme to use for installation
-        python_interpreter: python interpreter to invoke stages with
-        python_setup_type: setup type to build/install with
-        (package type - scons)
-        scons_noinstall: flag to disable the install stage for a scons project
-        (package type - waf)
         waf_noinstall: flag to disable the install stage for a waf project
-        (package type - xmake)
         xmake_build_type: xmake build type to use
         xmake_noinstall: flag to disable the install stage for a xmake project
     """
-    def __init__(self, name, version):
-        self.name = name
-        self.version = version
-        if version:
-            self.nv = f'{name}-{version}'
-        else:
-            self.nv = self.name
-        # (commons)
-        self.asc_file: Path | None = None
-        self.build_dir = None
-        self.build_output_dir = None
-        self.build_subdir = None
-        self.build_tree = None
-        self.cache_dir = None
-        self.cache_file = None
-        self.def_dir = None
-        self.def_file = None
-        self.deps = []
-        self.devmode = None
-        self.devmode_ignore_cache = None
-        self.devmode_patches = None
-        self.devmode_skip_ic = None
-        self.exclude_sbom = False
-        self.ext_modifiers = None
-        self.extract_type = None
-        self.fetch_opts = None
-        self.fixed_jobs = None
-        self.hash_file = None
-        self.hash_relaxed = None
-        self.host_provides = None
-        self.ignore_patches = None
-        self.install_type = None
-        self.is_internal = None
-        self.license = None
-        self.license_files = None
-        self.local_srcs = False
-        self.max_jobs = None
-        self.network_isolation = False
-        self.no_extraction = False
-        self.no_mirror = False
-        self.only_devmode = False
-        self.patch_subdir = None
-        self.preextract = None
-        self.prefix = None
-        self.revision = None
-        self.revision_forced = False
-        self.site = None
-        self.strip_count = None
-        self.type = None
-        self.vcs_type = None
-        self.vsdevcmd = None
-        self.vsdevcmd_products = None
-        # (package type - common)
-        self.build_defs = None
-        self.build_env = None
-        self.build_env_pkg = None
-        self.build_opts = None
-        self.conf_defs = None
-        self.conf_env = None
-        self.conf_env_pkg = None
-        self.conf_opts = None
-        self.install_defs = None
-        self.install_env = None
-        self.install_env_pkg = None
-        self.install_opts = None
-        # (package type - autotools)
-        self.autotools_autoreconf = None
-        # (package type - cargo)
-        self.cargo_depargs = []
-        self.cargo_name = None
-        self.cargo_noinstall = None
-        self.cargo_target = None
-        # (package type - cmake)
-        self.cmake_build_type = None
-        self.cmake_noinstall = None
-        # (package type - make)
-        self.make_configure = None
-        self.make_noinstall = None
-        # (package type - meson)
-        self.meson_build_type = None
-        self.meson_noinstall = None
-        # (other - git)
-        self.git_config = None
-        self.git_depth = None
-        self.git_object_format = None
-        self.git_refspecs = None
-        self.git_submodules = None
-        self.git_verify_revision = None
-        # (other - python)
-        self.python_dist_path = None
-        self.python_installer_interpreter = None
-        self.python_installer_launcher_kind = None
-        self.python_installer_scheme = None
-        self.python_interpreter = None
-        self.python_setup_type = None
-        # (package type - scons)
-        self.scons_noinstall = None
-        # (package type - waf)
-        self.waf_noinstall = None
-        # (package type - xmake)
-        self.xmake_build_type = None
-        self.xmake_noinstall = None
 
-    def __str__(self) -> str:
+    asc_file: Path
+    autotools_autoreconf: bool | None
+    build_defs: dict[str, str] | None
+    build_dir: str
+    build_env: dict[str, str] | None
+    build_env_pkg: dict[str, str] | None
+    build_opts: dict[str, str] | list[str] | None
+    build_output_dir: str
+    build_subdir: str | None
+    build_tree: str
+    cache_dir: str
+    cache_file: str
+    cargo_depargs: list[str]
+    cargo_name: str
+    cargo_noinstall: bool | None
+    cargo_target: str
+    cmake_build_type: str
+    cmake_noinstall: bool | None
+    conf_defs: dict[str, str] | None
+    conf_env: dict[str, str] | None
+    conf_env_pkg: dict[str, str] | None
+    conf_opts: dict[str, str] | list[str] | None
+    def_dir: str
+    def_file: Path
+    deps: list[str]
+    devmode: bool
+    devmode_ignore_cache: bool | None
+    devmode_patches: Any
+    devmode_skip_ic: bool | None
+    exclude_sbom: bool | None
+    ext_modifiers: dict[str, Any] | None
+    extract_type: str | None
+    fetch_opts: Any
+    fixed_jobs: int | None
+    git_config: dict[str, str] | None
+    git_depth: int | None
+    git_object_format: str | None
+    git_refspecs: list[str] | None
+    git_submodules: bool | None
+    git_verify_revision: bool | None
+    hash_file: str
+    hash_relaxed: bool
+    host_provides: set[str] | None
+    ignore_patches: Any
+    install_defs: dict[str, str] | None
+    install_env: dict[str, str] | None
+    install_env_pkg: dict[str, str] | None
+    install_opts: dict[str, str] | list[str] | None
+    install_type: PackageInstallType | None
+    is_internal: bool
+    license: str | list[str] | None
+    license_files: str | list[str] | None
+    local_srcs: bool
+    make_configure: str | None
+    make_noinstall: bool | None
+    max_jobs: int | None
+    meson_build_type: str
+    meson_noinstall: bool | None
+    name: str
+    network_isolation: bool | None
+    no_extraction: bool | None
+    no_mirror: bool | None
+    nv: str
+    only_devmode: bool | None
+    patch_subdir: str | None
+    preextract: bool | None
+    prefix: str
+    python_dist_path: str | None
+    python_installer_interpreter: str | None
+    python_installer_launcher_kind: str | None
+    python_installer_scheme: dict[str, str] | str | None
+    python_interpreter: str | None
+    python_setup_type: PythonSetupType | None
+    revision: Any
+    revision_forced: bool
+    scons_noinstall: bool | None
+    site: str | None
+    strip_count: int | None
+    type: PackageType
+    vcs_type: VcsType
+    version: str
+    vsdevcmd: bool | str | None
+    vsdevcmd_products: str | None
+    waf_noinstall: bool | None
+    xmake_build_type: str | None
+    xmake_noinstall: bool | None
+
+    def __str__(
+        self,
+    ) -> str:
+        """
+        return a string representation of this class
+
+        Returns:
+            string representation of this class
+        """
         return self.name
 
     def populate_api(self, base=None):
