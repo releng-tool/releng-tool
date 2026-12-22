@@ -29,8 +29,6 @@ lint.ignore = [
     'I001',
     # suppress no-pep420 checks for valid support and test scripts
     'INP',
-    # permit implicitly concatenated string literals over continuation line
-    'ISC002',
     # multiple cases of constants and unittest-variant method styles
     'N802',
     'N806',
