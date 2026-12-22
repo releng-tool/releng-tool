@@ -7,7 +7,9 @@ from queue import Queue
 import re
 
 
-def spdx_extract(raw: str | None) -> tuple[bool, set, set]:
+def spdx_extract(
+    raw: str | None,
+) -> tuple[bool, set, set]:
     """
     extract license/exception strings from a spdx string
 
@@ -66,7 +68,9 @@ def spdx_extract(raw: str | None) -> tuple[bool, set, set]:
     return valid, licenses, exceptions
 
 
-def spdx_license_identifier(license_value: str) -> bool:
+def spdx_license_identifier(
+    license_value: str,
+) -> bool:
     """
     determine if a license is a (custom) license identifier
 
@@ -93,7 +97,9 @@ def spdx_license_identifier(license_value: str) -> bool:
     return id_str.replace('.', '').replace('-', '').isalnum()
 
 
-def spdx_parse(data) -> str | None:
+def spdx_parse(
+    data: str | Sequence[str],
+) -> str | ConjunctiveLicenses | DisjunctiveLicenses | None:
     if not data:
         return None
 
@@ -104,8 +110,8 @@ def spdx_parse(data) -> str | None:
             data = ') OR ('.join(data)
         data = '(' + data + ')'
 
-    q: Queue[str] = Queue()
-    s = []
+    q: Queue[str | ConjunctiveLicenses | DisjunctiveLicenses] = Queue()
+    s: list[str | ConjunctiveLicenses | DisjunctiveLicenses] = []
 
     tokens = data.replace('(', ' ( ').replace(')', ' ) ').split()
     operators = ['AND', 'OR', 'WITH']
@@ -157,14 +163,14 @@ def spdx_parse(data) -> str | None:
     # build license sets
     MIN_STACK = 2
     while not q.empty():
-        token = q.get()
-        if token in operators:
+        part = q.get()
+        if part in operators:
             if len(s) < MIN_STACK:
                 return None
 
             target: LicenseEntries
 
-            if token == 'AND':
+            if part == 'AND':
                 target = ConjunctiveLicenses()
             else:
                 target = DisjunctiveLicenses()
@@ -177,7 +183,7 @@ def spdx_parse(data) -> str | None:
 
             s.append(target)
         else:
-            s.append(token)
+            s.append(part)
 
     # we should have a single license set/instance in the stack; return it
     return s.pop()
@@ -199,7 +205,7 @@ class LicenseEntries(list):
 
         return self._str_operator().join(parts)
 
-    def _str_operator(self):
+    def _str_operator(self) -> str:
         raise NotImplementedError  # pragma: no cover
 
 
@@ -208,7 +214,7 @@ class ConjunctiveLicenses(LicenseEntries):
         super().__init__(*args, **kwargs)
         self.conjunctive = True
 
-    def _str_operator(self):
+    def _str_operator(self) -> str:
         return ' AND '
 
 
@@ -217,5 +223,5 @@ class DisjunctiveLicenses(LicenseEntries):
         super().__init__(*args, **kwargs)
         self.conjunctive = False
 
-    def _str_operator(self):
+    def _str_operator(self) -> str:
         return ' OR '
