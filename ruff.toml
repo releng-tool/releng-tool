@@ -11,7 +11,7 @@ lint.ignore = [
     'C90',
     # ignore pydocstyle (interim)
     'D',
-    # ignore eradicate since spdx ids and parenthesis are false flagged
+    # ignore eradicate since various false flags
     'ERA001',
     # ignore the use of string literals for exceptions
     'EM',
