@@ -47,7 +47,7 @@ class TestPkgConfigsExtensions(TestPkgConfigsBase):
 
         # register the custom extraction type
         class MockExtract(RelengExtractExtensionInterface):
-            def extract(self, name, opts):
+            def extract(self, _name, _opts):
                 return False
 
         CUSTOM_EXTRACT_NAME = 'ext-my-custom-extract-type'

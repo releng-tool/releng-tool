@@ -17,7 +17,7 @@ class TestToolCvs(TestSiteToolBase):
         self.defconfig_add('REVISION', 'HEAD')
         self.defconfig_add('SITE', self.repo_dir + ' ' + DEFAULT_MODULE)
 
-    def prepare_repo_dir(self, repo_dir):
+    def prepare_repo_dir(self, _repo_dir):
         self._cvs_repo('init')
 
     def test_tool_cvs_basic_default(self):

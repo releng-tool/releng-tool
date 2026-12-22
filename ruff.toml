@@ -5,8 +5,6 @@ lint.select = [
 lint.ignore = [
     # ignore annotations requirement for now until we can complete them
     'ANN',
-    # ignore various unused arguments in api definitions
-    'ARG002',
     # various cases in the code where catching all exceptions is desired
     'BLE',
     # we are a bit complex for now
