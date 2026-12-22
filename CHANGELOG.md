@@ -22,6 +22,7 @@
 - Introduce the `query` and `libfoo-query` actions
 - Prevent warnings with an empty `LIBFOO_FORCE_REVISION` when in a release mode
 - Support Git object formats (i.e. SHA-256)
+- Support `revision` format value in `url_mirror`
 - Support a `force` argument for `releng_register_*_path` helpers
 - Support a `key` argument for the `releng_register_env_path` helper
 - Support global assets containers (`RELENG_GLOBAL_ASSETS_CONTAINER_DIR`)
