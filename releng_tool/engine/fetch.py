@@ -186,7 +186,7 @@ local sources option to use the default process).
                 rv = None
                 if perform_file_hash_check:
                     hr = verify_hashes(
-                        pkg.hash_file, pkg.cache_file, relaxed=True)
+                        pkg.hash_file, Path(pkg.cache_file), relaxed=True)
 
                     if hr == HashResult.VERIFIED:
                         rv = True
@@ -205,14 +205,14 @@ local sources option to use the default process).
                         rv = False
                     elif hr == HashResult.MISSING_ARCHIVE:
                         if not perform_file_asc_check:
-                            err('''\
+                            err(f'''\
 missing archive hash for verification
 
 The hash file for this package does not have an entry for the cache file to be
 verified. Ensure the hash file defines an entry for the expected cache file:
 
-    Hash File: {}
-         File: {}''', pkg.hash_file, cache_filename)
+    Hash File: {pkg.hash_file.as_posix()}
+         File: {cache_filename}''')
                             rv = False
                     else:
                         err('invalid fetch operation (internal error; '
@@ -226,14 +226,14 @@ verified. Ensure the hash file defines an entry for the expected cache file:
                     if GPG.validate(pkg.asc_file, Path(pkg.cache_file)):
                         rv = True
                     elif not path_remove(pkg.cache_file):
-                        err('''\
+                        err(f'''\
 failed to validate against ascii-armor
 
 Validation of a package resource failed to verify against a provided ASCII-armor
 file. Ensure that the package's public key has been registered into gpg.
 
- ASC File: {}
-     File: {}''', pkg.asc_file, cache_filename)
+ ASC File: {pkg.asc_file.as_posix()}
+     File: {cache_filename}''')
                         rv = False
                     else:
                         rv = None
@@ -288,7 +288,7 @@ file. Ensure that the package's public key has been registered into gpg.
             elif fetched == interim_cache_file:
                 if perform_file_hash_check:
                     relaxed_devmode_check = pkg.devmode and pkg.devmode_skip_ic
-                    hr = verify_hashes(pkg.hash_file, fetched,
+                    hr = verify_hashes(pkg.hash_file, Path(fetched),
                         relaxed=relaxed_devmode_check)
                     if hr == HashResult.VERIFIED:
                         pass
@@ -308,14 +308,14 @@ file. Ensure that the package's public key has been registered into gpg.
                         return False
                     elif hr == HashResult.MISSING_ARCHIVE:
                         if not perform_file_asc_check:
-                            err('''\
+                            err(f'''\
 missing archive hash for verification
 
 The hash file for this package does not have an entry for the cache file to be
 verified. Ensure the hash file defines an entry for the expected cache file:
 
-    Hash File: {}
-         File: {}''', pkg.hash_file, cache_filename)
+    Hash File: {pkg.hash_file.as_posix()}
+         File: {cache_filename}''')
                             return False
                     else:
                         err('invalid fetch operation (internal error; '
@@ -324,14 +324,14 @@ verified. Ensure the hash file defines an entry for the expected cache file:
 
                 if perform_file_asc_check:
                     if not GPG.validate(pkg.asc_file, Path(interim_cache_file)):
-                        err('''\
+                        err(f'''\
 failed to validate against ascii-armor
 
 Validation of a package resource failed to verify against a provided ASCII-armor
 file. Ensure that the package's public key has been registered into gpg.
 
-     ASC File: {}
-         File: {}''', pkg.asc_file, cache_filename)
+     ASC File: {pkg.asc_file.as_posix()}
+         File: {cache_filename}''')
                         return False
 
                 debug('fetch successful; moving cache file')

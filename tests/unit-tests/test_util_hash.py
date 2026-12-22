@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.util.hash import HashResult
 from releng_tool.util.hash import BadFileHashLoadError
 from releng_tool.util.hash import BadFormatHashLoadError
 from releng_tool.util.hash import load as load_hashes
 from releng_tool.util.hash import verify as verify_hashes
 from tests import RelengToolTestCase
-import os
 
 
 ASSETS_DIR = 'assets'
@@ -17,14 +17,12 @@ SAMPLES_DIR = 'hash-samples'
 class TestUtilHash(RelengToolTestCase):
     @classmethod
     def setUpClass(cls):
-        base_dir = os.path.dirname(os.path.realpath(__file__))
-        cls.samples_dir = os.path.join(base_dir, ASSETS_DIR, SAMPLES_DIR)
+        base_dir = Path(__file__).resolve().parent
+        cls.samples_dir = base_dir / ASSETS_DIR / SAMPLES_DIR
 
     def test_utilhash_loading(self):
-        samples = self.samples_dir
-
         # generates exception if missing
-        file = os.path.join(samples, 'a-file-that-does-not-exist')
+        file = self.samples_dir / 'a-file-that-does-not-exist'
         self.assertRaises(BadFileHashLoadError, load_hashes, file)
 
         # generates a format exception if hashes are not properly defined
@@ -34,18 +32,18 @@ class TestUtilHash(RelengToolTestCase):
             'invalid-hash-sample-c',
         ]
         for sample in invalid_samples:
-            file = os.path.join(samples, sample)
+            file = self.samples_dir / sample
             self.assertRaises(BadFormatHashLoadError, load_hashes, file)
 
         # test
-        file = os.path.join(samples, 'valid-hash-sample-a')
+        file = self.samples_dir / 'valid-hash-sample-a'
         data = load_hashes(file)
         self.assertEqual(data, [
             ('type', 'hash', 'file'),
         ])
 
         # test
-        file = os.path.join(samples, 'valid-hash-sample-b')
+        file = self.samples_dir / 'valid-hash-sample-b'
         data = load_hashes(file)
         self.assertEqual(data, [
             ('type1', 'hash1', 'file1'),
@@ -56,7 +54,7 @@ class TestUtilHash(RelengToolTestCase):
         ])
 
         # test
-        file = os.path.join(samples, 'valid-hash-sample-c')
+        file = self.samples_dir / 'valid-hash-sample-c'
         data = load_hashes(file)
         self.assertEqual(data, [
             ('blake2b',
@@ -118,66 +116,67 @@ class TestUtilHash(RelengToolTestCase):
         ])
 
         # empty hash file provided an empty list
-        file = os.path.join(samples, 'valid-hash-sample-d')
+        file = self.samples_dir / 'valid-hash-sample-d'
         data = load_hashes(file)
         self.assertEqual(data, [])
 
     def test_utilhash_verify(self):
-        samples = self.samples_dir
-        target_sample = os.path.join(samples, 'sample-asset')
+        target_sample = self.samples_dir / 'sample-asset'
 
         # archive-specific check
-        file = os.path.join(samples, 'verify-missing-archive')
-        result = verify_hashes(file, target_sample, quiet=True)
+        file = self.samples_dir / 'verify-missing-archive'
+        result = verify_hashes(file, target_sample)
         self.assertEqual(result, HashResult.MISSING_ARCHIVE)
 
-        file = os.path.join(samples, 'verify-success')
+        file = self.samples_dir / 'verify-success'
         result = verify_hashes(file, target_sample)
         self.assertEqual(result, HashResult.VERIFIED)
 
         # directory-specific check
-        file = os.path.join(samples, 'verify-bad-format-keylen-int')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-bad-format-keylen-int'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.BAD_FORMAT)
 
-        file = os.path.join(samples, 'verify-bad-format-keylen-nonint')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-bad-format-keylen-nonint'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.BAD_FORMAT)
 
-        file = os.path.join(samples, 'verify-bad-format-missing-file')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-bad-format-missing-file'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.BAD_FORMAT)
 
-        file = os.path.join(samples, 'verify-some-file-that-should-not-exist')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-some-file-that-should-not-exist'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.BAD_PATH)
 
-        file = os.path.join(samples, 'verify-bad-hash')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-bad-hash'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.MISMATCH)
 
-        file = os.path.join(samples, 'verify-empty')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-empty'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.EMPTY)
 
-        file = os.path.join(samples, 'verify-missing-listed')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-missing-listed'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.MISSING_LISTED)
 
-        file = os.path.join(samples, 'verify-success')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-success'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.VERIFIED)
 
-        file = os.path.join(samples, 'verify-unknown-hash-type')
-        result = verify_hashes(file, samples, quiet=True)
+        file = self.samples_dir / 'verify-unknown-hash-type'
+        result = verify_hashes(file, self.samples_dir)
         self.assertEqual(result, HashResult.UNSUPPORTED)
 
         # missing check
-        result = verify_hashes('', '', quiet=True)
+        missing_file = Path('does-not-exist')
+        missing_samples = Path('does-not-exist')
+        result = verify_hashes(missing_file, missing_samples)
         self.assertEqual(result, HashResult.BAD_PATH)
 
         # excluded/empty
         exclude = ['sample-asset']
-        file = os.path.join(samples, 'verify-success')
+        file = self.samples_dir / 'verify-success'
         result = verify_hashes(file, target_sample, exclude=exclude)
         self.assertEqual(result, HashResult.EMPTY)

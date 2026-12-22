@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import warn
 from releng_tool.util.strccenum import StrCcEnum
 import hashlib
-import os
 
 #: size of blocks read when calculating the hash for a file
 HASH_READ_BLOCKSIZE = 1048576
@@ -51,7 +51,9 @@ class BadFormatHashLoadError(Exception):
     """
 
 
-def load(hash_file):
+def load(
+    hash_file: Path,
+) -> list[tuple[str, str, str]]:
     """
     load hash entries from a provided file
 
@@ -78,13 +80,11 @@ def load(hash_file):
         BadFormatHashLoadError: a format issue has been detected
     """
     try:
-        with open(hash_file, encoding='utf_8') as f:
-            data = f.readlines()
-    except OSError as ex:
+        with hash_file.open(encoding='utf_8') as f:
+            # strip and split into chunks
+            data = [line.split() for line in f if line.strip()]
+    except (OSError, UnicodeDecodeError) as ex:
         raise BadFileHashLoadError from ex
-
-    # strip and split into chunks
-    data = [x.split() for x in data if x.strip()]
 
     for idx, entry in enumerate(data):
         # remove comments
@@ -117,10 +117,17 @@ def load(hash_file):
                         f'invalid has keylen type for entry {idx + 1}') from ex
 
     # compile a list of tuples with no empty entries
-    return [tuple(x) for x in data if x]
+    return [(x[0], x[1], x[2]) for x in data if x]
 
 
-def verify(hash_file, path, exclude=None, relaxed=False, quiet=False):
+def verify(
+    hash_file: Path,
+    path: Path,
+    *,
+    exclude: list[str] | None = None,
+    relaxed: bool = False,
+    quiet: bool = False,
+) -> HashResult:
     """
     verify a file or directory with the hashes defined in the provided hash file
 
@@ -147,9 +154,9 @@ def verify(hash_file, path, exclude=None, relaxed=False, quiet=False):
         the hash result (``HashResult``)
     """
     is_file = False
-    if os.path.isdir(path):
+    if path.is_dir():
         pass
-    elif os.path.isfile(path):
+    elif path.is_file():
         is_file = True
     else:
         return HashResult.BAD_PATH
@@ -161,7 +168,7 @@ def verify(hash_file, path, exclude=None, relaxed=False, quiet=False):
         return HashResult.BAD_PATH
     except BadFormatHashLoadError as e:
         if not quiet:
-            err('''\
+            err(f'''\
 hash file is not properly formatted
 
 The hash file provided is incorrectly formatted. The hash file expects lines
@@ -171,8 +178,8 @@ with the hash type, hash and target file provided. For example:
 
 Please correct the following hash file:
 
-    Hash File: {}
-      Details: {}''', hash_file, e)
+    Hash File: {hash_file.as_posix()}
+      Details: {e}''')
 
         return HashResult.BAD_FORMAT
 
@@ -182,8 +189,8 @@ Please correct the following hash file:
 
     # if this is a target file, filter out other hash entries
     if is_file:
-        target = os.path.basename(path)
-        path = os.path.abspath(os.path.join(path, os.pardir))
+        target = path.name
+        path = path.resolve().parent
         hash_info = [x for x in hash_info if x[2] == target]
         if not hash_info:
             return HashResult.MISSING_ARCHIVE
@@ -194,7 +201,7 @@ Please correct the following hash file:
         if not hash_info:
             return HashResult.EMPTY
 
-    hash_catalog = {}
+    hash_catalog: dict[str, dict[str, list[str]]] = {}
     for type_, hash_, asset in hash_info:
         types = hash_catalog.setdefault(asset, {})
         types.setdefault(type_, []).append(hash_.lower())
@@ -208,7 +215,7 @@ Please correct the following hash file:
             hashers[hash_entry] = _get_hasher(hash_type)
             if not hashers[hash_entry]:
                 if not quiet:
-                    err('''\
+                    err(f'''\
 unsupported hash type
 
 The hash file defines a hash type not supported by the releng-tool. Officially
@@ -217,15 +224,15 @@ interpreter (e.g. sha1, sha224, sha256, sha384, sha512). Other algorithms,
 while unofficially supported, can be used if provided by the system's OpenSSL
 library.
 
-     Hash File: {}
- Provided Type: {}''', hash_file, hash_type)
+     Hash File: {hash_file.as_posix()}
+ Provided Type: {hash_type}''')
 
                 debug('unsupported hash type: {}', hash_type)
                 return HashResult.UNSUPPORTED
 
-        target_file = os.path.join(path, asset)
+        target_file = path / asset
         try:
-            with open(target_file, 'rb') as f:
+            with target_file.open('rb') as f:
                 buf = f.read(HASH_READ_BLOCKSIZE)
                 while buf:
                     for hasher in hashers.values():
@@ -236,14 +243,14 @@ library.
                 if relaxed:
                     warn('missing expected file for verification: ' + asset)
                 else:
-                    err('''\
+                    err(f'''\
 missing expected file for verification
 
 A defined hash entry cannot be verified since the target file does not exist.
 Ensure the hash file correctly names an expected file.
 
-    Hash File: {}
-         File: {}''', hash_file, asset)
+    Hash File: {hash_file.as_posix()}
+         File: {asset}''')
 
             return HashResult.MISSING_LISTED
 
@@ -265,12 +272,12 @@ Ensure the hash file correctly names an expected file.
                         for hash_ in hashes:
                             provided += f'\n     Provided: {hash_}'
 
-                        err('''\
+                        err(f'''\
 hash mismatch detected
 
-    Hash File: {}
-         File: {}
-     Detected: {}{}''', hash_file, asset, digest, provided)
+    Hash File: {hash_file.as_posix()}
+         File: {asset}
+     Detected: {digest}{provided}''')
 
                 return HashResult.MISMATCH
 

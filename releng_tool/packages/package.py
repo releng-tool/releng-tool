@@ -147,7 +147,7 @@ class RelengPackage:
     git_refspecs: list[str] | None
     git_submodules: bool | None
     git_verify_revision: bool | None
-    hash_file: str
+    hash_file: Path
     hash_relaxed: bool
     host_provides: set[str] | None
     ignore_patches: Any

@@ -1020,11 +1020,12 @@ explicit url vcs-type with files is deprecated: {}
         # if this package has a development mode variant, check if see if
         # there is an alternative hash file for this revision; if so, use it
         # over the default one
-        pkg_hash_file = os.path.join(pkg_def_dir, name + '.hash')
+        pkg_hash_file = Path(pkg_def_dir) / f'{name}.hash'
         if pkg_devmode:
             devfix = re.sub('\\W', '_', pkg_revision)
-            alt_hash_file = f'{pkg_hash_file}-{devfix}'
-            if os.path.isfile(alt_hash_file):
+            alt_hash_file = pkg_hash_file.with_name(
+                pkg_hash_file.name + f'-{devfix}')
+            if alt_hash_file.is_file():
                 pkg_hash_file = alt_hash_file
 
         # installation definitions

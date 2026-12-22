@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.api import RelengExtractOptions
 from releng_tool.defs import VcsType
 from releng_tool.extract.archive import extract as extract_archive
@@ -109,7 +110,7 @@ def stage(engine, pkg):
             if not extracted:
                 return False
 
-            result = verify_hashes(pkg.hash_file, work_dir,
+            result = verify_hashes(pkg.hash_file, Path(work_dir),
                 exclude=hash_exclude, relaxed=pkg.hash_relaxed)
             if result == HashResult.VERIFIED:
                 pass
