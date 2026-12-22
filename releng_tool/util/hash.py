@@ -218,8 +218,8 @@ Please correct the following hash file:
                     err(f'''\
 unsupported hash type
 
-The hash file defines a hash type not supported by the releng-tool. Officially
-supported hash types are FIPS supported algorithms provided by the Python
+The hash file defines a hash type not supported by the releng-tool. Officially,
+supported hash types are FIPS-supported algorithms provided by the Python
 interpreter (e.g. sha1, sha224, sha256, sha384, sha512). Other algorithms,
 while unofficially supported, can be used if provided by the system's OpenSSL
 library.
