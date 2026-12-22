@@ -10,6 +10,7 @@
 - Ensure Python import library cache is cleared after installing host packages
 - Expose releng-tool base exception in imports/script environments
 - Fixed broken staging/target sub-directory path helpers in Windows
+- Fixed incorrect SPDX custom license warning when using numerical characters
 - Fixed unexpected failure when linting for RT106 with a `None` set license
 - Improve support processing Cargo package definitions
 - Include commit revision for Git/HG in CycloneDX SBOMs
