@@ -4,7 +4,10 @@
 from copy import deepcopy
 
 
-def replicate_package_attribs(opts, pkg):
+def replicate_package_attribs(
+    opts: object,
+    pkg: object,
+) -> None:
     """
     replicate package attributes into an engine options entity
 

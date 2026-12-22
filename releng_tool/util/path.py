@@ -34,17 +34,37 @@ class P(_PathBase):
     in script helpers.
     """
 
-    def __add__(self, other: str) -> str:
-        return f'{self.__str__()}{other}'
+    def __add__(
+        self,
+        other: str,
+    ) -> str:
+        """
+        support concatenating strings on the path
 
-    def __eq__(self, other: object) -> bool:
+        Args:
+            other: the string to append
+
+        Return:
+            the concatenated string
+        """
+        return f'{self}{other}'
+
+    def __eq__(
+        self,
+        other: object,
+    ) -> bool:
         if isinstance(other, str):
             other = Path(other)
 
         return super().__eq__(other)
 
-    def __hash__(self) -> int:
+    def __hash__(
+        self,
+    ) -> int:
         return super().__hash__()
 
-    def __radd__(self, other: str) -> str:
-        return f'{other}{self.__str__()}'
+    def __radd__(
+        self,
+        other: str,
+    ) -> str:
+        return f'{other}{self}'

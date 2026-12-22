@@ -2,10 +2,18 @@
 # Copyright releng-tool
 
 from typing import Any
+from typing import TypeVar
 import inspect
 
 
-def global_define(var: str, default: Any | None = None) -> Any:
+T = TypeVar('T')
+D = TypeVar('D')
+
+
+def global_define(
+    var: str,
+    default: Any | None = None,
+) -> Any:
     """
     enforce a define/variable in the global context
 
@@ -48,7 +56,10 @@ def global_define(var: str, default: Any | None = None) -> Any:
     return caller_globals[var]
 
 
-def nullish_coalescing(value, default):
+def nullish_coalescing(
+    value: T | None,
+    default: D,
+) -> T | D:
     """
     nullish coalescing utility call
 
