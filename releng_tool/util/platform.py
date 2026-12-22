@@ -8,7 +8,10 @@ import inspect
 import sys
 
 
-def platform_exit(msg: str | None = None, code: int | None = None) -> None:
+def platform_exit(
+    msg: str | None = None,
+    code: int | None = None,
+) -> None:
     """
     exit out of the releng-tool process
 

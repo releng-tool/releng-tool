@@ -210,7 +210,7 @@ class TranslatorFormatter(Formatter):
         field_name: str,
         args: Sequence[Any],
         kwargs: Mapping[str, Any],
-    ) -> Any:
+    ) -> tuple[object, str | int]:
         """
         override of a formatter's get_field
 

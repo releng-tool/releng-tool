@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Iterator
 from contextlib import contextmanager
 import os
 import socket
@@ -11,7 +12,10 @@ LOCAL_RANDOM_PORT = ('127.0.0.1', 0)
 
 
 @contextmanager
-def network_isolate(*, enforce: bool = True):
+def network_isolate(
+    *,
+    enforce: bool = True,
+) -> Iterator[None]:
     """
     attempt to isolate any network-related calls
 

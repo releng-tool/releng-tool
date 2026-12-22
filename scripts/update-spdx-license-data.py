@@ -14,7 +14,7 @@ CONFIG_FILE = 'spdx-license-data.ini'
 LICENSE_BASE_URL = 'https://raw.githubusercontent.com/spdx/license-list-data'
 
 
-def main():
+def main() -> None:
     script_dir = Path(__file__).parent
     cfg_file = script_dir / CONFIG_FILE
 
@@ -54,7 +54,7 @@ def main():
         raise SystemExit(f'failed to load configuration: {ex}') from ex
 
 
-def update(license_base_url):
+def update(license_base_url: str) -> None:
     # download and parse the license and exception data
     with urllib.request.urlopen(license_base_url + 'licenses.json') as f:
         license_data = json.loads(f.read().decode('utf-8'))

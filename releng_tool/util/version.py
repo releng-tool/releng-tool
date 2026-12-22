@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-def str_to_version(val: str, *, relaxed: bool = False) -> list[int]:
+def str_to_version(
+    val: str,
+    *,
+    relaxed: bool = False,
+) -> list[int]:
     """
     convert a string into a comparable version value
 

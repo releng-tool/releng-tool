@@ -30,7 +30,35 @@ def env_flag(
     )
 
 
-def env_wrap():
+class EnvSet:
+    def __setitem__(
+        self,
+        key: str,
+        value: object,
+    ) -> None:
+        # for a false/unset value, remove environment entry
+        if value is False or value is None:
+            os.environ.pop(key, None)
+            return
+
+        # a true entry is always represented as "1"
+        if value is True:
+            val = '1'
+        # passthrough strings
+        elif isinstance(value, str):
+            val = value
+        # for all collections, use ';' separated parts
+        elif isinstance(value, Iterable):
+            val = ';'.join(value)
+        # for all other cases, perform a standard string cast
+        else:
+            val = str(value)
+
+        os.environ[key] = val
+
+
+def env_wrap(
+) -> EnvSet:
     """
     an os environment wrapper
 
@@ -42,33 +70,13 @@ def env_wrap():
     Returns:
         the wrapper
     """
-
-    class EnvSet:
-        def __setitem__(self, key, value):
-            # for a false/unset value, remove environment entry
-            if value is False or value is None:
-                os.environ.pop(key, None)
-                return
-
-            # a true entry is always represented as "1"
-            if value is True:
-                val = '1'
-            # passthrough strings
-            elif isinstance(value, str):
-                val = value
-            # for all collections, use ';' separated parts
-            elif isinstance(value, Iterable):
-                val = ';'.join(value)
-            # for all other cases, perform a standard string cast
-            else:
-                val = str(value)
-
-            os.environ[key] = val
-
     return EnvSet()
 
 
-def extend_script_env(env, extra):
+def extend_script_env(
+    env: dict[str, Any],
+    extra: dict[str, Any],
+) -> dict[str, Any]:
     """
     extend a partially filtered environment (globals) for a run_path event
 

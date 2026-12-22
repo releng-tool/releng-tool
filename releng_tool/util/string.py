@@ -116,7 +116,9 @@ def expand(
     return rv
 
 
-def is_sequence_not_string(obj: Any) -> bool:
+def is_sequence_not_string(
+    obj: Any,
+) -> bool:
     """
     return whether or not the provided object is a non-string sequence
 
@@ -132,7 +134,9 @@ def is_sequence_not_string(obj: Any) -> bool:
     return isinstance(obj, Sequence) and not isinstance(obj, str)
 
 
-def normalize(name: str) -> str:
+def normalize(
+    name: str,
+) -> str:
     """
     return a normalized name
 
