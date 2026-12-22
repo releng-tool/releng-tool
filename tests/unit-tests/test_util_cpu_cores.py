@@ -53,6 +53,7 @@ class TestUtilCpuCores(RelengToolTestCase):
         mock_affinity: MagicMock,
     ) -> None:
         self.assertEqual(calculate_usable_cores(), 1)
+        mock_affinity.assert_called_once()
         mock_cpu_count.assert_called_once()
 
     @patch('sys.version_info', (3, 13))
