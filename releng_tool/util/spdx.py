@@ -90,7 +90,7 @@ def spdx_license_identifier(license_value: str) -> bool:
         return False
 
     id_str = license_value.removeprefix('LicenseRef-')
-    return id_str.replace('.', '').replace('-', '').isalpha()
+    return id_str.replace('.', '').replace('-', '').isalnum()
 
 
 def spdx_parse(data) -> str | None:

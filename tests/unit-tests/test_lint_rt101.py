@@ -49,8 +49,12 @@ class TestLintRt101(TestDefaultEngineBase):
         rv, output = self._process_license('BSD-2-Clause')
         self.assertTrue(rv, output)
 
-    def test_lint_rt101_valid_spdx_license_custom_ascii(self):
+    def test_lint_rt101_valid_spdx_license_custom_alphabet(self):
         rv, output = self._process_license('LicenseRef-MyCompanyLicense')
+        self.assertTrue(rv, output)
+
+    def test_lint_rt101_valid_spdx_license_custom_alphanumeric(self):
+        rv, output = self._process_license('LicenseRef-Group-Code-12345')
         self.assertTrue(rv, output)
 
     def test_lint_rt101_valid_spdx_license_custom_unicode(self):
