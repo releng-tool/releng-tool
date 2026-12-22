@@ -75,7 +75,7 @@ def path_move(
         has failed
 
     Raises:
-        RelengToolCriticalException: if the copy operation fails with
+        RelengToolCriticalException: if the move operation fails with
             ``critical=True``
     """
 
@@ -184,7 +184,7 @@ def path_move_into(
         has failed
 
     Raises:
-        RelengToolCriticalException: if the copy operation fails with
+        RelengToolCriticalException: if the move operation fails with
             ``critical=True``
     """
 

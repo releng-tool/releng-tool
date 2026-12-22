@@ -32,7 +32,7 @@ def temp_dir(
         ``RelengToolCriticalException``.
 
     Creates a temporary directory in the provided directory ``dir_`` (or system
-    default, is not provided). This is a context-supported call and will
+    default, if not provided). This is a context-supported call and will
     automatically remove the directory when completed. If the provided
     directory does not exist, it will be created. If the directory could not be
     created, a ``RelengToolCriticalException`` exception will be thrown.

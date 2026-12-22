@@ -125,9 +125,9 @@ def require_version(
     Invoking this function with a dotted-separated ``version`` string, the
     string will be parsed and compared with the running releng-tool version.
     If the required version is met, this method will have no effect. In the
-    event that the required version is not met, the exception ``SystemExit``
-    will be raised if the critical flag is set; otherwise this call will
-    return ``False``.
+    event that the required version is not met, a critical exception will be
+    raised if the critical flag is set; otherwise this call will return
+    ``False``.
 
     An example when using in the context of script helpers is as follows:
 

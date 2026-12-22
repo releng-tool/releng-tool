@@ -70,7 +70,7 @@ def execute(
     key-value pairs. The difference with this option is that the call will use
     the original environment values and update select values which match in the
     updated environment request. When ``env`` and ``env_update`` are both
-    provided, ``env_update`` will be updated the options based off of ``env``
+    provided, ``env_update`` will be updated options based off of ``env``
     instead of the original environment of the caller.
 
     If ``critical`` is set to ``True`` and the execution fails for any reason,
@@ -178,7 +178,7 @@ def execute_rv(
     key-value pairs. The difference with this option is that the call will use
     the original environment values and update select values which match in the
     updated environment request. When ``env`` and ``env_update`` are both
-    provided, ``env_update`` will be updated the options based off of ``env``
+    provided, ``env_update`` will be updated options based off of ``env``
     instead of the original environment of the caller.
 
     .. code-block:: python
@@ -255,7 +255,7 @@ def _execute(
     key-value pairs. The difference with this option is that the call will use
     the original environment values and update select values which match in the
     updated environment request. When ``env`` and ``env_update`` are both
-    provided, ``env_update`` will be updated the options based off of ``env``
+    provided, ``env_update`` will be updated options based off of ``env``
     instead of the original environment of the caller.
 
     If ``critical`` is set to ``True`` and the execution fails for any reason,

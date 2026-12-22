@@ -53,7 +53,7 @@ def symlink(
     directory could not be created, an error message will be output to
     standard error (unless ``quiet`` is set to ``True``). If ``critical`` is
     set to ``True`` and the symbolic link could not be created for any
-    reason, this call will issue a system exit (``SystemExit``).
+    reason, a critical exception will be raised if the critical flag is set.
 
     An example when using in the context of script helpers is as follows:
 
