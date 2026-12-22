@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.defs import VcsType
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages.package import RelengPackage
 from releng_tool.util.log import log
@@ -57,6 +58,14 @@ def package_versions_banner(
         # if we have revision, use it in the print
         if pkg.revision:
             revision_desc = pkg.revision
+
+            match pkg.vcs_type:
+                # for SVN-based packages, handle special revision markers
+                # where `HEAD` is used in combination with a version hint
+                # over a raw SVN revision identifier
+                case VcsType.SVN:
+                    if pkg.revision == 'HEAD' and pkg.version:
+                        revision_desc = f'{pkg.version} ({pkg.revision})'
 
             # append a resolved revision if asked/able
             if resolve_revisions:
