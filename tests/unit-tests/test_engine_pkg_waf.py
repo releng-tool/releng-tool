@@ -6,6 +6,7 @@ from releng_tool.tool.waf import WAF
 from tests import RelengToolTestCase
 from tests import prepare_testenv
 from tests import setpkgcfg
+from unittest.mock import MagicMock
 from unittest.mock import patch
 
 
@@ -14,14 +15,20 @@ class TestEnginePkgWaf(RelengToolTestCase):
     @patch('releng_tool.engine.waf.build.WAF')
     @patch('releng_tool.engine.waf.configure.WAF')
     @patch.object(WAF, 'exists', return_value=True)
-    def test_engine_pkg_waf_default(self,
-            waf_exists, waf_cfg, waf_build, waf_install):
+    def test_engine_pkg_waf_default(
+        self,
+        waf_exists: MagicMock,
+        waf_cfg: MagicMock,
+        waf_build: MagicMock,
+        waf_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'waf')
 
             rv = engine.run()
             self.assertTrue(rv)
 
+            waf_exists.assert_called_once()
             waf_cfg.execute.assert_called_once()
             waf_build.execute.assert_called_once()
             waf_install.execute.assert_called_once()
@@ -60,8 +67,13 @@ class TestEnginePkgWaf(RelengToolTestCase):
     @patch('releng_tool.engine.waf.build.WAF')
     @patch('releng_tool.engine.waf.configure.WAF')
     @patch.object(WAF, 'exists', return_value=True)
-    def test_engine_pkg_waf_install_staging_and_target(self,
-            waf_exists, waf_cfg, waf_build, waf_install):
+    def test_engine_pkg_waf_install_staging_and_target(
+        self,
+        waf_exists: MagicMock,
+        waf_cfg: MagicMock,
+        waf_build: MagicMock,
+        waf_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.INSTALL_TYPE, 'staging_and_target')
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'waf')
@@ -69,6 +81,7 @@ class TestEnginePkgWaf(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            waf_exists.assert_called_once()
             waf_cfg.execute.assert_called_once()
             waf_build.execute.assert_called_once()
             self.assertEqual(waf_install.execute.call_count, 2)
@@ -107,21 +120,31 @@ class TestEnginePkgWaf(RelengToolTestCase):
 
     @patch('releng_tool.engine.waf.configure.WAF')
     @patch.object(WAF, 'exists', return_value=False)
-    def test_engine_pkg_waf_missing(self, waf_exists, waf_cfg):
+    def test_engine_pkg_waf_missing(
+        self,
+        waf_exists: MagicMock,
+        waf_cfg: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'waf')
 
             rv = engine.run()
             self.assertFalse(rv)
 
+            waf_exists.assert_called_once()
             waf_cfg.execute.assert_not_called()
 
     @patch('releng_tool.engine.waf.install.WAF')
     @patch('releng_tool.engine.waf.build.WAF')
     @patch('releng_tool.engine.waf.configure.WAF')
     @patch.object(WAF, 'exists', return_value=True)
-    def test_engine_pkg_waf_no_install(self,
-            waf_exists, waf_cfg, waf_build, waf_install):
+    def test_engine_pkg_waf_no_install(
+        self,
+        waf_exists: MagicMock,
+        waf_cfg: MagicMock,
+        waf_build: MagicMock,
+        waf_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'waf')
             setpkgcfg(engine, 'minimal', Rpk.WAF_NOINSTALL, value=True)
@@ -129,6 +152,7 @@ class TestEnginePkgWaf(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            waf_exists.assert_called_once()
             waf_cfg.execute.assert_called_once()
             waf_build.execute.assert_called_once()
             waf_install.execute.assert_not_called()

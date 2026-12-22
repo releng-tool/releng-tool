@@ -8,6 +8,7 @@ from tests import RelengToolTestCase
 from tests import prepare_testenv
 from tests import setpkgcfg
 from tests import setprjcfg
+from unittest.mock import MagicMock
 from unittest.mock import patch
 import os
 
@@ -17,8 +18,12 @@ class TestEnginePkgCargo(RelengToolTestCase):
     @patch('releng_tool.engine.cargo.build.CARGO')
     @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
     @patch.object(CARGO, 'exists', return_value=True)
-    def test_engine_pkg_cargo_default(self,
-            cargo_exists, cargo_build, cargo_install):
+    def test_engine_pkg_cargo_default(
+        self,
+        cargo_exists: MagicMock,
+        cargo_build: MagicMock,
+        cargo_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cargo')
 
@@ -28,6 +33,7 @@ class TestEnginePkgCargo(RelengToolTestCase):
             cargo_common_target = os.path.join(
                 engine.opts.build_dir, CARGO_COMMON_TARGET)
 
+            cargo_exists.assert_called_once()
             cargo_build.execute.assert_called_once()
             cargo_install.execute.assert_called_once()
 
@@ -80,21 +86,30 @@ class TestEnginePkgCargo(RelengToolTestCase):
     @patch('releng_tool.engine.cargo.build.CARGO')
     @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
     @patch.object(CARGO, 'exists', return_value=False)
-    def test_engine_pkg_cargo_missing(self, cargo_exists, cargo_build):
+    def test_engine_pkg_cargo_missing(
+        self,
+        cargo_exists: MagicMock,
+        cargo_build: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cargo')
 
             rv = engine.run()
             self.assertFalse(rv)
 
+            cargo_exists.assert_called_once()
             cargo_build.execute.assert_not_called()
 
     @patch('releng_tool.engine.cargo.install.CARGO')
     @patch('releng_tool.engine.cargo.build.CARGO')
     @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
     @patch.object(CARGO, 'exists', return_value=True)
-    def test_engine_pkg_cargo_no_install(self,
-            cargo_exists, cargo_build, cargo_install):
+    def test_engine_pkg_cargo_no_install(
+        self,
+        cargo_exists: MagicMock,
+        cargo_build: MagicMock,
+        cargo_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cargo')
             setpkgcfg(engine, 'minimal', Rpk.CARGO_NOINSTALL, value=True)
@@ -102,6 +117,7 @@ class TestEnginePkgCargo(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cargo_exists.assert_called_once()
             cargo_build.execute.assert_called_once()
             cargo_install.execute.assert_not_called()
 
@@ -110,7 +126,11 @@ class TestEnginePkgCargo(RelengToolTestCase):
     @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
     @patch.object(CARGO, 'exists', return_value=True)
     def test_engine_pkg_cargo_target_cfg(
-            self, cargo_exists, cargo_build, cargo_install):
+        self,
+        cargo_exists: MagicMock,
+        cargo_build: MagicMock,
+        cargo_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setprjcfg(engine, 'default_cargo_target', 'DummyTarget')
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cargo')
@@ -118,6 +138,7 @@ class TestEnginePkgCargo(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cargo_exists.assert_called_once()
             cargo_build.execute.assert_called_once()
             cargo_install.execute.assert_called_once()
 
@@ -146,7 +167,11 @@ class TestEnginePkgCargo(RelengToolTestCase):
     @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
     @patch.object(CARGO, 'exists', return_value=True)
     def test_engine_pkg_cargo_target_default(
-            self, cargo_exists, cargo_build, cargo_install):
+        self,
+        cargo_exists: MagicMock,
+        cargo_build: MagicMock,
+        cargo_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cargo')
             setpkgcfg(engine, 'minimal', Rpk.CARGO_TARGET, 'DummyTarget')
@@ -154,6 +179,7 @@ class TestEnginePkgCargo(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cargo_exists.assert_called_once()
             cargo_build.execute.assert_called_once()
             cargo_install.execute.assert_called_once()
 

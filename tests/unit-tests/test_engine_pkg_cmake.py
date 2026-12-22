@@ -9,6 +9,7 @@ from tests import RelengToolTestCase
 from tests import prepare_testenv
 from tests import setpkgcfg
 from tests import setprjcfg
+from unittest.mock import MagicMock
 from unittest.mock import patch
 import os
 
@@ -16,7 +17,11 @@ import os
 class TestEnginePkgCmake(RelengToolTestCase):
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=True)
-    def test_engine_pkg_cmake_build_type_cfg(self, cmake_exists, cmake_cfg):
+    def test_engine_pkg_cmake_build_type_cfg(
+        self,
+        cmake_exists: MagicMock,
+        cmake_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -28,6 +33,7 @@ class TestEnginePkgCmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cmake_exists.assert_called_once()
             cmake_cfg.execute.assert_called_once()
 
             # verify we have provided our cache of options
@@ -49,7 +55,11 @@ class TestEnginePkgCmake(RelengToolTestCase):
 
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=True)
-    def test_engine_pkg_cmake_build_type_default(self, cmake_exists, cmake_cfg):
+    def test_engine_pkg_cmake_build_type_default(
+        self,
+        cmake_exists: MagicMock,
+        cmake_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -61,6 +71,7 @@ class TestEnginePkgCmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cmake_exists.assert_called_once()
             cmake_cfg.execute.assert_called_once()
 
             # verify we have provided our cache of options
@@ -82,7 +93,11 @@ class TestEnginePkgCmake(RelengToolTestCase):
 
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=True)
-    def test_engine_pkg_cmake_cfg_bt_override1(self, cmake_exists, cmake_cfg):
+    def test_engine_pkg_cmake_cfg_bt_override1(
+        self,
+        cmake_exists: MagicMock,
+        cmake_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -96,6 +111,7 @@ class TestEnginePkgCmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cmake_exists.assert_called_once()
             cmake_cfg.execute.assert_called_once()
 
             # verify we have provided the build type in the options
@@ -116,7 +132,11 @@ class TestEnginePkgCmake(RelengToolTestCase):
 
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=True)
-    def test_engine_pkg_cmake_cfg_bt_override2(self, cmake_exists, cmake_cfg):
+    def test_engine_pkg_cmake_cfg_bt_override2(
+        self,
+        cmake_exists: MagicMock,
+        cmake_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -130,6 +150,7 @@ class TestEnginePkgCmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cmake_exists.assert_called_once()
             cmake_cfg.execute.assert_called_once()
 
             # verify we have provided the build type in the options
@@ -152,14 +173,20 @@ class TestEnginePkgCmake(RelengToolTestCase):
     @patch('releng_tool.engine.cmake.build.CMAKE')
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=True)
-    def test_engine_pkg_cmake_default(self,
-            cmake_exists, cmake_cfg, cmake_build, cmake_install):
+    def test_engine_pkg_cmake_default(
+        self,
+        cmake_exists: MagicMock,
+        cmake_cfg: MagicMock,
+        cmake_build: MagicMock,
+        cmake_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cmake')
 
             rv = engine.run()
             self.assertTrue(rv)
 
+            cmake_exists.assert_called_once()
             cmake_cfg.execute.assert_called_once()
             cmake_build.execute.assert_called_once()
             cmake_install.execute.assert_called_once()
@@ -202,21 +229,31 @@ class TestEnginePkgCmake(RelengToolTestCase):
 
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=False)
-    def test_engine_pkg_cmake_missing(self, cmake_exists, cmake_cfg):
+    def test_engine_pkg_cmake_missing(
+        self,
+        cmake_exists: MagicMock,
+        cmake_cfg: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cmake')
 
             rv = engine.run()
             self.assertFalse(rv)
 
+            cmake_exists.assert_called_once()
             cmake_cfg.execute.assert_not_called()
 
     @patch('releng_tool.engine.cmake.install.CMAKE')
     @patch('releng_tool.engine.cmake.build.CMAKE')
     @patch('releng_tool.engine.cmake.configure.CMAKE')
     @patch.object(CMAKE, 'exists', return_value=True)
-    def test_engine_pkg_cmake_no_install(self,
-            cmake_exists, cmake_cfg, cmake_build, cmake_install):
+    def test_engine_pkg_cmake_no_install(
+        self,
+        cmake_exists: MagicMock,
+        cmake_cfg: MagicMock,
+        cmake_build: MagicMock,
+        cmake_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cmake')
             setpkgcfg(engine, 'minimal', Rpk.CMAKE_NOINSTALL, value=True)
@@ -224,6 +261,7 @@ class TestEnginePkgCmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            cmake_exists.assert_called_once()
             cmake_cfg.execute.assert_called_once()
             cmake_build.execute.assert_called_once()
             cmake_install.execute.assert_not_called()

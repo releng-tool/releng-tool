@@ -8,13 +8,18 @@ from tests import RelengToolTestCase
 from tests import prepare_testenv
 from tests import setpkgcfg
 from tests import setprjcfg
+from unittest.mock import MagicMock
 from unittest.mock import patch
 
 
 class TestEnginePkgXmake(RelengToolTestCase):
     @patch('releng_tool.engine.xmake.configure.XMAKE')
     @patch.object(XMAKE, 'exists', return_value=True)
-    def test_engine_pkg_xmake_build_type_cfg(self, xmake_exists, xmake_cfg):
+    def test_engine_pkg_xmake_build_type_cfg(
+        self,
+        xmake_exists: MagicMock,
+        xmake_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -26,6 +31,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            xmake_exists.assert_called_once()
             xmake_cfg.execute.assert_called_once()
 
             # verify we have provided the mode
@@ -36,7 +42,11 @@ class TestEnginePkgXmake(RelengToolTestCase):
 
     @patch('releng_tool.engine.xmake.configure.XMAKE')
     @patch.object(XMAKE, 'exists', return_value=True)
-    def test_engine_pkg_xmake_build_type_default(self, xmake_exists, xmake_cfg):
+    def test_engine_pkg_xmake_build_type_default(
+        self,
+        xmake_exists: MagicMock,
+        xmake_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -47,6 +57,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            xmake_exists.assert_called_once()
             xmake_cfg.execute.assert_called_once()
 
             # verify we have no default mode in our config request
@@ -55,7 +66,11 @@ class TestEnginePkgXmake(RelengToolTestCase):
 
     @patch('releng_tool.engine.xmake.configure.XMAKE')
     @patch.object(XMAKE, 'exists', return_value=True)
-    def test_engine_pkg_xmake_build_type_set(self, xmake_exists, xmake_cfg):
+    def test_engine_pkg_xmake_build_type_set(
+        self,
+        xmake_exists: MagicMock,
+        xmake_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -67,6 +82,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            xmake_exists.assert_called_once()
             xmake_cfg.execute.assert_called_once()
 
             # verify we have provided the mode
@@ -79,8 +95,13 @@ class TestEnginePkgXmake(RelengToolTestCase):
     @patch('releng_tool.engine.xmake.build.XMAKE')
     @patch('releng_tool.engine.xmake.configure.XMAKE')
     @patch.object(XMAKE, 'exists', return_value=True)
-    def test_engine_pkg_xmake_default(self,
-            xmake_exists, xmake_cfg, xmake_build, xmake_install):
+    def test_engine_pkg_xmake_default(
+        self,
+        xmake_exists: MagicMock,
+        xmake_cfg: MagicMock,
+        xmake_build: MagicMock,
+        xmake_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'xmake')
             engine.opts.quirks.append('releng.xmake.disable_deps_init')
@@ -88,6 +109,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            xmake_exists.assert_called_once()
             xmake_cfg.execute.assert_called_once()
             xmake_build.execute.assert_called_once()
             xmake_install.execute.assert_called_once()
@@ -132,21 +154,31 @@ class TestEnginePkgXmake(RelengToolTestCase):
 
     @patch('releng_tool.engine.xmake.configure.XMAKE')
     @patch.object(XMAKE, 'exists', return_value=False)
-    def test_engine_pkg_xmake_missing(self, xmake_exists, xmake_cfg):
+    def test_engine_pkg_xmake_missing(
+        self,
+        xmake_exists: MagicMock,
+        xmake_cfg: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'xmake')
 
             rv = engine.run()
             self.assertFalse(rv)
 
+            xmake_exists.assert_called_once()
             xmake_cfg.execute.assert_not_called()
 
     @patch('releng_tool.engine.xmake.install.XMAKE')
     @patch('releng_tool.engine.xmake.build.XMAKE')
     @patch('releng_tool.engine.xmake.configure.XMAKE')
     @patch.object(XMAKE, 'exists', return_value=True)
-    def test_engine_pkg_xmake_no_install(self,
-            xmake_exists, xmake_cfg, xmake_build, xmake_install):
+    def test_engine_pkg_xmake_no_install(
+        self,
+        xmake_exists: MagicMock,
+        xmake_cfg: MagicMock,
+        xmake_build: MagicMock,
+        xmake_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'xmake')
             setpkgcfg(engine, 'minimal', Rpk.XMAKE_NOINSTALL, value=True)
@@ -155,6 +187,7 @@ class TestEnginePkgXmake(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            xmake_exists.assert_called_once()
             xmake_cfg.execute.assert_called_once()
             xmake_build.execute.assert_called_once()
             xmake_install.execute.assert_not_called()

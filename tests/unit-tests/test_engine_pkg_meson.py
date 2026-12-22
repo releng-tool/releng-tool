@@ -8,13 +8,18 @@ from tests import RelengToolTestCase
 from tests import prepare_testenv
 from tests import setpkgcfg
 from tests import setprjcfg
+from unittest.mock import MagicMock
 from unittest.mock import patch
 
 
 class TestEnginePkgMeson(RelengToolTestCase):
     @patch('releng_tool.engine.meson.configure.MESON')
     @patch.object(MESON, 'exists', return_value=True)
-    def test_engine_pkg_meson_build_type_cfg(self, cmake_exists, meson_cfg):
+    def test_engine_pkg_meson_build_type_cfg(
+        self,
+        meson_exists: MagicMock,
+        meson_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -26,6 +31,7 @@ class TestEnginePkgMeson(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            meson_exists.assert_called_once()
             meson_cfg.execute.assert_called_once()
 
             # verify we have provided our minsize build type in the options
@@ -35,7 +41,11 @@ class TestEnginePkgMeson(RelengToolTestCase):
 
     @patch('releng_tool.engine.meson.configure.MESON')
     @patch.object(MESON, 'exists', return_value=True)
-    def test_engine_pkg_meson_build_type_default(self, cmake_exists, meson_cfg):
+    def test_engine_pkg_meson_build_type_default(
+        self,
+        meson_exists: MagicMock,
+        meson_cfg: MagicMock,
+    ):
         cfg = {
             'action': f'minimal-{PkgAction.CONFIGURE}',
         }
@@ -47,6 +57,7 @@ class TestEnginePkgMeson(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            meson_exists.assert_called_once()
             meson_cfg.execute.assert_called_once()
 
             # verify we have provided our minsize build type in the options
@@ -58,14 +69,20 @@ class TestEnginePkgMeson(RelengToolTestCase):
     @patch('releng_tool.engine.meson.build.MESON')
     @patch('releng_tool.engine.meson.configure.MESON')
     @patch.object(MESON, 'exists', return_value=True)
-    def test_engine_pkg_meson_default(self,
-            meson_exists, meson_cfg, meson_build, meson_install):
+    def test_engine_pkg_meson_default(
+        self,
+        meson_exists: MagicMock,
+        meson_cfg: MagicMock,
+        meson_build: MagicMock,
+        meson_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'meson')
 
             rv = engine.run()
             self.assertTrue(rv)
 
+            meson_exists.assert_called_once()
             meson_cfg.execute.assert_called_once()
             meson_build.execute.assert_called_once()
             meson_install.execute.assert_called_once()
@@ -101,8 +118,13 @@ class TestEnginePkgMeson(RelengToolTestCase):
     @patch('releng_tool.engine.meson.build.MESON')
     @patch('releng_tool.engine.meson.configure.MESON')
     @patch.object(MESON, 'exists', return_value=True)
-    def test_engine_pkg_meson_install_staging_and_target(self,
-            meson_exists, meson_cfg, meson_build, meson_install):
+    def test_engine_pkg_meson_install_staging_and_target(
+        self,
+        meson_exists: MagicMock,
+        meson_cfg: MagicMock,
+        meson_build: MagicMock,
+        meson_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.INSTALL_TYPE, 'staging_and_target')
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'meson')
@@ -110,6 +132,7 @@ class TestEnginePkgMeson(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            meson_exists.assert_called_once()
             meson_cfg.execute.assert_called_once()
             meson_build.execute.assert_called_once()
             self.assertEqual(meson_install.execute.call_count, 2)
@@ -148,21 +171,31 @@ class TestEnginePkgMeson(RelengToolTestCase):
 
     @patch('releng_tool.engine.meson.configure.MESON')
     @patch.object(MESON, 'exists', return_value=False)
-    def test_engine_pkg_meson_missing(self, meson_exists, meson_cfg):
+    def test_engine_pkg_meson_missing(
+        self: MagicMock,
+        meson_exists: MagicMock,
+        meson_cfg: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'meson')
 
             rv = engine.run()
             self.assertFalse(rv)
 
+            meson_exists.assert_called_once()
             meson_cfg.execute.assert_not_called()
 
     @patch('releng_tool.engine.meson.install.MESON')
     @patch('releng_tool.engine.meson.build.MESON')
     @patch('releng_tool.engine.meson.configure.MESON')
     @patch.object(MESON, 'exists', return_value=True)
-    def test_engine_pkg_meson_no_install(self,
-            meson_exists, meson_cfg, meson_build, meson_install):
+    def test_engine_pkg_meson_no_install(
+        self,
+        meson_exists: MagicMock,
+        meson_cfg: MagicMock,
+        meson_build: MagicMock,
+        meson_install: MagicMock,
+    ):
         with prepare_testenv(template='minimal') as engine:
             setpkgcfg(engine, 'minimal', Rpk.TYPE, 'meson')
             setpkgcfg(engine, 'minimal', Rpk.MESON_NOINSTALL, value=True)
@@ -170,6 +203,7 @@ class TestEnginePkgMeson(RelengToolTestCase):
             rv = engine.run()
             self.assertTrue(rv)
 
+            meson_exists.assert_called_once()
             meson_cfg.execute.assert_called_once()
             meson_build.execute.assert_called_once()
             meson_install.execute.assert_not_called()
