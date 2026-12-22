@@ -2,10 +2,10 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from releng_tool.exceptions import RelengToolCriticalException
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 import inspect
-import sys
 
 
 def platform_exit(
@@ -57,4 +57,4 @@ def platform_exit(
         lineno = caller_frame.lineno or 0
         debug(f'exit called from: {caller_frame.filename}[{lineno}]')
 
-    sys.exit(code)
+    raise RelengToolCriticalException(code)
