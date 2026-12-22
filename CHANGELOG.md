@@ -361,10 +361,10 @@
   define a development revision
 - Fixed issue where `releng_copy` may fail when provided a single part
   relative destination
-- Fixed issue where HTML-based software build of materials would be empty
+- Fixed issue where HTML-based software bill of materials would be empty
 - Introduce support for Meson-based packages
 - Prevent processing packages when SBOM generation is explicitly requested
-- Support SPDX-tailored software build of materials
+- Support SPDX-tailored software bill of materials
 - Support module-specific local-sources to accept `:` instead of `@`,
   allowing certain shells to take advantage of path auto-completion
 
@@ -378,7 +378,7 @@
 - Introduce extension support for event listeners
 - Make projects will now be provided a `PREFIX` override
 - Source distribution now includes completion scripts and tests
-- Support setting software build of materials format in project configuration
+- Support setting software bill of materials format in project configuration
 
 ## 0.14 (2023-02-05)
 
@@ -394,7 +394,7 @@
 - Support `.releng` extensions for scripts
 - Support automatic include injection for CMake staging/target/host areas
 - Support for Poetry Python setup type
-- Support generating a software build of materials
+- Support generating a software bill of materials (SBOM)
 - Support treating releng-tool warnings as errors with `--werror` argument
 - Support user paths in package-specific local-sources overrides
 
@@ -499,7 +499,7 @@
 - Introduce support for package-specific distclean
 - Introduce support for package-specific license processing
 - Package-specific extraction/patching no longer requires dependency processing
-- Rework `LIBTOOL_GIT_REFSPECS` to provide more control over custom revisions
+- Rework `LIBFOO_GIT_REFSPECS` to provide more control over custom revisions
   that can be fixed (i.e. no longer fixed on `<target>/*/head`; instead, a
   configured value-wildcard string should be used)
 - Support auto-detecting Python interpreter path overrides in windows
@@ -534,7 +534,7 @@
   variables)
 - Fixed issued when capturing with `releng_execute` which did not suppress
   output by default
-- Introduce `LIBTOOL_GIT_CONFIG` for package git-specific configurations
+- Introduce `LIBFOO_GIT_CONFIG` for package git-specific configurations
 - Introduce a `releng-tool init` action for a quick-sample project
 - Introduce support for distclean
 - Introduce support for prerequisites
