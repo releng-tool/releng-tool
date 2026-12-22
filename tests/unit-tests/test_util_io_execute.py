@@ -266,6 +266,28 @@ class TestUtilIoExecute(RelengToolTestCase):
         self.assertEqual(rv, 0)
         self.assertEqual(out, 'Partial')
 
+    def test_utilio_exec_unexpected_arg(self):
+        invoke_script = Path(fetch_unittest_assets_dir()) / 'test-invoke.py'
+
+        with prepare_workdir(wd=True):
+            # pass in an integer value; not a standard type but want to
+            # ensure we are flexible and handle it
+            test_cmd = [PYTHON.tool, f'{invoke_script}', 42]
+
+            result = execute(test_cmd)
+            self.assertTrue(result)
+
+            results = Path('invoke-results.json')
+            self.assertTrue(results.is_file())
+
+            with results.open() as f:
+                data = json.load(f)
+
+            self.assertTrue('args' in data)
+            invoke_args = data['args']
+            self.assertEqual(len(invoke_args), 2)
+            self.assertEqual(invoke_args[1], '42')
+
     def test_utilio_exec_unknown_command(self):
         result = execute(['an_unknown_command'], quiet=True, critical=False)
         self.assertFalse(result)

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -17,6 +18,7 @@ from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.string import expand as expand_util
+from typing import Any
 from typing import cast
 import io
 import os
@@ -293,15 +295,16 @@ def _execute(
     #    will not accept it; ideally, a call should not be passing a `None`
     #    entry, but providing flexibility when it has been done
     cmd_args: list[str] = (
-        ['' if args is None else os.fspath(args)]
-        if isinstance(args, (str, os.PathLike)) or args is None
-        else ['' if arg is None else os.fspath(arg) for arg in args]
+        [_execute_flex(arg) for arg in args]
+        if isinstance(args, Iterable) and not isinstance(args, (str, bytes))
+        else [_execute_flex(args)]
     )
 
     # append provided environment updates (if any) to the provided or existing
     # environment dictionary
     final_env: dict[str, str] | None = (
-        {k: os.fspath(v) for k, v in env.items()} if env is not None else None
+        {k: _execute_flex(v) for k, v in env.items()}
+        if env is not None else None
     )
 
     if env_update:
@@ -310,7 +313,7 @@ def _execute(
 
         final_env = {
             **final_env,
-            **{k: os.fspath(v) for k, v in env_update.items()},
+            **{k: _execute_flex(v) for k, v in env_update.items()},
         }
 
     # if quiet is undefined, default its state based on whether or not the
@@ -419,3 +422,35 @@ def _execute(
             debug('failed to issue an empty command ({})', rv)
 
     return rv
+
+
+def _execute_flex(
+    val: Any,
+) -> str:
+    """
+    flexible argument/environment conversion
+
+    This call accepts an entry that will either be passed into an execute
+    argument or planned to be added into an environment variable. releng-tool
+    internally will aim to rely on type checks to ensure properly values are
+    appropriately provided, but we want to be extremely flexible if callers
+    do provide special values (e.g. an integer into the argument string).
+
+    A provided `None` value will always be an empty string, over a string
+    value of `None`. Path-like's will all be processed by `os.fspath`. In all
+    other scenarios, a string conversion will be made.
+
+    Args:
+        val: the value to acquire am argument/environment representation from
+
+    Returns:
+        the string representation
+    """
+
+    if val is None:
+        return ''
+
+    if isinstance(val, os.PathLike):
+        return os.fspath(val)
+
+    return str(val)
