@@ -18,7 +18,7 @@ class TestToolGpg(TestSiteToolBase):
         sample_files = fetch_unittest_assets_dir('sample-files')
         cls.archive = os.path.join(sample_files, 'sample-files.tar')
 
-    def prepare_defconfig(self, defconfig):
+    def prepare_defconfig(self):
         self.defconfig_add('SITE', f'file://{self.archive}')
         self.asc_file = Path(self.def_dir) / f'{self.pkg_name}.asc'
 

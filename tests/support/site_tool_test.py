@@ -73,7 +73,7 @@ class TestSiteToolBase(RelengToolTestCase):
                 self.pkg_name = PKG_NAME
 
                 self.defconfig_add('SITE', self.repo_dir)
-                self.prepare_defconfig(self.defconfig)
+                self.prepare_defconfig()
 
                 super().run(result)
 
@@ -93,15 +93,12 @@ class TestSiteToolBase(RelengToolTestCase):
         # by default, only perform up to the extraction stage
         return GlobalAction.EXTRACT
 
-    def prepare_defconfig(self, defconfig):
+    def prepare_defconfig(self):
         """
         hook invoked to prepare a package's definition
 
         Method invoked to allow an implementer help prepare a package's
         definition file to be used by a releng-tool engine.
-
-        Args:
-            defconfig: the definition file
         """
 
     def prepare_repo_dir(self, repo_dir):

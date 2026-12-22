@@ -28,7 +28,7 @@ DEFAULT_BRANCH = 'test'
 class TestToolGitBase(_Base):
     OBJECT_MODE = None
 
-    def prepare_defconfig(self, defconfig):
+    def prepare_defconfig(self):
         self.defconfig_add('VCS_TYPE', 'git')
 
     def prepare_repo_dir(self, repo_dir):

@@ -12,7 +12,7 @@ DEFAULT_MODULE = 'test'
 
 
 class TestToolCvs(TestSiteToolBase):
-    def prepare_defconfig(self, defconfig):
+    def prepare_defconfig(self):
         self.defconfig_add('VCS_TYPE', 'cvs')
         self.defconfig_add('REVISION', 'HEAD')
         self.defconfig_add('SITE', self.repo_dir + ' ' + DEFAULT_MODULE)
