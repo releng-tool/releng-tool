@@ -8,7 +8,6 @@ from releng_tool.util.io_path import register_env_path
 from releng_tool.util.io_path import register_python_path
 from releng_tool.util.log import debug
 from releng_tool.util.win32 import find_win32_python_interpreter
-import os
 import sys
 
 
@@ -61,12 +60,12 @@ class PythonTool(RelengTool):
 
         if execute([f'{tool}', *self.exists_args], quiet=True, critical=False):
             found = True
-        # if windows and a non-path entry, try to find the interpreter on the
-        # local system
-        elif sys.platform == 'win32' and os.path.basename(tool) == tool:
+        # if windows and only a executable name (e.g. python3.15), try to find
+        # the interpreter on the local system
+        elif sys.platform == 'win32' and tool == Path(tool.name):
             debug('{} tool not available in path; '
                   'attempting to search the system...', tool)
-            alt_tool = find_win32_python_interpreter(tool)
+            alt_tool = find_win32_python_interpreter(tool.name)
             if alt_tool:
                 debug('{} tool to be replaced by: {}', tool, alt_tool)
 

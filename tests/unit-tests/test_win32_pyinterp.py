@@ -3,7 +3,6 @@
 
 from tests import RelengToolTestCase
 from releng_tool.util.win32 import find_win32_python_interpreter
-import os
 import sys
 import unittest
 
@@ -17,7 +16,7 @@ class TestWin32PyInterp(RelengToolTestCase):
     def test_win32_pyinterp_default(self):
         interp = find_win32_python_interpreter('python')
         self.assertIsNotNone(interp)
-        self.assertTrue(os.path.isfile(interp))
+        self.assertTrue(interp.is_file())
 
     def test_win32_pyinterp_missing(self):
         interp = find_win32_python_interpreter('')
@@ -33,7 +32,7 @@ class TestWin32PyInterp(RelengToolTestCase):
 
         interp = find_win32_python_interpreter('python3.11')
         self.assertIsNotNone(interp)
-        self.assertTrue(os.path.isfile(interp))
+        self.assertTrue(interp.is_file())
 
     def test_win32_pyinterp_py0312(self):
         if sys.version_info[:2] != (3, 12):
@@ -41,7 +40,7 @@ class TestWin32PyInterp(RelengToolTestCase):
 
         interp = find_win32_python_interpreter('python3.12')
         self.assertIsNotNone(interp)
-        self.assertTrue(os.path.isfile(interp))
+        self.assertTrue(interp.is_file())
 
     def test_win32_pyinterp_py0313(self):
         if sys.version_info[:2] != (3, 13):
@@ -49,7 +48,7 @@ class TestWin32PyInterp(RelengToolTestCase):
 
         interp = find_win32_python_interpreter('python3.13')
         self.assertIsNotNone(interp)
-        self.assertTrue(os.path.isfile(interp))
+        self.assertTrue(interp.is_file())
 
     def test_win32_pyinterp_py0314(self):
         if sys.version_info[:2] != (3, 14):
@@ -57,7 +56,7 @@ class TestWin32PyInterp(RelengToolTestCase):
 
         interp = find_win32_python_interpreter('python3.14')
         self.assertIsNotNone(interp)
-        self.assertTrue(os.path.isfile(interp))
+        self.assertTrue(interp.is_file())
 
     def test_win32_pyinterp_py0315(self):
         if sys.version_info[:2] != (3, 15):
@@ -65,7 +64,7 @@ class TestWin32PyInterp(RelengToolTestCase):
 
         interp = find_win32_python_interpreter('python3.15')
         self.assertIsNotNone(interp)
-        self.assertTrue(os.path.isfile(interp))
+        self.assertTrue(interp.is_file())
 
     def test_win32_pyinterp_py0316(self):
         if sys.version_info[:2] != (3, 16):
@@ -73,4 +72,4 @@ class TestWin32PyInterp(RelengToolTestCase):
 
         interp = find_win32_python_interpreter('python3.16')
         self.assertIsNotNone(interp)
-        self.assertTrue(os.path.isfile(interp))
+        self.assertTrue(interp.is_file())

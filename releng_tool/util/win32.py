@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 import ctypes
 import os
 import re
@@ -13,7 +14,8 @@ except Exception:  # noqa: S110
     pass
 
 
-def enable_ansi():
+def enable_ansi(
+) -> None:
     """
     enable ansi in a windows command window
 
@@ -31,12 +33,14 @@ def enable_ansi():
 
     # adjust the console mode to parse output in the console
     # https://docs.microsoft.com/en-us/windows/console/setconsolemode
-    ENABLE_VIRTUAL_TERMINAL_PROCESSING = 7
-    mode = mode.value | ENABLE_VIRTUAL_TERMINAL_PROCESSING
-    kern32.SetConsoleMode(handle, mode)
+    ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
+    new_mode = mode.value | ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    kern32.SetConsoleMode(handle, new_mode)
 
 
-def find_win32_python_interpreter(target):
+def find_win32_python_interpreter(
+    target: str,
+) -> Path | None:
     """
     find a python interpreter on a windows system
 
@@ -146,7 +150,7 @@ def find_win32_python_interpreter(target):
 
                             # if matched to a target, stop
                             if target and target_ver == target:
-                                return full_path
+                                return Path(full_path)
 
                             found_interpreters[target_ver] = full_path
                             continue
@@ -161,12 +165,14 @@ def find_win32_python_interpreter(target):
     if found_interpreters:
         installed_vers = list(found_interpreters.keys())
         _sort_interpreters(installed_vers)
-        return found_interpreters[installed_vers[0]]
+        return Path(found_interpreters[installed_vers[0]])
 
     return None
 
 
-def _sort_interpreters(o):
+def _sort_interpreters(
+    o: list[str],
+) -> None:
     """
     in-place sort a list of interpreters
 
