@@ -252,6 +252,7 @@ file. Ensure that the package's public key has been registered into gpg.
                 original_site = fetch_opts.site
                 url_mirror = engine.opts.url_mirror.format(
                     name=pkg.name,
+                    revision=pkg.revision,
                     version=pkg.version,
                 )
                 new_site = url_mirror + cache_filename
