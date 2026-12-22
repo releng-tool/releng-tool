@@ -9,8 +9,6 @@ lint.ignore = [
     'BLE',
     # we are a bit complex for now
     'C90',
-    # we utilize a copyright header/setup that the check does not like
-    'CPY001',
     # ignore pydocstyle (interim)
     'D',
     # ignore eradicate since spdx ids and parenthesis are false flagged
@@ -89,6 +87,19 @@ lint.ignore = [
     'TRY301',
 ]
 
+[lint.flake8-copyright]
+min-file-size = 1
+notice-rgx = '''(?mx)
+    # optional shebang
+    ^(?:\#!.*\r?\n)?
+    # spdx license identifier required
+    ^\#\ SPDX-License-Identifier:\ [^\r\n]+\r?\n
+    # ignore any other leading copyrights that might be added
+    (?:\#\ Copyright\ .+\r?\n)*
+    # must include the releng-tool copyright
+    \#\ Copyright\ releng-tool\r?$
+'''
+
 [lint.per-file-ignores]
 'releng_tool/api/__init__.py' = [
     'ARG002',
@@ -100,12 +111,17 @@ lint.ignore = [
 ]
 
 'tests/templates/**' = [
+    'CPY001',
     'F821',
 ]
 
 'tests/**' = [
     'T201',
     'T203',
+]
+
+'tests/unit-tests/assets/**y' = [
+    'CPY001',
 ]
 
 'tests/unit-tests/test_util_hash.py' = [

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-# Copyright releng-tool
 # SPDX-License-Identifier: BSD-2-Clause
+# Copyright releng-tool
 
 from pathlib import Path
 import configparser
