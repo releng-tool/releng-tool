@@ -148,17 +148,16 @@ class PythonTool(RelengTool):
         # register the host path into PYTHONPATH, allowing other packages
         # and scripts to utilize host packages
         libpath = sysroot / syscfg_paths['purelib'].removeprefix('/')
-        self._register_path('PYTHONPATH', libpath, 'library')
+        self._register_path('PYTHONPATH', libpath)
 
         # also register a path to a common scripts folder
         scripts_path = sysroot / syscfg_paths['scripts'].removeprefix('/')
-        self._register_path('PATH', scripts_path, 'scripts')
+        self._register_path('PATH', scripts_path)
 
     def _register_path(
         self,
         key: str,
         path: Path,
-        desc: str,
     ) -> None:
         """
         registers a path into a provided environment key and `sys.path`
@@ -170,7 +169,6 @@ class PythonTool(RelengTool):
         Args:
             key: the environment key to register on
             path: the path to register
-            desc: description to include in a debug log indication registration
         """
 
         register_python_path(path, critical=False, force=True, prepend=True)
