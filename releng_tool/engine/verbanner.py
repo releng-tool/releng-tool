@@ -43,7 +43,16 @@ def package_versions_banner(
     if 'releng.log.skip_package_versions_banner' in opts.quirks:
         return
 
-    note('package version configuration')
+    # compile a list of package-versions to print before attempting to output
+    #
+    # We prepare ahead of time for two reasons:
+    #  - Easily skip scenarios where we have no revisioned packages.
+    #  - If resolving revisions, we want to pre-resolve to avoid the chance of
+    #    debug/verbose prints mixing with execute-related output.
+    entries: list[str] = []
+    if resolve_revisions:
+        verbose('compiling list of final package revisions...')
+
     for pkg in sorted(pkgs, key=lambda pkg: pkg.name):
         # if we have revision, use it in the print
         if pkg.revision:
@@ -55,11 +64,20 @@ def package_versions_banner(
                 if resolved_revision and pkg.revision != resolved_revision:
                     revision_desc += f' ({resolved_revision})'
 
-            log(f'{pkg.name}: {revision_desc}')
+            entries.append(f'{pkg.name}: {revision_desc}')
         # although, not all packages may have a revision (e.g. site-only fetch);
         # if we have a site, try printing it instead
         elif pkg.site:
-            log(f'{pkg.name}: {pkg.site}')
+            entries.append(f'{pkg.name}: {pkg.site}')
+
+    # if we have no entries, stop
+    if not entries:
+        return
+
+    # print version banner
+    note('package version configuration')
+    for entry in entries:
+        log(entry)
 
     # if a user requests to wait a moment after dumping the revision
     # information, hold
