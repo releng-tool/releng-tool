@@ -212,8 +212,10 @@ Please correct the following hash file:
             # extract the specific hash type, if the entry includes a key length
             hash_type, _, _ = hash_entry.partition(':')
 
-            hashers[hash_entry] = _get_hasher(hash_type)
-            if not hashers[hash_entry]:
+            detected_hasher = _get_hasher(hash_type)
+            if detected_hasher:
+                hashers[hash_entry] = detected_hasher
+            else:
                 if not quiet:
                     err(f'''\
 unsupported hash type
@@ -255,9 +257,10 @@ Ensure the hash file correctly names an expected file.
             return HashResult.MISSING_LISTED
 
         for hash_entry, hasher in hashers.items():
-            _, _, hash_len = hash_entry.partition(':')
-            if hash_len:
-                digest = hasher.hexdigest(int(hash_len))
+            _, _, hash_len_value = hash_entry.partition(':')
+            if hash_len_value:
+                hash_len = int(hash_len_value)
+                digest = hasher.hexdigest(hash_len)  # type: ignore[call-arg]
             else:
                 digest = hasher.hexdigest()
 
@@ -284,7 +287,9 @@ hash mismatch detected
     return HashResult.VERIFIED
 
 
-def _get_hasher(hash_type):
+def _get_hasher(
+    hash_type: str,
+) -> hashlib._Hash | None:
     """
     obtain a hasher instance from the provided type
 
