@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from pathlib import Path
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
