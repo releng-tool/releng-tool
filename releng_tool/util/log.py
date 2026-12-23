@@ -40,9 +40,6 @@ def log(msg: str = '', *args, end: str = '\n', expand: bool = True) -> None:
 
     Logs a (normal) message to the output stream with a trailing new line.
 
-    The default output stream is standard output unless the runtime is
-    configured in an API mode.
-
     .. code-block:: python
 
         log('this is a message')
