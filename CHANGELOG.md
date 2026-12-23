@@ -494,7 +494,7 @@
   revision
 - Introduce `LIBFOO_GIT_SUBMODULES` for package Git-specific configurations
 - Introduce `releng_execute_rv` helper script function
-- Introduce statistic tracking (stage durations) which generate to into the
+- Introduce statistic tracking (stage durations) which generate into the
   output folder after execution
 - Introduce support for package-specific distclean
 - Introduce support for package-specific license processing
