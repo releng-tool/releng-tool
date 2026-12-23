@@ -185,7 +185,7 @@ def is_debug(tag: str | None = None) -> bool:
     .. versionadded:: 2.10
 
     Allows a caller to determine whether or not the instance is actively
-    configured with debug messaging. This allow a caller to have the option to
+    configured with debug messaging. This allows a caller to have the option to
     decide whether or not it needs to prepare a message for a ``debug`` call,
     if the message to be built may incur a performance cost.
 
@@ -214,9 +214,9 @@ def is_verbose(tag: str | None = None) -> bool:
     .. versionadded:: 2.10
 
     Allows a caller to determine whether or not the instance is actively
-    configured with verbose messaging. This allow a caller to have the option to
-    decide whether or not it needs to prepare a message for a ``verbose`` call,
-    if the message to be built may include a performance cost.
+    configured with verbose messaging. This allows a caller to have the option
+    to decide whether or not it needs to prepare a message for a ``verbose``
+    call, if the message to be built may include a performance cost.
 
     .. code-block:: python
 
