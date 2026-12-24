@@ -60,7 +60,6 @@ class RelengEngineOptions:
     Configuration options to be passed into an engine instance.
 
     Attributes:
-        assets_dir: directory container for cache/download directories
         build_dir: directory container for all builds
         build_id: identifier to use for this execution run
         build_variant: variant value to use for this execution run
@@ -122,7 +121,6 @@ class RelengEngineOptions:
         vsdevcmd_products: vswhere products to search for
     """
 
-    assets_dir: str | None
     build_dir: str
     build_id: int | None
     build_variant: str | None
@@ -567,7 +565,6 @@ class RelengEngineOptions:
                     target_action_input = forward_args
 
         return cls(
-            assets_dir=str(assets_dir) if assets_dir else None,
             build_dir=str(build_dir),
             build_id=build_id,
             build_variant=build_variant,

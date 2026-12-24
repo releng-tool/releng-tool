@@ -41,7 +41,8 @@ class TestMainlineArgs(RelengToolTestCase):
                 'example-path',
             ])
             opts = engine.call_args.args[0]
-            self.assertIn('example-path', opts.assets_dir)
+            self.assertIn('example-path', opts.cache_dir)
+            self.assertIn('example-path', opts.dl_dir)
 
     def test_mainline_args_build_id_invalid_type(self):
         with self._setup(), self.assertRaises(SystemExit):
