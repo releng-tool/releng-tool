@@ -214,10 +214,12 @@ class RelengEngine:
 
                 for dcfg in deprecated_cfgs:
                     script_name = os.path.join(self.opts.root_dir, dcfg)
-                    conf_point, conf_point_exists = opt_file(script_name)
+                    conf_point, conf_point_exists = opt_file(
+                        script_name, warn_deprecated=False)
                     if os.path.isfile(conf_point):
-                        warn('using deprecated configuration file {} -- switch '
-                             'to {}.rt when possible',
+                        warn('using deprecated configuration file "{}" which '
+                             'support will be removed next release -- switch '
+                             'to "{}.rt"',
                              os.path.basename(conf_point),
                              RELENG_CONF_NAME)
                         break
@@ -910,10 +912,12 @@ has failed. Ensure the following path is accessible for this user:
 
             for deprecated_post in deprecated_posts:
                 script_name = os.path.join(self.opts.root_dir, deprecated_post)
-                build_script, postbuild_exists = opt_file(script_name)
+                build_script, postbuild_exists = opt_file(
+                    script_name, warn_deprecated=False)
                 if os.path.isfile(build_script):
-                    warn('using deprecated post-processing file {} -- switch '
-                         'to {}.rt when possible',
+                    warn('using deprecated post-processing file "{}" which '
+                         'support will be removed next release -- switch '
+                         'to "{}.rt"',
                          os.path.basename(build_script),
                          RELENG_POST_BUILD_NAME)
                     break
