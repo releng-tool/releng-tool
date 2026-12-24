@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import err
 from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
-import os
 
 
 def initialize_sample(opts):
@@ -24,23 +24,23 @@ def initialize_sample(opts):
         issue has occurred generating the sample project
     """
 
-    root_dir = opts.root_dir
+    root_dir = Path(opts.root_dir)
 
     if not mkdir(root_dir):
         return False
 
-    if os.listdir(root_dir):
-        err('unable to initialize sample project is non-empty directory')
+    if any(root_dir.iterdir()):
+        err('unable to initialize sample project in non-empty directory')
         return False
 
-    sample_dir = os.path.join(root_dir, 'package', 'sample')
+    sample_dir = root_dir / 'package' / 'sample'
 
     success = True
     if mkdir(sample_dir):
-        # sample project
-        sample_defs = os.path.join(root_dir, 'package', 'sample', 'sample.rt')
+        # sample package
+        sample_defs = sample_dir / 'sample.rt'
         try:
-            with open(sample_defs, 'w') as f:
+            with sample_defs.open('w') as f:
                 f.write('''\
 # SPDX-License-Identifier: YOUR_LICENSE
 # Copyright YOUR_COPYRIGHT
@@ -63,8 +63,8 @@ def initialize_sample(opts):
 
     # .gitignore  (assumption)
     try:
-        project_gitignore = os.path.join(root_dir, '.gitignore')
-        with open(project_gitignore, 'w') as f:
+        project_gitignore = root_dir / '.gitignore'
+        with project_gitignore.open('w') as f:
             f.write('''\
 # releng-tool
 /cache/
@@ -81,8 +81,8 @@ def initialize_sample(opts):
 
     # releng project
     try:
-        project_defs = os.path.join(root_dir, 'releng-tool.rt')
-        with open(project_defs, 'w') as f:
+        project_defs = root_dir / 'releng-tool.rt'
+        with project_defs.open('w') as f:
             f.write('''\
 # SPDX-License-Identifier: YOUR_LICENSE
 # Copyright YOUR_COPYRIGHT
