@@ -45,15 +45,15 @@ def initialize_sample(opts):
 # SPDX-License-Identifier: YOUR_LICENSE
 # Copyright YOUR_COPYRIGHT
 
-#SAMPLE_LICENSE = ['<license name>']
-#SAMPLE_LICENSE_FILES = ['<license file>']
+#SAMPLE_LICENSE = '<license name>'
+#SAMPLE_LICENSE_FILES = '<license file>'
 #SAMPLE_NEEDS = []
 #SAMPLE_SITE = '<location for sources>'
 #SAMPLE_TYPE = '<package-type>'
 #SAMPLE_VERSION = '<package-version>'
 ''')
 
-            verbose('written sample file')
+            verbose('written sample package definition')
         except OSError as e:
             err('unable to generate a sample.rt file')
             verbose(str(e))
@@ -79,7 +79,7 @@ def initialize_sample(opts):
         verbose(str(e))
         success = False
 
-    # releng project
+    # releng-tool project configuration
     try:
         project_defs = root_dir / 'releng-tool.rt'
         with project_defs.open('w') as f:
@@ -87,12 +87,14 @@ def initialize_sample(opts):
 # SPDX-License-Identifier: YOUR_LICENSE
 # Copyright YOUR_COPYRIGHT
 
-packages = [
-    'sample',
-]
+releng_config(
+    packages=[
+        'sample',
+    ],
+)
 ''')
 
-        verbose('written releng file')
+        verbose('written releng-tool.rt file')
     except OSError as e:
         err('unable to generate a releng-tool.rt file')
         verbose(str(e))
@@ -102,4 +104,5 @@ packages = [
         log('initialized empty releng-tool project')
     else:
         warn('partially initialized a releng-tool project')
+
     return success
