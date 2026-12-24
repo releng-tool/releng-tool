@@ -172,7 +172,7 @@ class RelengEngineOptions:
     sbom_format: list[str]
     spdx: dict[str, dict[str, dict[str, Any]]]
     staging_dir: Any
-    symbols_dir: str
+    symbols_dir: Path
     sysroot_prefix: str
     target_action: str | None
     target_action_input: Any
@@ -617,7 +617,7 @@ class RelengEngineOptions:
             sbom_format=sbom_format,
             spdx={},
             staging_dir=str(staging_dir),
-            symbols_dir=str(symbols_dir),
+            symbols_dir=symbols_dir,
             sysroot_prefix=DEFAULT_SYSROOT_PREFIX,
             target_action=target_action,
             target_action_input=target_action_input,

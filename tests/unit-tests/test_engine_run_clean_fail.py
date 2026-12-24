@@ -289,7 +289,7 @@ class TestEngineRunCleanFail(RelengToolTestCase):
 
     def test_engine_run_clean_fail_noperm_check_symbols_dir_clean(self):
         def rmcmd(path, **kwargs):  # noqa: ARG001
-            if str(path) == self.opts.symbols_dir:
+            if path == self.opts.symbols_dir:
                 raise OSError('Mocked permission denied')
 
         with mock_os_remove_permission_denied(f=rmcmd):
@@ -299,7 +299,7 @@ class TestEngineRunCleanFail(RelengToolTestCase):
 
     def test_engine_run_clean_fail_noperm_check_symbols_dir_distclean(self):
         def rmcmd(path, **kwargs):  # noqa: ARG001
-            if str(path) == self.opts.symbols_dir:
+            if path == self.opts.symbols_dir:
                 raise OSError('Mocked permission denied')
 
         with mock_os_remove_permission_denied(f=rmcmd):
@@ -309,7 +309,7 @@ class TestEngineRunCleanFail(RelengToolTestCase):
 
     def test_engine_run_clean_fail_noperm_check_symbols_dir_mrproper(self):
         def rmcmd(path, **kwargs):  # noqa: ARG001
-            if str(path) == self.opts.symbols_dir:
+            if path == self.opts.symbols_dir:
                 raise OSError('Mocked permission denied')
 
         with mock_os_remove_permission_denied(f=rmcmd):
