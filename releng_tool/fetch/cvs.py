@@ -9,7 +9,6 @@ from releng_tool.util.log import err
 from releng_tool.util.log import log
 from releng_tool.util.log import note
 from releng_tool.util.log import verbose
-import os
 
 
 def fetch(opts):
@@ -58,7 +57,7 @@ def fetch_default(opts):
     site = opts.site
     work_dir = opts.work_dir
 
-    cache_basename = os.path.basename(cache_file)
+    cache_basename = cache_file.name
     cache_stem, __ = interpret_stem_extension(cache_basename)
 
     note('fetching {}...', name)
@@ -73,8 +72,8 @@ def fetch_default(opts):
         err('unable to checkout module')
         return None
 
-    cvs_module_dir = os.path.join(work_dir, cache_stem)
-    if not os.path.exists(cvs_module_dir):
+    cvs_module_dir = work_dir / cache_stem
+    if not cvs_module_dir.exists():
         err('no sources available for the provided revision')
         return None
 
@@ -116,8 +115,8 @@ def fetch_local_srcs(opts):
     # cvs does not allow us to explicitly clone into a specific directory;
     # instead, adjust the working directory to where the folder will be held
     # and execute the checkout to specify the directory stem to use
-    container_dir = os.path.dirname(target_dir)
-    basename = os.path.basename(target_dir)
+    container_dir = target_dir.parent
+    basename = target_dir.name
 
     # CVS requires the base directory exists before attempting to checkout
     verbose('preparing container directory')

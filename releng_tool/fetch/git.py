@@ -14,7 +14,6 @@ from releng_tool.util.log import note
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.strccenum import StrCcEnum
-import os
 
 
 class GitExistsType(StrCcEnum):
@@ -126,7 +125,7 @@ def fetch_default(opts):
     git_dir = '--git-dir=' + cache_dir
 
     # check if we have the target revision cached; if so, package is ready
-    if os.path.isdir(cache_dir) and not opts.ignore_cache:
+    if cache_dir.is_dir() and not opts.ignore_cache:
         erv = revision_exists(git_dir, revision)
         if erv in REVISION_EXISTS:
             # ensure configuration is properly synchronized
@@ -148,13 +147,13 @@ def fetch_default(opts):
                 submodules = _extract_submodules(opts, cache_dir, revision)
 
                 for submodule in submodules:
-                    if not os.path.isdir(submodule.cache_dir):
+                    if not submodule.cache_dir.is_dir():
                         debug(f'missing submodule cache: {submodule.path}')
                         opts.ignore_cache = True
                         break
 
                     erv = revision_exists(
-                        submodule.cache_dir, submodule.revision)
+                        f'--git-dir={submodule.cache_dir}', submodule.revision)
                     if erv not in REVISION_EXISTS:
                         debug('missing submodule revision '
                              f'({submodule.revision}): {submodule.path}')
@@ -234,7 +233,7 @@ def _fetch_srcs(opts, cache_dir, revision, desc=None, refspecs=None):
         ``True`` if the fetch was successful; ``False`` otherwise
     """
 
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
     if not desc:
         desc = f'repository: {opts.name}'
@@ -402,7 +401,7 @@ def _create_bare_git_repo(opts, cache_dir, site: str):
         ``True`` if the repository could be created; ``False`` otherwise
     """
 
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
     # We are about to create a bare repository. However, a bare repository
     # much match the object format of the remote is plans to bind to. If a
@@ -540,7 +539,7 @@ def _sync_git_origin(cache_dir, site):
         ``True`` if the site is synchronized; ``False`` otherwise
     """
 
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
     # silently try to add origin first, to lazily handle a missing case
     GIT.execute([git_dir, 'remote', 'add', 'origin', site],
@@ -576,7 +575,7 @@ def _extract_submodules(opts, cache_dir, revision):
     assert revision
     entries: list[GitSubmodule] = []
 
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
     # find a .gitmodules configuration on the target revision
     tree_ref = revision
@@ -620,18 +619,16 @@ def _extract_submodules(opts, cache_dir, revision):
         debug('submodule revision: {}', submodule_revision)
 
         ckey = pkg_cache_key(submodule_url)
-        root_cache_dir = os.path.abspath(
-            os.path.join(opts.cache_dir, os.pardir))
-        submodule_cache_dir = os.path.join(root_cache_dir, ckey)
+        root_cache_dir = opts.cache_dir.resolve().parent
+        submodule_cache_dir = root_cache_dir / ckey
 
         # check to make sure the submodule's path isn't pointing to a relative
         # path outside the expected cache base
-        check_abs = os.path.abspath(submodule_cache_dir)
-        check_common = os.path.commonpath((submodule_cache_dir, check_abs))
-        if check_abs != check_common:
+        submodule_cache_dir_abs = submodule_cache_dir.resolve()
+        if not submodule_cache_dir_abs.is_relative_to(submodule_cache_dir):
             err('unable to process submodule pathed outside of bare repository')
-            verbose('submodule expected base: {}', check_common)
-            verbose('submodule absolute path: {}', check_abs)
+            verbose('submodule expected base: {}', submodule_cache_dir)
+            verbose('submodule absolute path: {}', submodule_cache_dir_abs)
             raise RelengToolUnexpectedGitSubmoduleError
 
         submodule_entry = GitSubmodule(
@@ -698,10 +695,10 @@ def _fetch_submodule(opts, name, cache_dir, revision, site):
     Returns:
         ``True`` if the submodule has been fetched; ``False`` otherwise
     """
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
     # check if we have the target revision cached; if so, submodule is ready
-    if os.path.isdir(cache_dir) and not opts.ignore_cache:
+    if cache_dir.is_dir() and not opts.ignore_cache:
         if not revision:
             return _sync_git_origin(cache_dir, site)
 
@@ -748,11 +745,11 @@ def _validate_cache(cache_dir):
         a 2-tuple (if a cache directory exists; and if validation failed)
     """
 
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
     bad_validation = False
     has_cache = False
-    if os.path.isdir(cache_dir):
+    if cache_dir.is_dir():
         log('cache directory detected; validating')
         if GIT.execute([git_dir, 'rev-parse'], cwd=cache_dir, quiet=True):
             debug('cache directory validated')
@@ -761,7 +758,7 @@ def _validate_cache(cache_dir):
             log('cache directory has errors; will re-downloaded')
             if not path_remove(cache_dir):
                 err('unable to cleanup cache folder for package\n'
-                    ' (cache folder: {})', cache_dir)
+                   f' (cache folder: {cache_dir.as_posix()})')
                 bad_validation = True
 
     return has_cache, bad_validation

@@ -35,7 +35,7 @@ def fetch(opts):
 
     note('fetching {}...', name)
 
-    cache_dir = os.path.abspath(os.path.join(cache_file, os.pardir))
+    cache_dir = cache_file.resolve().parent
     if not mkdir(cache_dir):
         return None
 

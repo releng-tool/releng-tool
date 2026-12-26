@@ -142,7 +142,7 @@ local sources option to use the default process).
     out_dir = engine.opts.out_dir
     with temp_dir(out_dir) as work_dir, temp_dir(out_dir) as interim_cache_dir:
         with wd(work_dir):
-            interim_cache_file = os.path.join(interim_cache_dir, cache_filename)
+            interim_cache_file = Path(interim_cache_dir) / cache_filename
             fetch_opts.cache_file = P(interim_cache_file)
             fetch_opts.work_dir = P(work_dir)
 
@@ -281,7 +281,7 @@ file. Ensure that the package's public key has been registered into gpg.
 
             # if the fetch type has populated the package's cache directory
             # directly, we are done
-            if fetched == pkg.cache_dir:
+            if fetched == Path(pkg.cache_dir):
                 pass
             # if the fetch type has returned a file, the file needs to be hash
             # checked and then be moved into the download cache
@@ -323,7 +323,7 @@ verified. Ensure the hash file defines an entry for the expected cache file:
                         return False
 
                 if perform_file_asc_check:
-                    if not GPG.validate(pkg.asc_file, Path(interim_cache_file)):
+                    if not GPG.validate(pkg.asc_file, interim_cache_file):
                         err(f'''\
 failed to validate against ascii-armor
 
