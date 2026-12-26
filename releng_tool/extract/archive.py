@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengExtractOptions
 from releng_tool.exceptions import RelengToolOutsidePathError
 from releng_tool.tool.tar import TAR
 from releng_tool.util.io import interpret_stem_extension
@@ -24,17 +25,19 @@ TAR_SUPPORTED = (
 )
 
 
-def extract(opts):
+def extract(
+    opts: RelengExtractOptions,
+) -> bool:
     """
     support extraction of an archive into a build directory
 
-    With provided extraction options (``RelengExtractOptions``), the extraction
-    stage will be processed. The archive's extension will be used in attempt to
-    finding a matching tool/implementation which can be used to extract the
-    contents of the file. In the event that the method of extraction cannot be
-    determined, it will be assumed that the file is in fact not extractable.
-    Files which are not extracted are just copied into the build directly (e.g.
-    single resource files).
+    With provided extraction options, the extraction stage will be processed.
+    The archive's extension will be used in attempt to finding a matching
+    tool/implementation which can be used to extract the contents of the
+    file. In the event that the method of extraction cannot be determined,
+    it will be assumed that the file is in fact not extractable. Files which
+    are not extracted are just copied into the build directly (e.g. single
+    resource files).
 
     Args:
         opts: the extraction options
@@ -43,7 +46,6 @@ def extract(opts):
         ``True`` if the extraction stage is completed; ``False`` otherwise
     """
 
-    assert opts
     cache_file = opts.cache_file
     strip_count = opts.strip_count
     work_dir = opts.work_dir
@@ -68,7 +70,7 @@ def extract(opts):
             if not execute(tool_cmd.split(), cwd=work_dir, critical=False):
                 err('unable to extract with tool override\n'
                     ' (command: {})', tool_cmd)
-                return None
+                return False
 
         # attempt to extract the (compressed) tar archive with the host's
         # tar tool; if it does not exist, we'll fallback to using python's

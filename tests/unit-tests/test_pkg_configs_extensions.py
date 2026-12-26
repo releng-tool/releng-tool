@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from releng_tool.api import RelengExtractExtensionInterface
+from releng_tool.api import RelengExtractOptions
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages.exceptions import RelengToolInvalidPackageKeyValue
 from releng_tool.packages.exceptions import RelengToolUnknownExtractType
@@ -47,7 +48,11 @@ class TestPkgConfigsExtensions(TestPkgConfigsBase):
 
         # register the custom extraction type
         class MockExtract(RelengExtractExtensionInterface):
-            def extract(self, _name, _opts):
+            def extract(
+                self,
+                _name: str,
+                _opts: RelengExtractOptions,
+            ) -> bool:
                 return False
 
         CUSTOM_EXTRACT_NAME = 'ext-my-custom-extract-type'

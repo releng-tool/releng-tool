@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengExtractOptions
 from releng_tool.util.log import log
 
 
@@ -23,7 +24,11 @@ class RelengSeedExtension:
         else:
             return opts.cache_file
 
-    def extract(self, name, opts):
+    def extract(
+        self,
+        name: str,
+        opts: RelengExtractOptions,
+    ) -> bool:
         log('(seed) package', opts.name, 'has been extracted')
         return True
 

@@ -413,7 +413,11 @@ class RelengExtractExtensionInterface(RelengExtensionInterface):
     package definitions (for example "<PKG>_VCS_TYPE='ext-myawesometype'").
     """
 
-    def extract(self, name, opts):
+    def extract(
+        self,
+        name: str,
+        opts: RelengExtractOptions,
+    ) -> bool:
         """
         handle a custom extract operation
 
@@ -433,7 +437,7 @@ class RelengExtractExtensionInterface(RelengExtensionInterface):
 
         Args:
             name: the name of this extraction type
-            opts: the extract options (see ``RelengExtractOptions``)
+            opts: the extract options
 
         Returns:
             ``True`` on successful extraction; otherwise ``False``

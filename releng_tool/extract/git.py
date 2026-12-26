@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.api import RelengExtractOptions
 from releng_tool.packages import pkg_cache_key
 from releng_tool.tool.git import GIT
 from releng_tool.util.io_copy import path_copy_into
@@ -13,13 +14,15 @@ from releng_tool.util.log import warn
 import os
 
 
-def extract(opts):
+def extract(
+    opts: RelengExtractOptions,
+) -> bool:
     """
     support extraction (checkout) of a git cache into a build directory
 
-    With provided extraction options (``RelengExtractOptions``), the extraction
-    stage will be processed. A Git extraction process will populate a working
-    tree based off the cached Git tree acquired from the fetch stage.
+    With provided extraction options, the extraction stage will be processed.
+    A Git extraction process will populate a working tree based off the
+    cached Git tree acquired from the fetch stage.
 
     Args:
         opts: the extraction options
@@ -28,21 +31,21 @@ def extract(opts):
         ``True`` if the extraction stage is completed; ``False`` otherwise
     """
 
-    assert opts
     cache_dir = opts.cache_dir
+    git_submodules = opts._git_submodules  # type: ignore[attr-defined]
     revision = opts.revision
     work_dir = opts.work_dir
 
     if not GIT.exists():
         err('unable to extract package; git is not installed')
-        return None
+        return False
 
     # extract the package
     if not _workdir_extract(opts, cache_dir, work_dir, revision):
         return False
 
     # extract submodules (if configured to do so)
-    if opts._git_submodules:
+    if git_submodules:
         if not _process_submodules(opts, cache_dir, work_dir, revision):
             return False
 
