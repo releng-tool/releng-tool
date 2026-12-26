@@ -328,7 +328,7 @@ class RelengExtractOptions(RelengPackageOptions):
         cache_file: file to store cached content (if applicable)
         revision: revision to use to fetch from source control
         strip_count: strip-count for package extraction (if applicable)
-        work_dir: the working directory
+        work_dir: working directory to stage extracted content
     """
     def __init__(self):
         super().__init__()
@@ -349,19 +349,23 @@ class RelengFetchOptions(RelengPackageOptions):
     Attributes:
         cache_dir: directory to store cached content (if applicable)
         cache_file: file to store cached content (if applicable)
+        extra_opts: extra options that may be configured (LIBFOO_FETCH_OPTS)
         fetch_opts: command line options to apply (if applicable)
         ignore_cache: whether or not there is a hint to ignore cache information
         revision: revision to use to fetch from source control
         site: the site (uri) to acquire a package's resources
+        work_dir: working directory to stage fetched content
     """
     def __init__(self):
         super().__init__()
         self.cache_dir = None
         self.cache_file = None
+        self.extra_opts = None
         self.fetch_opts = None
         self.ignore_cache = None
         self.revision = None
         self.site = None
+        self.work_dir = None
 
 
 class RelengInstallOptions(RelengAssembledOptions):

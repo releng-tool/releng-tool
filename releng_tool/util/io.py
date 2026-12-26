@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Mapping
 from releng_tool.support import releng_script_envs
 from releng_tool.util.log import err
 from runpy import run_path
@@ -118,7 +119,7 @@ def interpret_stem_extension(basename):
 
 
 def prepare_arguments(
-    args: dict[str, object],
+    args: Mapping[str, object],
 ) -> list[str]:
     """
     prepares arguments from a dictionary
@@ -150,7 +151,7 @@ def prepare_arguments(
 
 
 def prepare_definitions(
-    defs: dict[str, object],
+    defs: Mapping[str, object],
     prefix: str | None = None,
 ) -> list[str]:
     """

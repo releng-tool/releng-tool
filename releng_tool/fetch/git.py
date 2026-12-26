@@ -2,6 +2,8 @@
 # Copyright releng-tool
 
 from dataclasses import dataclass
+from pathlib import Path
+from releng_tool.api import RelengFetchOptions
 from releng_tool.exceptions import RelengToolSilentException
 from releng_tool.packages import pkg_cache_key
 from releng_tool.tool.git import GIT
@@ -64,7 +66,7 @@ class GitSubmodule:
         revision: the revision of the submodule
         url: the origin url of the submodule
     """
-    cache_dir: str
+    cache_dir: Path
     path: str
     revision: str
     url: str
@@ -78,12 +80,13 @@ REVISION_EXISTS = [
 ]
 
 
-def fetch(opts):
+def fetch(
+    opts: RelengFetchOptions,
+) -> Path | None:
     """
     support fetching from git sources
 
-    With provided fetch options (``RelengFetchOptions``), the fetch stage will
-    be processed.
+    With provided fetch options, the fetch stage will be processed.
 
     Args:
         opts: fetch options
@@ -92,24 +95,23 @@ def fetch(opts):
         the fetched cache directory; ``None`` if fetching has failed
     """
 
-    assert opts
-
     if not GIT.exists():
         err('unable to fetch package; git is not installed')
         return None
 
-    if opts._local_srcs:
+    if opts._local_srcs:  # type: ignore[attr-defined]
         return fetch_local_srcs(opts)
 
     return fetch_default(opts)
 
 
-def fetch_default(opts):
+def fetch_default(
+    opts: RelengFetchOptions,
+) -> Path | None:
     """
     support fetching from git sources in a default operating mode
 
-    With provided fetch options (``RelengFetchOptions``), the fetch stage will
-    be processed.
+    With provided fetch options, the fetch stage will be processed.
 
     Args:
         opts: fetch options
@@ -119,6 +121,9 @@ def fetch_default(opts):
     """
 
     cache_dir = opts.cache_dir
+    git_refspecs = opts._git_refspecs  # type: ignore[attr-defined]
+    git_submodules = opts._git_submodules  # type: ignore[attr-defined]
+    git_verify_rev = opts._git_verify_revision  # type: ignore[attr-defined]
     name = opts.name
     revision = opts.revision
 
@@ -137,12 +142,12 @@ def fetch_default(opts):
             if opts.ignore_cache is None and erv == GitExistsType.EXISTS_BRANCH:
                 opts.ignore_cache = True
             # verify revision if configured to do so
-            elif opts._git_verify_revision and not _verify_revision(
+            elif git_verify_rev and not _verify_revision(
                     git_dir, revision, quiet=True):
                 opts.ignore_cache = True
             # if configured for sub-modules, also check if we have the
             # sub-modules fetched
-            elif opts._git_submodules:
+            elif git_submodules:
                 debug('validating submodules are also cached')
                 submodules = _extract_submodules(opts, cache_dir, revision)
 
@@ -184,11 +189,11 @@ def fetch_default(opts):
         return None
 
     # fetch sources for this repository
-    if not _fetch_srcs(opts, cache_dir, revision, refspecs=opts._git_refspecs):
+    if not _fetch_srcs(opts, cache_dir, revision, refspecs=git_refspecs):
         return None
 
     # verify revision (if configured to check it)
-    if opts._git_verify_revision:
+    if git_verify_rev:
         if not _verify_revision(git_dir, revision):
             err('''\
 failed to validate git revision
@@ -202,14 +207,20 @@ is signed and that the package's public key has been registered in the system.
             return None
 
     # fetch submodules (if configured to do so)
-    if opts._git_submodules:
+    if git_submodules:
         if not _fetch_submodules(opts, cache_dir, revision):
             return None
 
     return cache_dir
 
 
-def _fetch_srcs(opts, cache_dir, revision, desc=None, refspecs=None):
+def _fetch_srcs(
+    opts: RelengFetchOptions,
+    cache_dir: Path,
+    revision: str,
+    desc: str | None = None,
+    refspecs: list[str] | None = None,
+) -> bool:
     """
     invokes a git fetch call of the configured origin into a bare repository
 
@@ -226,14 +237,16 @@ def _fetch_srcs(opts, cache_dir, revision, desc=None, refspecs=None):
         opts: fetch options
         cache_dir: the bare repository to fetch into
         revision: expected revision desired from the repository
-        desc (optional): description to use for error message
-        refspecs (optional): additional refspecs to add to the fetch call
+        desc: description to use for error message
+        refspecs: additional refspecs to add to the fetch call
 
     Returns:
         ``True`` if the fetch was successful; ``False`` otherwise
     """
 
+    git_depth = opts._git_depth  # type: ignore[attr-defined]
     git_dir = f'--git-dir={cache_dir}'
+    quirks = opts._quirks  # type: ignore[attr-defined]
 
     if not desc:
         desc = f'repository: {opts.name}'
@@ -249,9 +262,9 @@ def _fetch_srcs(opts, cache_dir, revision, desc=None, refspecs=None):
 
     # limit fetch depth
     target_depth = 1
-    if opts._git_depth is not None:
-        target_depth = opts._git_depth
-    limited_fetch = (target_depth and 'releng.git.no_depth' not in opts._quirks)
+    if git_depth is not None:
+        target_depth = git_depth
+    limited_fetch = (target_depth and 'releng.git.no_depth' not in quirks)
 
     depth_cmds = [
         '--depth',
@@ -259,7 +272,7 @@ def _fetch_srcs(opts, cache_dir, revision, desc=None, refspecs=None):
     ]
 
     # if a revision is provided, first attempt to do a revision-specific fetch
-    quick_fetch = 'releng.git.no_quick_fetch' not in opts._quirks
+    quick_fetch = 'releng.git.no_quick_fetch' not in quirks
     if revision and quick_fetch:
         ls_cmd = [
             'ls-remote',
@@ -320,7 +333,7 @@ def _fetch_srcs(opts, cache_dir, revision, desc=None, refspecs=None):
         if exists_state in REVISION_EXISTS:
             pass
         elif (exists_state == GitExistsType.MISSING_HASH and
-                limited_fetch and opts._git_depth is None):
+                limited_fetch and git_depth is None):
             warn('failed to find hash on depth-limited fetch; fetching all...')
 
             fetch_cmd = list(prepared_fetch_cmd)
@@ -342,7 +355,10 @@ def _fetch_srcs(opts, cache_dir, revision, desc=None, refspecs=None):
     return True
 
 
-def revision_exists(git_dir, revision):
+def revision_exists(
+    git_dir: str,
+    revision: str,
+) -> GitExistsType:
     """
     check if the provided revision exists
 
@@ -361,7 +377,7 @@ def revision_exists(git_dir, revision):
             'refs/tags/' + revision], quiet=True):
         return GitExistsType.EXISTS_TAG
 
-    output = []
+    output: list[str] = []
     if not GIT.execute([git_dir, 'rev-parse', '--quiet', '--verify',
             revision], quiet=True, capture=output):
         if not GIT.execute([git_dir, 'rev-parse', '--quiet', '--verify',
@@ -384,7 +400,11 @@ def revision_exists(git_dir, revision):
     return GitExistsType.EXISTS_BRANCH
 
 
-def _create_bare_git_repo(opts, cache_dir, site: str):
+def _create_bare_git_repo(
+    opts: RelengFetchOptions,
+    cache_dir: Path,
+    site: str,
+) -> bool:
     """
     create a bare git repository
 
@@ -402,14 +422,14 @@ def _create_bare_git_repo(opts, cache_dir, site: str):
     """
 
     git_dir = f'--git-dir={cache_dir}'
+    object_format = opts._git_object_format  # type: ignore[attr-defined]
+    quirks = opts._quirks  # type: ignore[attr-defined]
 
     # We are about to create a bare repository. However, a bare repository
     # much match the object format of the remote is plans to bind to. If a
     # user explicitly indicates the object format to use, use it. For all
     # other cases, we will attempt to query the site for this information.
-    object_format = opts._git_object_format
-
-    if not object_format and 'releng.git.no_object_format' not in opts._quirks:
+    if not object_format and 'releng.git.no_object_format' not in quirks:
         # query the remote's HEAD state with tracing enabled to help detected
         # the object format
         output: list[str] = []
@@ -485,7 +505,9 @@ def _create_bare_git_repo(opts, cache_dir, site: str):
     return False
 
 
-def _sync_git_configuration(opts):
+def _sync_git_configuration(
+    opts: RelengFetchOptions,
+) -> bool:
     """
     ensure the git configuration is properly synchronized with this repository
 
@@ -506,6 +528,7 @@ def _sync_git_configuration(opts):
     """
 
     cache_dir = opts.cache_dir
+    git_config = opts._git_config  # type: ignore[attr-defined]
     git_dir = '--git-dir=' + cache_dir
     site = opts.site
 
@@ -513,8 +536,8 @@ def _sync_git_configuration(opts):
         return False
 
     # apply repository-specific configurations
-    if opts._git_config:
-        for key, val in opts._git_config.items():
+    if git_config:
+        for key, val in git_config.items():
             if not GIT.execute([git_dir, 'config', key, val], cwd=cache_dir):
                 err('unable to apply configuration entry "{}" with value "{}"',
                     key, val)
@@ -523,7 +546,10 @@ def _sync_git_configuration(opts):
     return True
 
 
-def _sync_git_origin(cache_dir, site):
+def _sync_git_origin(
+    cache_dir: Path,
+    site: str,
+) -> bool:
     """
     synchronize an origin site to a git configuration
 
@@ -553,7 +579,11 @@ def _sync_git_origin(cache_dir, site):
     return True
 
 
-def _extract_submodules(opts, cache_dir, revision):
+def _extract_submodules(
+    opts: RelengFetchOptions,
+    cache_dir: Path,
+    revision: str,
+) -> list[GitSubmodule]:
     """
     extract known submodules on a provided cache/bare repository
 
@@ -642,7 +672,11 @@ def _extract_submodules(opts, cache_dir, revision):
     return entries
 
 
-def _fetch_submodules(opts, cache_dir, revision):
+def _fetch_submodules(
+    opts: RelengFetchOptions,
+    cache_dir: Path,
+    revision: str,
+) -> bool:
     """
     fetch the submodules on a provided cache/bare repository
 
@@ -675,7 +709,13 @@ def _fetch_submodules(opts, cache_dir, revision):
     return True
 
 
-def _fetch_submodule(opts, name, cache_dir, revision, site):
+def _fetch_submodule(
+    opts: RelengFetchOptions,
+    name: str,
+    cache_dir: Path,
+    revision: str,
+    site: str,
+) -> bool:
     """
     fetch a submodule into a provided cache/bar repository
 
@@ -710,7 +750,7 @@ def _fetch_submodule(opts, name, cache_dir, revision, site):
     # validate any cache directory (if one exists)
     has_cache, bad_validation = _validate_cache(cache_dir)
     if bad_validation:
-        return None
+        return False
 
     # if we have no cache for this repository, build one
     if not has_cache:
@@ -729,7 +769,9 @@ def _fetch_submodule(opts, name, cache_dir, revision, site):
     return _fetch_srcs(opts, cache_dir, revision, desc=desc)
 
 
-def _validate_cache(cache_dir):
+def _validate_cache(
+    cache_dir: Path,
+) -> tuple[bool, bool]:
     """
     validate an existing cache directory to fetch on
 
@@ -764,7 +806,12 @@ def _validate_cache(cache_dir):
     return has_cache, bad_validation
 
 
-def _verify_revision(git_dir, revision, quiet=False):
+def _verify_revision(
+    git_dir: Path,
+    revision: str,
+    *,
+    quiet: bool = False,
+) -> bool:
     """
     verify the gpg signature for a target revision
 
@@ -774,7 +821,7 @@ def _verify_revision(git_dir, revision, quiet=False):
     Args:
         git_dir: the Git directory
         revision: the revision to verify
-        quiet (optional): whether or not the log if verification is happening
+        quiet: whether or not the log if verification is happening
 
     Returns:
         ``True`` if the revision is signed; ``False`` otherwise
@@ -801,12 +848,13 @@ def _verify_revision(git_dir, revision, quiet=False):
     return GIT.execute([git_dir, verified_cmd, revision], quiet=quiet)
 
 
-def fetch_local_srcs(opts):
+def fetch_local_srcs(
+    opts: RelengFetchOptions,
+) -> Path | None:
     """
     support fetching from git sources in a local-sources mode
 
-    With provided fetch options (``RelengFetchOptions``), the fetch stage will
-    be processed.
+    With provided fetch options, the fetch stage will be processed.
 
     Args:
         opts: fetch options
@@ -815,13 +863,10 @@ def fetch_local_srcs(opts):
         the fetched cache directory; ``None`` if fetching has failed
     """
 
-    assert opts._build_dir
-    assert opts._local_srcs
-
     cache_dir = opts.cache_dir
     name = opts.name
     site = opts.site
-    target_dir = opts._build_dir
+    target_dir = opts._build_dir  # type: ignore[attr-defined]
 
     note('fetching {}...', name)
 

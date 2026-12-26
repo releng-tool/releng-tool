@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
+from releng_tool.api import RelengFetchOptions
 from releng_tool.tool.git import GIT
 from releng_tool.util.io_tar import tar_cachefile
 from releng_tool.util.log import err
@@ -8,12 +10,13 @@ from releng_tool.util.log import log
 from releng_tool.util.log import note
 
 
-def fetch(opts):
+def fetch(
+    opts: RelengFetchOptions,
+) -> Path | None:
     """
     support fetching from perforce sources
 
-    With provided fetch options (``RelengFetchOptions``), the fetch stage will
-    be processed.
+    With provided fetch options, the fetch stage will be processed.
 
     Args:
         opts: fetch options
@@ -22,7 +25,6 @@ def fetch(opts):
         the fetched cache file; ``None`` if fetching has failed
     """
 
-    assert opts
     cache_file = opts.cache_file
     name = opts.name
     revision = opts.revision

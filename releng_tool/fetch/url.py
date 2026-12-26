@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
+from releng_tool.api import RelengFetchOptions
 from releng_tool.util.log import err
 from releng_tool.util.log import log
 from releng_tool.util.log import note
@@ -19,15 +21,16 @@ REQUEST_READ_BLOCKSIZE = 8192
 RETRY_ATTEMPTS = 3
 
 # the maximum duration (in seconds) to wait for a retry event
-RETRY_DURATION = 10
+RETRY_DURATION = 10.
 
 
-def fetch(opts):
+def fetch(
+    opts: RelengFetchOptions,
+) -> Path | None:
     """
     support fetching from url sources
 
-    With provided fetch options (``RelengFetchOptions``), the fetch stage will
-    be processed.
+    With provided fetch options, the fetch stage will be processed.
 
     Args:
         opts: fetch options
@@ -36,8 +39,7 @@ def fetch(opts):
         the fetched cache file; ``None`` if fetching has failed
     """
 
-    assert opts
-    is_mirror = opts._mirror
+    is_mirror = opts._mirror  # type: ignore[attr-defined]
     name = opts.name
     site = opts.site
 
@@ -54,7 +56,7 @@ def fetch(opts):
             break
 
         # ignore non-transient errors
-        if code not in [408, 429, 500, 502, 503, 504]:
+        if not code or code not in [408, 429, 500, 502, 503, 504]:
             break
 
         # we still attempt a retry; first inform the user of the state
@@ -77,10 +79,12 @@ def fetch(opts):
     return None
 
 
-def _fetch_attempt(opts):
+def _fetch_attempt(
+    opts: RelengFetchOptions,
+) -> tuple[Path | None, int | None, Exception | None]:
     cache_file = opts.cache_file
     site = opts.site
-    urlopen_context = opts._urlopen_context
+    urlopen_context = opts._urlopen_context  # type: ignore[attr-defined]
 
     filename = os.path.basename(cache_file)
 
@@ -128,7 +132,10 @@ def _fetch_attempt(opts):
     log('completed download ({})', display_size(read))
     return cache_file, None, None
 
-def display_size(val):
+
+def display_size(
+    val: int,
+) -> str:
     """
     return a human-readable count value for the provided byte count
 
@@ -142,10 +149,11 @@ def display_size(val):
         the human-readable size
     """
 
+    fmt_val = float(val)
     SZ = 1024.
     for unit in ['B', 'KiB', 'MiB', 'GiB']:
-        if abs(val) < SZ:
-            return f'{val:3.1f} {unit}'
-        val /= SZ
+        if abs(fmt_val) < SZ:
+            return f'{fmt_val:3.1f} {unit}'
+        fmt_val /= SZ
 
-    return f'{val:.1f} TiB'
+    return f'{fmt_val:.1f} TiB'

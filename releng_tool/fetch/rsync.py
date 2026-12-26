@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
+from releng_tool.api import RelengFetchOptions
 from releng_tool.tool.rsync import RSYNC
 from releng_tool.util.io import interpret_stem_extension
 from releng_tool.util.io import prepare_arguments
@@ -12,12 +14,13 @@ from releng_tool.util.string import expand
 import os
 
 
-def fetch(opts):
+def fetch(
+    opts: RelengFetchOptions,
+) -> Path | None:
     """
     support fetching from rsync sources
 
-    With provided fetch options (``RelengFetchOptions``), the fetch stage will
-    be processed.
+    With provided fetch options, the fetch stage will be processed.
 
     Args:
         opts: fetch options
@@ -26,7 +29,6 @@ def fetch(opts):
         the fetched cache file; ``None`` if fetching has failed
     """
 
-    assert opts
     cache_file = opts.cache_file
     name = opts.name
     site = opts.site
