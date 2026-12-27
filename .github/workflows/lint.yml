@@ -6,7 +6,7 @@ name: Lint
 on:
   push:
     branches:
-    - main
+      - main
     paths:
       - '.github/workflows/lint.yml'
       - 'releng_tool/**'
@@ -19,7 +19,7 @@ on:
       - 'tox.ini'
   pull_request:
     branches:
-    - main
+      - main
     paths:
       - '.github/workflows/lint.yml'
       - 'releng_tool/**'

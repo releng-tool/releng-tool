@@ -6,7 +6,7 @@ name: Build
 on:
   push:
     branches:
-    - main
+      - main
     paths:
       - '.github/workflows/build.yml'
       - 'releng_tool/**'
@@ -16,7 +16,7 @@ on:
       - 'tox.ini'
   pull_request:
     branches:
-    - main
+      - main
     paths:
       - '.github/workflows/build.yml'
       - 'releng_tool/**'
