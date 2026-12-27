@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.engine.meson import DEFAULT_LIB_DIR
 from releng_tool.engine.meson import meson_prepare_environment
@@ -12,12 +13,14 @@ from releng_tool.util.string import expand
 import os
 
 
-def configure(opts):
+def configure(
+    opts: RelengConfigureOptions,
+) -> bool:
     """
     support configuration for meson projects
 
-    With provided configuration options (``RelengConfigureOptions``), the
-    configuration stage will be processed.
+    With provided configuration options, the configuration stage will be
+    processed.
 
     Args:
         opts: configuration options
@@ -25,6 +28,8 @@ def configure(opts):
     Returns:
         ``True`` if the configuration stage is completed; ``False`` otherwise
     """
+
+    meson_build_type = opts._meson_build_type  # type: ignore[attr-defined]
 
     if not MESON.exists():
         err('unable to configure package; meson is not installed')
@@ -75,7 +80,7 @@ def configure(opts):
 
     # options
     meson_opts = {
-        '--buildtype': opts._meson_build_type,
+        '--buildtype': meson_build_type,
     }
     if opts.conf_opts:
         meson_opts.update(expand(opts.conf_opts))

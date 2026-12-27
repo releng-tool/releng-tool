@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.tool.cmake import CMAKE
 from releng_tool.util.io import prepare_arguments
@@ -29,12 +30,14 @@ CMAKE_INCLUDE_INJECT_OPTIONS = [
 ]
 
 
-def configure(opts):
+def configure(
+    opts: RelengConfigureOptions,
+) -> bool:
     """
     support configuration for cmake projects
 
-    With provided configuration options (``RelengConfigureOptions``), the
-    configuration stage will be processed.
+    With provided configuration options, the configuration stage will be
+    processed.
 
     Args:
         opts: configuration options
@@ -42,6 +45,9 @@ def configure(opts):
     Returns:
         ``True`` if the configuration stage is completed; ``False`` otherwise
     """
+
+    cmake_build_type = opts._cmake_build_type  # type: ignore[attr-defined]
+    quirks = opts._quirks  # type: ignore[attr-defined]
 
     if not CMAKE.exists():
         err('unable to configure package; cmake is not installed')
@@ -86,7 +92,7 @@ def configure(opts):
     # definitions
     compiled_include_locs = ';'.join(include_locs)
     default_cmake_defs = {
-        'CMAKE_BUILD_TYPE': opts._cmake_build_type,
+        'CMAKE_BUILD_TYPE': cmake_build_type,
         # common paths for releng-tool sysroots
         'CMAKE_FIND_ROOT_PATH': ';'.join(sysroot_locs),
         'CMAKE_INCLUDE_PATH': compiled_include_locs,
@@ -111,18 +117,18 @@ def configure(opts):
         'CMAKE_SKIP_INSTALL_ALL_DEPENDENCY': 'ON',
     }
 
-    if 'releng.cmake.disable_default_prefix' not in opts._quirks:
+    if 'releng.cmake.disable_default_prefix' not in quirks:
         default_cmake_defs['CMAKE_PREFIX_PATH'] = ';'.join(prefix_locs)
     else:
         verbose('cmake prefix configuration disabled by quirk')
 
-    if 'releng.cmake.disable_direct_includes' not in opts._quirks:
+    if 'releng.cmake.disable_direct_includes' not in quirks:
         for option in CMAKE_INCLUDE_INJECT_OPTIONS:
             default_cmake_defs[option] = compiled_include_locs
     else:
         verbose('cmake direct includes disabled by quirk')
 
-    if 'releng.cmake.disable_export_compile_commands' not in opts._quirks:
+    if 'releng.cmake.disable_export_compile_commands' not in quirks:
         default_cmake_defs['CMAKE_EXPORT_COMPILE_COMMANDS'] = 'ON'
     else:
         verbose('cmake export compile commands configuration disabled by quirk')

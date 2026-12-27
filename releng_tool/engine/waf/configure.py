@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.tool.waf import WAF
 from releng_tool.util.io import prepare_arguments
@@ -17,12 +18,14 @@ DEFAULT_BIN_DIR = 'bin'
 DEFAULT_LIB_DIR = 'lib'
 
 
-def configure(opts):
+def configure(
+    opts: RelengConfigureOptions,
+) -> bool:
     """
     support configuration for waf projects
 
-    With provided configuration options (``RelengConfigureOptions``), the
-    configuration stage will be processed.
+    With provided configuration options, the configuration stage will be
+    processed.
 
     Args:
         opts: configuration options

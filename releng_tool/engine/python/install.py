@@ -4,6 +4,7 @@
 from collections import defaultdict
 from pathlib import Path
 from releng_tool import __version__ as releng_version
+from releng_tool.api import RelengInstallOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.exceptions import RelengToolException
 from releng_tool.tool.python import PYTHON
@@ -27,12 +28,14 @@ except ImportError:
     has_installer = False
 
 
-def install(opts):
+def install(
+    opts: RelengInstallOptions,
+) -> bool:
     """
     support installation python projects
 
-    With provided installation options (``RelengInstallOptions``), the
-    installation stage will be processed.
+    With provided installation options, the installation stage will be
+    processed.
 
     Args:
         opts: installation options
@@ -41,8 +44,17 @@ def install(opts):
         ``True`` if the installation stage is completed; ``False`` otherwise
     """
 
-    if opts._python_interpreter:
-        python_tool = PythonTool(opts._python_interpreter)
+    pkg_dist_path = opts._python_dist_path  # type: ignore[attr-defined]
+    pkg_installer_interpreter = \
+        opts._python_installer_interpreter  # type: ignore[attr-defined]
+    pkg_installer_launcher_kind = \
+        opts._python_installer_launcher_kind  # type: ignore[attr-defined]
+    pkg_installer_scheme = \
+        opts._python_installer_scheme  # type: ignore[attr-defined]
+    python_interpreter = opts._python_interpreter  # type: ignore[attr-defined]
+
+    if python_interpreter:
+        python_tool = PythonTool(python_interpreter)
     else:
         python_tool = PYTHON
 
@@ -57,7 +69,6 @@ def install(opts):
     # find the built wheel package under `dist/` and append it to the
     # installer
     whl_pkg = None
-    pkg_dist_path = opts._python_dist_path
     container_dir = Path(pkg_dist_path or 'dist')
     debug('search for whl package inside "{}": {}', container_dir, opts.name)
 
@@ -96,9 +107,6 @@ def install(opts):
     #     "empty"/(root path) prefix is provided, a `setup.py` invoke may
     #     ignore provided `--root` value or `--prefix` value.
 
-    pkg_installer_interpreter = opts._python_installer_interpreter
-    pkg_installer_launcher_kind = opts._python_installer_launcher_kind
-    pkg_installer_scheme = opts._python_installer_scheme
     scheme_paths = {}
     scheme_template = None
 

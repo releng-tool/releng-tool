@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengBuildOptions
 from releng_tool.tool.cmake import CMAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
@@ -8,12 +9,13 @@ from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
 
-def build(opts):
+def build(
+    opts: RelengBuildOptions,
+) -> bool:
     """
     support building cmake projects
 
-    With provided build options (``RelengBuildOptions``), the build stage will
-    be processed.
+    With provided build options, the build stage will be processed.
 
     Args:
         opts: build options
@@ -21,6 +23,8 @@ def build(opts):
     Returns:
         ``True`` if the building stage is completed; ``False`` otherwise
     """
+
+    cmake_build_type = opts._cmake_build_type  # type: ignore[attr-defined]
 
     if not CMAKE.exists():
         err('unable to build package; cmake is not installed')
@@ -34,7 +38,7 @@ def build(opts):
 
     # options
     cmake_opts = {
-        '--config': opts._cmake_build_type,
+        '--config': cmake_build_type,
     }
     if opts.build_opts:
         cmake_opts.update(expand(opts.build_opts))

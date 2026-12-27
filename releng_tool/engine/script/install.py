@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengInstallOptions
 from releng_tool.util.io import run_script
 from releng_tool.util.io_opt_file import opt_file
 from releng_tool.util.log import verbose
@@ -10,12 +11,14 @@ import os
 INSTALL_SCRIPT = 'install'
 
 
-def install(opts):
+def install(
+    opts: RelengInstallOptions,
+) -> bool:
     """
     support installation project-defined scripts
 
-    With provided installation options (``RelengInstallOptions``), the
-    installation stage will be processed.
+    With provided installation options, the installation stage will be
+    processed.
 
     Args:
         opts: installation options

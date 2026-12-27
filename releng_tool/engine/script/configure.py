@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.util.io import run_script
 from releng_tool.util.io_opt_file import opt_file
 from releng_tool.util.log import verbose
@@ -10,12 +11,14 @@ import os
 CONFIGURE_SCRIPT = 'configure'
 
 
-def configure(opts):
+def configure(
+    opts: RelengConfigureOptions,
+) -> bool:
     """
     support configuration project-defined scripts
 
-    With provided configuration options (``RelengConfigureOptions``), the
-    configuration stage will be processed.
+    With provided configuration options, the configuration stage will be
+    processed.
 
     Args:
         opts: configuration options

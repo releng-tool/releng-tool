@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.engine.xmake import detect_default_xmake_arch
 from releng_tool.tool.xmake import XMAKE
@@ -15,12 +16,14 @@ import os
 DEFAULT_LIB_DIR = 'lib'
 
 
-def configure(opts):
+def configure(
+    opts: RelengConfigureOptions,
+) -> bool:
     """
     support configuration for xmake projects
 
-    With provided configuration options (``RelengConfigureOptions``), the
-    configuration stage will be processed.
+    With provided configuration options, the configuration stage will be
+    processed.
 
     Args:
         opts: configuration options
@@ -28,6 +31,9 @@ def configure(opts):
     Returns:
         ``True`` if the configuration stage is completed; ``False`` otherwise
     """
+
+    quirks = opts._quirks  # type: ignore[attr-defined]
+    xmake_build_type = opts._xmake_build_type  # type: ignore[attr-defined]
 
     if not XMAKE.exists():
         err('unable to configure package; xmake is not installed')
@@ -63,13 +69,13 @@ def configure(opts):
         '--linkdirs': os.pathsep.join(library_locs),
     }
 
-    if 'releng.xmake.disable_arch_detection' not in opts._quirks:
+    if 'releng.xmake.disable_arch_detection' not in quirks:
         detected_arch = detect_default_xmake_arch()
         if detected_arch:
             xmake_defs['--arch'] = detected_arch
 
-    if opts._xmake_build_type:
-        xmake_defs['--mode'] = opts._xmake_build_type
+    if xmake_build_type:
+        xmake_defs['--mode'] = xmake_build_type
 
     if opts.conf_defs:
         xmake_defs.update(expand(opts.conf_defs))

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengBuildOptions
 from releng_tool.defs import VcsType
 from releng_tool.engine.cargo import CARGO_COMMON_TARGET
 from releng_tool.tool.cargo import CARGO
@@ -11,12 +12,13 @@ from releng_tool.util.string import expand
 import os
 
 
-def build(opts):
+def build(
+    opts: RelengBuildOptions,
+) -> bool:
     """
     support building cargo projects
 
-    With provided build options (``RelengBuildOptions``), the build stage will
-    be processed.
+    With provided build options, the build stage will be processed.
 
     Args:
         opts: build options
@@ -24,6 +26,10 @@ def build(opts):
     Returns:
         ``True`` if the building stage is completed; ``False`` otherwise
     """
+
+    cargo_depargs = opts._cargo_depargs  # type: ignore[attr-defined]
+    cargo_target = opts._cargo_target  # type: ignore[attr-defined]
+    vcs_type = opts._vcs_type  # type: ignore[attr-defined]
 
     if not CARGO.exists():
         err('unable to build package; cargo is not installed')
@@ -39,8 +45,8 @@ def build(opts):
     cargo_opts = {
     }
 
-    if opts._cargo_target:
-        cargo_opts['--target'] = opts._cargo_target
+    if cargo_target:
+        cargo_opts['--target'] = cargo_target
 
     if opts.build_opts:
         cargo_opts.update(expand(opts.build_opts))
@@ -57,10 +63,10 @@ def build(opts):
         '--target-dir',
         os.path.join(opts.build_base_dir, CARGO_COMMON_TARGET),
     ]
-    cargo_args.extend(opts._cargo_depargs)
+    cargo_args.extend(cargo_depargs)
 
     # controlled dependencies... but be flexible for local projects
-    if opts._vcs_type != VcsType.LOCAL:
+    if vcs_type != VcsType.LOCAL:
         cargo_args.append('--locked')
 
     # If the package does not define a specific profile to run, assume a

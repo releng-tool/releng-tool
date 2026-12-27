@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengInstallOptions
 from releng_tool.tool.make import MAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
@@ -8,12 +9,14 @@ from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
 
-def install(opts):
+def install(
+    opts: RelengInstallOptions,
+) -> bool:
     """
     support installation autotools projects
 
-    With provided installation options (``RelengInstallOptions``), the
-    installation stage will be processed.
+    With provided installation options, the installation stage will be
+    processed.
 
     Args:
         opts: installation options

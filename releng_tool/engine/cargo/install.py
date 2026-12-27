@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengInstallOptions
 from releng_tool.engine.cargo import CARGO_COMMON_TARGET
 from releng_tool.tool.cargo import CARGO
 from releng_tool.util.io import prepare_arguments
@@ -10,12 +11,14 @@ from releng_tool.util.string import expand
 import os
 
 
-def install(opts):
+def install(
+    opts: RelengInstallOptions,
+) -> bool:
     """
     support installation cargo projects
 
-    With provided installation options (``RelengInstallOptions``), the
-    installation stage will be processed.
+    With provided installation options, the installation stage will be
+    processed.
 
     Args:
         opts: installation options
@@ -23,6 +26,9 @@ def install(opts):
     Returns:
         ``True`` if the installation stage is completed; ``False`` otherwise
     """
+
+    cargo_depargs = opts._cargo_depargs  # type: ignore[attr-defined]
+    cargo_target = opts._cargo_target  # type: ignore[attr-defined]
 
     if not CARGO.exists():
         err('unable to install package; cargo is not installed')
@@ -38,8 +44,8 @@ def install(opts):
     cargo_opts = {
     }
 
-    if opts._cargo_target:
-        cargo_opts['--target'] = opts._cargo_target
+    if cargo_target:
+        cargo_opts['--target'] = cargo_target
 
     if opts.install_opts:
         cargo_opts.update(expand(opts.install_opts))
@@ -62,7 +68,7 @@ def install(opts):
         '--path',
         '.',
     ]
-    cargo_args.extend(opts._cargo_depargs)
+    cargo_args.extend(cargo_depargs)
 
     cargo_args.extend(prepare_definitions(cargo_defs))
     cargo_args.extend(prepare_arguments(cargo_opts))

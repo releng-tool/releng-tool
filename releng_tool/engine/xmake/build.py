@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengBuildOptions
 from pathlib import Path
 from releng_tool.tool.xmake import XMAKE
 from releng_tool.util.io import prepare_arguments
@@ -11,12 +12,13 @@ from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
 
-def build(opts):
+def build(
+    opts: RelengBuildOptions,
+) -> bool:
     """
     support building xmake projects
 
-    With provided build options (``RelengBuildOptions``), the build stage will
-    be processed.
+    With provided build options, the build stage will be processed.
 
     Args:
         opts: build options
@@ -24,6 +26,8 @@ def build(opts):
     Returns:
         ``True`` if the building stage is completed; ``False`` otherwise
     """
+
+    quirks = opts._quirks  # type: ignore[attr-defined]
 
     if not XMAKE.exists():
         err('unable to build package; xmake is not installed')
@@ -63,7 +67,7 @@ def build(opts):
     # that xmake can fail to build complaining objects cannot write due to
     # dependency paths not existing; workaround this for now by helping xmake
     # ensure they are built
-    if 'releng.xmake.disable_deps_init' not in opts._quirks:
+    if 'releng.xmake.disable_deps_init' not in quirks:
         ideps_script = Path(__file__).parent / 'init-deps.lua'
 
         rv, detected_targets = XMAKE.execute_rv('lua', ideps_script, env=env)

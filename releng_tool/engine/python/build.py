@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengBuildOptions
 from releng_tool.defs import PythonSetupType
 from releng_tool.tool.python import PYTHON
 from releng_tool.tool.python import PythonTool
@@ -12,12 +13,13 @@ from releng_tool.util.string import expand
 import os
 
 
-def build(opts):
+def build(
+    opts: RelengBuildOptions,
+) -> bool:
     """
     support building python projects
 
-    With provided build options (``RelengBuildOptions``), the build stage will
-    be processed.
+    With provided build options, the build stage will be processed.
 
     Args:
         opts: build options
@@ -26,8 +28,11 @@ def build(opts):
         ``True`` if the building stage is completed; ``False`` otherwise
     """
 
-    if opts._python_interpreter:
-        python_tool = PythonTool(opts._python_interpreter)
+    python_interpreter = opts._python_interpreter  # type: ignore[attr-defined]
+    setup_type = opts._python_setup_type  # type: ignore[attr-defined]
+
+    if python_interpreter:
+        python_tool = PythonTool(python_interpreter)
     else:
         python_tool = PYTHON
 
@@ -38,7 +43,6 @@ def build(opts):
     # default environment
     env = {}
 
-    setup_type = opts._python_setup_type
     python_args = []
     python_defs = {}
     python_opts = {}

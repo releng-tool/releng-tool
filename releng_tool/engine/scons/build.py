@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengBuildOptions
 from releng_tool.tool.scons import SCONS
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
@@ -8,12 +9,13 @@ from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
 
-def build(opts):
+def build(
+    opts: RelengBuildOptions,
+) -> bool:
     """
     support building scons projects
 
-    With provided build options (``RelengBuildOptions``), the build stage will
-    be processed.
+    With provided build options, the build stage will be processed.
 
     Args:
         opts: build options

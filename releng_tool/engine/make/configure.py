@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.engine.script.configure import configure as configure_script
 from releng_tool.tool.make import MAKE
 from releng_tool.util.io import prepare_arguments
@@ -11,12 +12,14 @@ from releng_tool.util.log import verbose
 from releng_tool.util.string import expand
 
 
-def configure(opts):
+def configure(
+    opts: RelengConfigureOptions,
+) -> bool:
     """
     support configuration for make projects
 
-    With provided configuration options (``RelengConfigureOptions``), the
-    configuration stage will be processed.
+    With provided configuration options, the configuration stage will be
+    processed.
 
     Args:
         opts: configuration options
@@ -25,6 +28,9 @@ def configure(opts):
         ``True`` if the configuration stage is completed; ``False`` otherwise
     """
 
+    conf_env_pkg = opts._conf_env_pkg  # type: ignore[attr-defined]
+    make_configure = opts._make_configure  # type: ignore[attr-defined]
+
     if not MAKE.exists():
         err('unable to configure package; make is not installed')
         return False
@@ -32,8 +38,8 @@ def configure(opts):
     # If the provided package has not provided a configuration command or
     # any configuration settings, assume that the Make project does not have
     # a configuration event.
-    if not opts._make_configure and not opts.conf_defs and \
-            not opts._conf_env_pkg and not opts.conf_opts:
+    if not make_configure and not opts.conf_defs and \
+            not conf_env_pkg and not opts.conf_opts:
         verbose('no configuration settings provided: {}', opts.name)
 
         # fallback to invoking a configuration script
@@ -57,8 +63,8 @@ def configure(opts):
     make_args.extend(prepare_definitions(make_defs))
     make_args.extend(prepare_arguments(make_opts))
 
-    if opts._make_configure:
-        if not execute([opts._make_configure, *make_args],
+    if make_configure:
+        if not execute([make_configure, *make_args],
                 env_update=expand(opts.conf_env), critical=False):
             err('failed to configure make project: {}', opts.name)
             return False

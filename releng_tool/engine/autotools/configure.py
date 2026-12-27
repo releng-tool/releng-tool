@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.tool.autoreconf import AUTORECONF
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
@@ -10,12 +11,14 @@ from releng_tool.util.log import verbose
 from releng_tool.util.string import expand
 
 
-def configure(opts):
+def configure(
+    opts: RelengConfigureOptions,
+) -> bool:
     """
     support configuration for autotools projects
 
-    With provided configuration options (``RelengConfigureOptions``), the
-    configuration stage will be processed.
+    With provided configuration options, the configuration stage will be
+    processed.
 
     Args:
         opts: configuration options
@@ -24,8 +27,10 @@ def configure(opts):
         ``True`` if the configuration stage is completed; ``False`` otherwise
     """
 
+    autoreconf = opts._autotools_autoreconf  # type: ignore[attr-defined]
+
     # check if autoreconf
-    if opts._autotools_autoreconf:
+    if autoreconf:
         verbose('configured to run autoreconf')
         if not AUTORECONF.exists():
             err('unable to configure package; autoreconf is not installed')

@@ -303,6 +303,7 @@ class RelengBuildOptions(RelengAssembledOptions):
     Attributes:
         build_base_dir: directory container for all build content
         build_defs: command line definitions to apply
+        build_env: environment variables to use
         build_opts: command line options to apply
         jobs: number of calculated jobs to allow at a given time
         jobsconf: number of jobs to allow at a given time (0: auto)
@@ -311,6 +312,7 @@ class RelengBuildOptions(RelengAssembledOptions):
         super().__init__()
         self.build_base_dir = None
         self.build_defs = None
+        self.build_env = None
         self.build_opts = None
         self.jobs = 1
         self.jobsconf = 0
