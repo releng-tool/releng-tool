@@ -2,6 +2,8 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from releng_tool import __version__ as releng_version
@@ -77,9 +79,12 @@ def releng_include(
 
 
 @contextmanager
-def releng_script_envs(script, ctxenv):
+def releng_script_envs(
+    script: str,
+    ctxenv: Mapping[str, object],
+)-> Iterator[dict[str, object]]:
     script_dir = os.path.dirname(script)
-    script_env = ctxenv.copy()
+    script_env = dict(ctxenv)
 
     # when invoking an include script, we will override the script
     # environment hints based on the path of the included script; but
