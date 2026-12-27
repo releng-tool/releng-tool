@@ -20,13 +20,16 @@ from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.runner import detect_ci_runner_debug_mode
 from releng_tool.util.win32 import enable_ansi as enable_ansi_win32
+from typing import Never
 import argparse
 import contextlib
 import os
 import sys
 
 
-def main(launch_args: list[str] | None = None):
+def main(
+    launch_args: list[str] | None = None,
+) -> int:
     """
     mainline
 
@@ -263,12 +266,17 @@ the following:
 # override the standard ArgumentParser to simplify argument error states and
 # not print the long usage text
 class RelengToolParser(argparse.ArgumentParser):
-    def error(self, message):
+    def error(
+        self,
+        message: str,
+    ) -> Never:
         log(message, expand=False)
         sys.exit(1)
 
 
-def process_args(args):
+def process_args(
+    args: list[str],
+) -> tuple[dict[str, object], list[str]]:
     """
     process arguments for an action and key-value entries for environments
 
@@ -340,7 +348,9 @@ def process_args(args):
     }, unknown_args
 
 
-def type_nonnegativeint(value):
+def type_nonnegativeint(
+    value: str,
+) -> int:
     """
     argparse type check for a non-negative integer
 
@@ -362,7 +372,9 @@ def type_nonnegativeint(value):
     return val
 
 
-def type_sbom_format(value):
+def type_sbom_format(
+    value: str,
+) -> list[str]:
     """
     argparse type check for sbom format types
 
@@ -389,7 +401,8 @@ def type_sbom_format(value):
     return values
 
 
-def usage():
+def usage(
+) -> str:
     """
     display the usage for this tool
 
@@ -497,7 +510,8 @@ For more help on using releng-tool, head to: https://docs.releng.io
 """
 
 
-def usage_quirks():
+def usage_quirks(
+) -> str:
     """
     display the available quirks in this tool
 
