@@ -102,18 +102,10 @@ notice-rgx = '''(?mx)
 # interim ignores as we slowly include typing
 'releng_tool/api/**' = [ 'ANN' ]
 'releng_tool/engine/**' = [ 'ANN' ]
-'releng_tool/ext/**' = [ 'ANN' ]
-'releng_tool/extract/**' = [ 'ANN' ]
-'releng_tool/fetch/**' = [ 'ANN' ]
 'releng_tool/packages/**' = [ 'ANN' ]
 'releng_tool/util/**' = [ 'ANN' ]
-'releng_tool/__main__.py' = [ 'ANN' ]
 'releng_tool/apimode.py' = [ 'ANN' ]
-'releng_tool/exceptions.py' = [ 'ANN' ]
-'releng_tool/prerequisites.py' = [ 'ANN' ]
 'releng_tool/registry.py' = [ 'ANN' ]
-'releng_tool/stats.py' = [ 'ANN' ]
-'releng_tool/support.py' = [ 'ANN' ]
 
 'releng_tool/api/__init__.py' = [
     'ARG002',
