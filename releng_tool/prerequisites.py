@@ -5,6 +5,8 @@ from pathlib import Path
 from releng_tool.defs import PackageType
 from releng_tool.defs import PythonSetupType
 from releng_tool.defs import VcsType
+from releng_tool.packages.package import RelengPackage
+from releng_tool.tool import RelengTool
 from releng_tool.tool.autoreconf import AUTORECONF
 from releng_tool.tool.autoreconf import AUTORECONF_COMMAND
 from releng_tool.tool.brz import BRZ
@@ -50,11 +52,20 @@ class RelengPrerequisites:
         pkgs: the packages to check for prerequisites
         tools: the tools to check for existence
     """
-    def __init__(self, pkgs, tools):
+    def __init__(
+        self,
+        pkgs: list[RelengPackage],
+        tools: list[Path],
+    ) -> None:
         self.pkgs = pkgs
         self.tools = tools
 
-    def check(self, quiet=False, exclude=None):
+    def check(
+        self,
+        *,
+        quiet: bool = False,
+        exclude: set[Path] | None = None,
+    ) -> bool:
         """
         check for the existence of required tools for the loaded package set
 
@@ -70,8 +81,8 @@ class RelengPrerequisites:
             ``True`` is all known required tools exists; ``False`` otherwise
         """
 
-        exclude = exclude or []
-        missing = set()
+        exclude = exclude or set()
+        missing: set[Path | str] = set()
         pkg_types = set()
         python_interpreters = set()
         python_setup_types = set()
@@ -271,7 +282,10 @@ class RelengPrerequisites:
 
         return len(missing) == 0
 
-    def _verbose_exists(self, tool):
+    def _verbose_exists(
+        self,
+        tool: RelengTool,
+    ) -> None:
         """
         verbose log that a provided tool exists
 
