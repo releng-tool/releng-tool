@@ -23,7 +23,6 @@ from releng_tool.engine.license import LicenseManager
 from releng_tool.engine.printpkgs import printpkgs
 from releng_tool.engine.printvars import printvars
 from releng_tool.engine.release_check import release_mode_check
-from releng_tool.engine.sbom import SbomManager
 from releng_tool.engine.script_env import prepare_script_environment
 from releng_tool.engine.settings import get_package_names
 from releng_tool.engine.settings import process_settings
@@ -46,6 +45,7 @@ from releng_tool.packages.pipeline import RelengPackagePipeline
 from releng_tool.prerequisites import RelengPrerequisites
 from releng_tool.query import query
 from releng_tool.registry import RelengRegistry
+from releng_tool.sbom import SbomManager
 from releng_tool.stats import RelengStats
 from releng_tool.tool.env import RELENG_TOOL_SANITIZE_ENV_KEYS
 from releng_tool.tool.python import PYTHON

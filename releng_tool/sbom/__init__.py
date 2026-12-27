@@ -8,15 +8,15 @@ from releng_tool import __version__ as releng_version
 from releng_tool.defs import PackageInstallType
 from releng_tool.defs import SbomFormatType
 from releng_tool.defs import VcsType
-from releng_tool.engine.sbom.csv import generate_csv
-from releng_tool.engine.sbom.html import generate_html
-from releng_tool.engine.sbom.json import generate_json
-from releng_tool.engine.sbom.json_cyclonedx import generate_json_cyclonedx
-from releng_tool.engine.sbom.json_spdx import generate_json_spdx
-from releng_tool.engine.sbom.rdf_spdx import generate_rdf_spdx
-from releng_tool.engine.sbom.text import generate_text
-from releng_tool.engine.sbom.xml import generate_xml
-from releng_tool.engine.sbom.xml_cyclonedx import generate_xml_cyclonedx
+from releng_tool.sbom.csv import generate_csv
+from releng_tool.sbom.html import generate_html
+from releng_tool.sbom.json import generate_json
+from releng_tool.sbom.json_cyclonedx import generate_json_cyclonedx
+from releng_tool.sbom.json_spdx import generate_json_spdx
+from releng_tool.sbom.rdf_spdx import generate_rdf_spdx
+from releng_tool.sbom.text import generate_text
+from releng_tool.sbom.xml import generate_xml
+from releng_tool.sbom.xml_cyclonedx import generate_xml_cyclonedx
 from releng_tool.util.hash import BadFileHashLoadError
 from releng_tool.util.hash import BadFormatHashLoadError
 from releng_tool.util.hash import load as load_hashes

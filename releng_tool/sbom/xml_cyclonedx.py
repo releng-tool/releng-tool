@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-from releng_tool.engine.sbom.cyclonedx import COMPAT_CYCLONEDX_HASH_ID
+from releng_tool.sbom.cyclonedx import COMPAT_CYCLONEDX_HASH_ID
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.spdx import spdx_parse
