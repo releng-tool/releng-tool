@@ -2,10 +2,12 @@
 # Copyright releng-tool
 
 from collections import defaultdict
+from releng_tool.opts import RelengEngineOptions
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import debug
 from releng_tool.util.log import verbose
 from time import monotonic
+from typing import Any
 import math
 import os
 import pickle
@@ -45,15 +47,20 @@ class RelengStats:
         opts: options used to configure the engine
         out_dir: directory to generate final statistics to
     """
-    def __init__(self, opts):
-        self.cache = defaultdict(lambda: defaultdict(dict))
+    def __init__(
+        self,
+        opts: RelengEngineOptions,
+    ) -> None:
+        self.cache: dict[str, Any] = defaultdict(lambda: defaultdict(dict))
         self.opts = opts
         self.out_dir = os.path.join(self.opts.out_dir, 'misc')
         self.dat_file = os.path.join(self.out_dir, STATISTICS_NAME)
 
-        self.data = {}
+        self.data: dict[str, Any] = {}
 
-    def load(self):
+    def load(
+        self,
+    ) -> None:
         """
         load any persisted statistics
 
@@ -73,7 +80,10 @@ class RelengStats:
         except ValueError:
             verbose('failed to load original statistics (pickle error)')
 
-    def save(self, desc=None):
+    def save(
+        self,
+        desc: str | None = None,
+    ) -> None:
         """
         save statistics for future reference
 
@@ -102,7 +112,11 @@ class RelengStats:
         except OSError:
             verbose('failed to save statistics' + desc)
 
-    def track_duration_start(self, pkg, stage):
+    def track_duration_start(
+        self,
+        pkg: str,
+        stage: str,
+    ) -> None:
         """
         track a duration start
 
@@ -116,7 +130,13 @@ class RelengStats:
         """
         self.cache[pkg][stage]['start'] = monotonic()
 
-    def track_duration_end(self, pkg, stage, save=True):
+    def track_duration_end(
+        self,
+        pkg: str,
+        stage: str,
+        *,
+        save: bool = True,
+    ) -> None:
         """
         track a duration end
 
@@ -150,7 +170,9 @@ class RelengStats:
 
         return duration
 
-    def generate(self):
+    def generate(
+        self,
+    ) -> None:
         """
         generate a final report of statistics
 
@@ -164,7 +186,9 @@ class RelengStats:
 
         self._generate_duration()
 
-    def _generate_duration(self):
+    def _generate_duration(
+        self,
+    ) -> None:
         """
         generate duration-related statistics
 
@@ -180,10 +204,10 @@ class RelengStats:
         pkgs = list(durations.keys())
         pkgs = sorted(pkgs)
 
-        categories = set()
+        unsorted_categories: set[str] = set()
         for pkg_data in durations.values():
-            categories.update(pkg_data.keys())
-        categories = sorted(categories)
+            unsorted_categories.update(pkg_data.keys())
+        categories = sorted(unsorted_categories)
 
         ordered_categories = [
             'boot',
