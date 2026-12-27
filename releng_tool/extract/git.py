@@ -11,7 +11,6 @@ from releng_tool.util.log import err
 from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
-import os
 
 
 def extract(
@@ -71,9 +70,9 @@ def _process_submodules(opts, cache_dir, work_dir, revision):
         ``True`` if submodules have been processed; ``False`` otherwise
     """
 
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
-    git_modules_file = Path(work_dir) / '.gitmodules'
+    git_modules_file = work_dir / '.gitmodules'
     if not git_modules_file.exists():
         return True
 
@@ -108,12 +107,8 @@ def _process_submodules(opts, cache_dir, work_dir, revision):
         debug('submodule revision: {}', submodule_revision)
 
         ckey = pkg_cache_key(submodule_url)
-        root_cache_dir = os.path.abspath(
-            os.path.join(opts.cache_dir, os.pardir))
-        sm_cache_dir = os.path.join(root_cache_dir, ckey)
-
-        postfix_path = os.path.split(submodule_path)
-        sm_work_dir = os.path.join(work_dir, *postfix_path)
+        sm_cache_dir = opts.cache_dir.absolute().parent / ckey
+        sm_work_dir = work_dir / submodule_path
 
         if not _workdir_extract(
                 opts, sm_cache_dir, sm_work_dir, submodule_revision):
@@ -147,8 +142,8 @@ def _workdir_extract(opts, cache_dir, work_dir, revision):
         ``True`` if the extraction has succeeded; ``False`` otherwise
     """
 
-    git_dir = '--git-dir=' + cache_dir
-    work_tree = '--work-tree=' + work_dir
+    git_dir = f'--git-dir={cache_dir}'
+    work_tree = f'--work-tree={work_dir}'
 
     log(f'checking out revision ({revision}) into work tree')
     if not GIT.execute([git_dir, work_tree, '-c', 'advice.detachedHead=false',
@@ -205,8 +200,8 @@ diverged revision detected; attempting to correct...
     # of the cache into the output directory. This can be useful in mixed
     # partition/permission environments, where the Git client may complain
     # about the referenced cache directory not being a safe directory.
-    git_file = os.path.join(work_dir, '.git')
-    if not os.path.exists(git_file):
+    git_file = work_dir / '.git'
+    if not git_file.exists():
         if 'releng.git.replicate_cache' in opts._quirks:
             debug('attempting to replicate .git directory')
             if not path_copy_into(cache_dir, git_file, critical=False):
