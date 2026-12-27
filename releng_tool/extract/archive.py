@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Iterable
+from collections.abc import Iterator
 from releng_tool.api import RelengExtractOptions
 from releng_tool.exceptions import RelengToolOutsidePathError
 from releng_tool.tool.tar import TAR
@@ -106,7 +108,10 @@ def extract(
 
             if not has_extracted:
                 try:
-                    def tar_extract(members, strip_count):
+                    def tar_extract(
+                        members: Iterable[tarfile.TarInfo],
+                        strip_count: int = 0,
+                    ) -> Iterator[tarfile.TarInfo]:
                         for member in members:
                             # do not process a tar that has a member which
                             # extracts outside of the work directory

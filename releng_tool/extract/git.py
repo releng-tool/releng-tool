@@ -51,7 +51,12 @@ def extract(
     return True
 
 
-def _process_submodules(opts, cache_dir, work_dir, revision):
+def _process_submodules(
+    opts: RelengExtractOptions,
+    cache_dir: Path,
+    work_dir: Path,
+    revision: str,
+) -> bool:
     """
     process submodules for an extracted repository
 
@@ -122,7 +127,12 @@ def _process_submodules(opts, cache_dir, work_dir, revision):
     return True
 
 
-def _workdir_extract(opts, cache_dir, work_dir, revision):
+def _workdir_extract(
+    opts: RelengExtractOptions,
+    cache_dir: Path,
+    work_dir: Path,
+    revision: str,
+) -> bool:
     """
     extract a provided revision from a cached repository to a work tree
 
@@ -143,6 +153,7 @@ def _workdir_extract(opts, cache_dir, work_dir, revision):
     """
 
     git_dir = f'--git-dir={cache_dir}'
+    quirks = opts._quirks  # type: ignore[attr-defined]
     work_tree = f'--work-tree={work_dir}'
 
     log(f'checking out revision ({revision}) into work tree')
@@ -154,7 +165,7 @@ def _workdir_extract(opts, cache_dir, work_dir, revision):
 
     verbose('ensure target revision is up-to-date in work tree')
     origin_revision = f'origin/{revision}'
-    output = []
+    output: list[str] = []
     if GIT.execute([git_dir, 'rev-parse', '--quiet', '--verify',
             origin_revision], quiet=True, capture=output):
         remote_revision = ''.join(output)
@@ -202,7 +213,7 @@ diverged revision detected; attempting to correct...
     # about the referenced cache directory not being a safe directory.
     git_file = work_dir / '.git'
     if not git_file.exists():
-        if 'releng.git.replicate_cache' in opts._quirks:
+        if 'releng.git.replicate_cache' in quirks:
             debug('attempting to replicate .git directory')
             if not path_copy_into(cache_dir, git_file, critical=False):
                 verbose('failed to replicate .git directory')
