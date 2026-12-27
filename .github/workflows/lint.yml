@@ -36,31 +36,32 @@ jobs:
   build:
     name: Lint (${{ matrix.toxenv }})
     runs-on: ubuntu-latest
-    container:
-      image: python:3.13-slim
     strategy:
       matrix:
-        include:
-            - { toxenv:   ruff }
-            - { toxenv: pylint }
-            - { toxenv:   mypy }
-            - { toxenv:   spdx }
+        toxenv:
+          - mypy
+          - pylint
+          - ruff
+          - spdx
 
     steps:
     - name: Checkout
       uses: actions/checkout@v7
+      # https://github.com/actions/checkout
 
     - name: Cache pip
       uses: actions/cache@v6
-      id: cache-pip
+      # https://github.com/actions/cache
       with:
         path: ~/.cache/pip
-        key: lint-pip-${{ matrix.toxenv }}
+        key: lint-pip-${{ matrix.toxenv }}-${{ hashFiles('tox.ini') }}
+        restore-keys: lint-pip-${{ matrix.toxenv }}-
 
-    - name: Setup container cache ownership
-      run: |
-        mkdir -p ~/.cache
-        chown -R $(id -u) ~/.cache
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      # https://github.com/actions/setup-python
+      with:
+        python-version: '3.15'
 
     - name: Install dependencies
       run: python -m pip install --upgrade tox
