@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Mapping
+from typing import Any
+
+
 class RelengToolException(Exception):
     """
     base exception for all non-critical custom releng-tool exceptions
@@ -57,7 +61,11 @@ class RelengToolMissingConfigurationError(RelengToolException):
     """
     exception thrown when missing a project's configuration file
     """
-    def __init__(self, path, extra):
+    def __init__(
+        self,
+        path: str,
+        extra: str,
+    ) -> None:
         super().__init__(f'''\
 missing configuration file
 
@@ -72,7 +80,10 @@ class RelengToolMissingExecCommand(RelengToolException):
     """
     exception thrown when a missing a command for a package's exec call
     """
-    def __init__(self, pkg):
+    def __init__(
+        self,
+        pkg: str,
+    ) -> None:
         super().__init__(f'''\
 missing package command
 
@@ -96,7 +107,11 @@ class RelengToolMissingVsDevCmdError(RelengToolException):
     """
     exception thrown when a project uses VsDevCmd.bat and it cannot be found
     """
-    def __init__(self, status, output):
+    def __init__(
+        self,
+        status: str,
+        output: str,
+    ) -> None:
         super().__init__(f'''\
 {status}
 
@@ -117,7 +132,10 @@ class RelengToolReleaseCheckError(RelengToolException):
     """
     exception thrown when a release check fails
     """
-    def __init__(self, issues):
+    def __init__(
+        self,
+        issues: list[str],
+    ) -> None:
         status = '\n  - '.join(issues)
         super().__init__(f'''\
 release check failure
@@ -133,7 +151,10 @@ class RelengToolUnknownAction(RelengToolException):
     """
     raised when an unknown action or package is provided
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown action or package: {action}{extra}
 '''.strip().format(**args))
