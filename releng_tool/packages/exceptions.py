@@ -206,7 +206,7 @@ class RelengToolStageFailure(RelengToolException):
 
 class RelengToolBootstrapStageFailure(RelengToolStageFailure):
     """
-    exception thrown when a boostrap stage event has an issue
+    exception thrown when a bootstrap stage event has an issue
     """
 
 

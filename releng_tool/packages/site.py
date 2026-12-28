@@ -13,9 +13,10 @@ def site_vcs(site):
 
         https://github.com/releng-tool/releng-tool.git
 
-    Will return a site value of ``git@github.com:releng-tool/releng-tool.git``
-    with a VCS type of ``VcsType.GIT``. If a site-prefixed is used, it will
-    be removed from the resolved site value. For example:
+    Will return a site value of
+    ``https://github.com/releng-tool/releng-tool.git`` with a VCS type of
+    ``VcsType.GIT``. If a site-prefixed is used, it will be removed from the
+    resolved site value. For example:
 
         git+git@github.com:releng-tool/releng-tool.git
 

@@ -753,7 +753,7 @@ explicit url vcs-type with files is deprecated: {}
                 'vcs_type': pkg_vcs_type,
             })
 
-        # list of support dvcs types
+        # list of supported dvcs types
         SUPPORTED_DVCS = [
             VcsType.GIT,
             VcsType.HG,
