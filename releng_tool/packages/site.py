@@ -4,7 +4,9 @@
 from releng_tool.defs import VcsType
 
 
-def site_vcs(site):
+def site_vcs(
+    site: str,
+) -> tuple[str, VcsType]:
     """
     return a resolved site and its vcs type from a site value
 

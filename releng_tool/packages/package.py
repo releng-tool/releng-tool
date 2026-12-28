@@ -12,6 +12,7 @@ from releng_tool.defs import VcsType
 from releng_tool.tool.git import GIT
 from releng_tool.tool.hg import HG
 from typing import Any
+from typing import Self
 
 
 @dataclass(eq=False)
@@ -122,7 +123,7 @@ class RelengPackage:
     cargo_depargs: list[str]
     cargo_name: str
     cargo_noinstall: bool | None
-    cargo_target: str
+    cargo_target: str | None
     cmake_build_type: str
     cmake_noinstall: bool | None
     conf_defs: dict[str, str] | None
@@ -131,7 +132,7 @@ class RelengPackage:
     conf_opts: dict[str, str] | list[str] | None
     def_dir: str
     def_file: Path
-    deps: list[str]
+    deps: list[Self]
     devmode: bool
     devmode_ignore_cache: bool | None
     devmode_patches: Any
@@ -173,7 +174,7 @@ class RelengPackage:
     only_devmode: bool | None
     patch_subdir: str | None
     preextract: bool | None
-    prefix: str
+    prefix: str | None
     python_dist_path: str | None
     python_installer_interpreter: str | None
     python_installer_launcher_kind: str | None
@@ -187,7 +188,7 @@ class RelengPackage:
     strip_count: int | None
     type: PackageType
     vcs_type: VcsType
-    version: str
+    version: str | None
     vsdevcmd: bool | str | None
     vsdevcmd_products: str | None
     waf_noinstall: bool | None

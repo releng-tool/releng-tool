@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from releng_tool.apimode import API_STATE
@@ -17,6 +19,7 @@ from releng_tool.engine.patch import stage as patch_stage
 from releng_tool.engine.post import stage as post_stage
 from releng_tool.engine.vsdevcmd import vsdevcmd_initialize
 from releng_tool.exceptions import RelengToolMissingExecCommand
+from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages import clamp_jobs
 from releng_tool.packages.exceptions import RelengToolBootstrapStageFailure
 from releng_tool.packages.exceptions import RelengToolBuildStageFailure
@@ -28,6 +31,7 @@ from releng_tool.packages.exceptions import RelengToolInstallStageFailure
 from releng_tool.packages.exceptions import RelengToolLicenseStageFailure
 from releng_tool.packages.exceptions import RelengToolPatchStageFailure
 from releng_tool.packages.exceptions import RelengToolPostStageFailure
+from releng_tool.packages.package import RelengPackage
 from releng_tool.util.env import env_wrap
 from releng_tool.util.file_flags import FileFlag
 from releng_tool.util.file_flags import check_file_flag
@@ -42,9 +46,14 @@ from releng_tool.util.log import warn
 from releng_tool.util.network_isolation import network_isolate
 from releng_tool.util.path import P
 from releng_tool.util.strccenum import StrCcEnum
+from typing import Any
+from typing import TYPE_CHECKING
 import os
 import subprocess
 import sys
+
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
 
 class PipelineResult(StrCcEnum):
@@ -83,12 +92,21 @@ class RelengPackagePipeline:
         opts: options used to configure the engine
         script_env: the script environment to load
     """
-    def __init__(self, engine, opts, script_env):
+    def __init__(
+        self,
+        engine: RelengEngine,
+        opts: RelengEngineOptions,
+        script_env: dict[str, Any],
+    ) -> None:
         self.engine = engine
         self.opts = opts
         self.script_env = script_env
 
-    def process(self, pkg, force_gaction=None):
+    def process(
+        self,
+        pkg: RelengPackage,
+        force_gaction: GlobalAction | None = None,
+    ) -> PipelineResult:
         """
         process a provided package
 
@@ -128,7 +146,7 @@ class RelengPackagePipeline:
             return PipelineResult.CONTINUE
 
         # extracting
-        fflag = pkg._ff_extract
+        fflag = pkg._ff_extract  # type: ignore[attr-defined]
         if check_file_flag(fflag) == FileFlag.NO_EXIST:
             with self._stage_invoke(pkg, 'extract'):
                 if not extract_stage(self.engine, pkg):
@@ -149,7 +167,14 @@ class RelengPackagePipeline:
         with self._stage_env(pkg) as pkg_env:
             return self._process_data(pkg, pkg_env, gaction, paction, target)
 
-    def _process_data(self, pkg, pkg_env, gaction, paction, target):
+    def _process_data(
+        self,
+        pkg: RelengPackage,
+        pkg_env: dict[str, Any],
+        gaction: GlobalAction | None,
+        paction: PkgAction | None,
+        target: str | None,
+    ) -> PipelineResult:
         """
         process a provided package (data)
 
@@ -178,7 +203,7 @@ class RelengPackagePipeline:
         """
 
         # patching
-        fflag = pkg._ff_patch
+        fflag = pkg._ff_patch  # type: ignore[attr-defined]
         if check_file_flag(fflag) == FileFlag.NO_EXIST:
             with self._stage_invoke(pkg, 'patch'):
                 if not patch_stage(self.engine, pkg, pkg_env):
@@ -196,7 +221,7 @@ class RelengPackagePipeline:
         # developers to patch out possible source-defined dependencies (if
         # required).
         fetch_paction = paction == PkgAction.FETCH_FULL and pkg.name == target
-        fflag = pkg._ff_fetch_post
+        fflag = pkg._ff_fetch_post  # type: ignore[attr-defined]
         if gaction == GlobalAction.FETCH_FULL or fetch_paction or \
                 check_file_flag(fflag) == FileFlag.NO_EXIST:
             with self._stage_invoke(pkg, 'fetch-post'):
@@ -216,9 +241,9 @@ class RelengPackagePipeline:
         # license(s)
         license_strict = (gaction == GlobalAction.LICENSES or
             (paction == PkgAction.LICENSE and pkg.name == target))
-        fflag = pkg._ff_license
+        fflag = pkg._ff_license  # type: ignore[attr-defined]
         if check_file_flag(fflag) == FileFlag.NO_EXIST:
-            if not self._stage_license(pkg, license_strict):
+            if not self._stage_license(pkg, strict=license_strict):
                 raise RelengToolLicenseStageFailure
             if process_file_flag(fflag, flag=True) != FileFlag.CONFIGURED:
                 return PipelineResult.ERROR
@@ -234,7 +259,7 @@ class RelengPackagePipeline:
             # finalize package environment
             self._stage_env_finalize(pkg, pkg_env),
             # perform network isolation for builds (if enabled)
-            network_isolate(enforce=pkg.network_isolation),
+            network_isolate(enforce=bool(pkg.network_isolation)),
         ):
             # custom execution command
             if paction == PkgAction.EXEC and pkg.name == target:
@@ -242,7 +267,7 @@ class RelengPackagePipeline:
                 return PipelineResult.STOP
 
             # bootstrapping
-            fflag = pkg._ff_bootstrap
+            fflag = pkg._ff_bootstrap  # type: ignore[attr-defined]
             if check_file_flag(fflag) == FileFlag.NO_EXIST:
                 with self._stage_invoke(pkg, 'boot'):
                     self.engine.registry.emit(
@@ -256,7 +281,7 @@ class RelengPackagePipeline:
                 has_worked = True
 
             # configuring
-            fflag = pkg._ff_configure
+            fflag = pkg._ff_configure  # type: ignore[attr-defined]
             if check_file_flag(fflag) == FileFlag.NO_EXIST:
                 with self._stage_invoke(pkg, 'configure'):
                     self.engine.registry.emit(
@@ -273,7 +298,7 @@ class RelengPackagePipeline:
                     return PipelineResult.STOP
 
             # building
-            fflag = pkg._ff_build
+            fflag = pkg._ff_build  # type: ignore[attr-defined]
             if check_file_flag(fflag) == FileFlag.NO_EXIST:
                 with self._stage_invoke(pkg, 'build'):
                     self.engine.registry.emit(
@@ -290,7 +315,7 @@ class RelengPackagePipeline:
                     return PipelineResult.STOP
 
             # installing
-            fflag = pkg._ff_install
+            fflag = pkg._ff_install  # type: ignore[attr-defined]
             if check_file_flag(fflag) == FileFlag.NO_EXIST:
                 with self._stage_invoke(pkg, 'install'):
                     self.engine.registry.emit(
@@ -306,7 +331,7 @@ class RelengPackagePipeline:
             # post-processing)
 
             # package-specific post-processing
-            fflag = pkg._ff_post
+            fflag = pkg._ff_post  # type: ignore[attr-defined]
             if check_file_flag(fflag) == FileFlag.NO_EXIST:
                 with self._stage_invoke(pkg, 'post'):
                     self.engine.registry.emit(
@@ -338,7 +363,10 @@ class RelengPackagePipeline:
         return PipelineResult.CONTINUE
 
     @contextmanager
-    def _stage_env(self, pkg):
+    def _stage_env(
+        self,
+        pkg: RelengPackage,
+    ) -> Iterator[dict[str, str]]:
         """
         prepare environment variables for a specific package processing
 
@@ -375,7 +403,7 @@ class RelengPackagePipeline:
             saved_env[key] = os.environ.get(key, None)
 
         # copy environment since packages do not share values
-        pkg_env = self.script_env.copy()
+        pkg_env = dict(self.script_env)
 
         if pkg.build_subdir:
             build_dir = pkg.build_subdir
@@ -419,7 +447,11 @@ class RelengPackagePipeline:
                     os.environ.pop(k, None)
 
     @contextmanager
-    def _stage_env_finalize(self, pkg, pkg_env):
+    def _stage_env_finalize(
+        self,
+        pkg: RelengPackage,
+        pkg_env: dict[str, Any],
+    ) -> Iterator[None]:
         """
         finalize environment variables for a specific package processing
 
@@ -458,7 +490,7 @@ class RelengPackagePipeline:
         ]
 
         # check if we should preload environment variables from vsdevcmd
-        extra_env = {}
+        extra_env: dict[str, Any] = {}
         if pkg.vsdevcmd and sys.platform == 'win32':
             debug('attempting to load package-specific vsdevcmd variables')
             extra_env = vsdevcmd_initialize(
@@ -529,7 +561,10 @@ class RelengPackagePipeline:
                 else:
                     os.environ.pop(k, None)
 
-    def _stage_exec(self, pkg):
+    def _stage_exec(
+        self,
+        pkg: RelengPackage,
+    ) -> None:
         """
         execute a command for a specific package
 
@@ -568,7 +603,11 @@ class RelengPackagePipeline:
             raise RelengToolExecStageFailure
 
     @contextmanager
-    def _stage_invoke(self, pkg, stage_name):
+    def _stage_invoke(
+        self,
+        pkg: RelengPackage,
+        stage_name: str,
+    ) -> Iterator[None]:
         """
         invoke common actions before the start and end of each stage
 
@@ -589,7 +628,12 @@ class RelengPackagePipeline:
         api_data['durations'][stage_name] = int(duration)
         api_data['stages'].append(stage_name)
 
-    def _stage_license(self, pkg, strict):
+    def _stage_license(
+        self,
+        pkg: RelengPackage,
+        *,
+        strict: bool,
+    ) -> bool:
         """
         process license files for a specific package processing
 

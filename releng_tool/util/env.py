@@ -100,7 +100,7 @@ def extend_script_env(
     Returns:
         the same environment passed in
     """
-    extra_copy = extra.copy()
+    extra_copy = dict(extra)
 
     for key, value in extra.items():
         # remove python magic objects (if any)

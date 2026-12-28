@@ -4,12 +4,17 @@
 from collections.abc import Callable
 from collections.abc import Iterable
 from releng_tool.exceptions import RelengToolException
+from typing import Generic
+from typing import TypeVar
 
 
-class TopologicalSorter:
+T = TypeVar('T')
+
+
+class TopologicalSorter(Generic[T]):
     def __init__(
         self,
-        sort_func: Callable[[object], Iterable[object]],
+        sort_func: Callable[[T], Iterable[T]],
     ):
         """
         utility used to generate a topological sorted list
@@ -34,15 +39,15 @@ class TopologicalSorter:
         Attributes:
             sorted: list of currently sorted objects
         """
-        self.sorted: list[object] = []
+        self.sorted: list[T] = []
         self._sort_chain: list[str] = []
         self._sort_func = sort_func
-        self._state: dict[object, str] = {}
+        self._state: dict[T, str] = {}
 
     def sort(
         self,
-        obj: object,
-    ) -> list[object]:
+        obj: T,
+    ) -> list[T]:
         """
         generate/update a topological sorted list from a object in a graph
 
@@ -83,7 +88,7 @@ class TopologicalSorter:
 
     def _visit(
         self,
-        obj: object,
+        obj: T,
     ) -> None:
         """
         depth-first search topological sort visit call

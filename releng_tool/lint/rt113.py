@@ -42,9 +42,10 @@ def rt113(
         for target in node.targets:
             if isinstance(target, ast.Name) and target.id == site_key:
                 if isinstance(node.value, ast.Constant):
-                    _, pkg_vcs_type = site_vcs(node.value.value)
-                    if pkg_vcs_type == VcsType.GIT:
-                        return
+                    if isinstance(node.value.value, str):
+                        _, pkg_vcs_type = site_vcs(node.value.value)
+                        if pkg_vcs_type == VcsType.GIT:
+                            return
 
             if isinstance(target, ast.Name) and target.id == vcs_type_key:
                 if isinstance(node.value, ast.Constant):

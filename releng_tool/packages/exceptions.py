@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Mapping
 from releng_tool.exceptions import RelengToolException
+from typing import Any
 
 
 class RelengToolInvalidPackageConfiguration(RelengToolException):
@@ -14,7 +16,10 @@ class RelengToolConflictingConfiguration(RelengToolInvalidPackageConfiguration):
     """
     raised when two package configuration values conflict with each other
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 package has conflicting configuration values: {pkg_name}
  ({desc})
@@ -26,7 +31,10 @@ class RelengToolConflictingLocalSrcsPath(RelengToolInvalidPackageConfiguration):
     """
     raised when a detected local sourced package path matches the root directory
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 conflicting local-sources package path and root directory: {pkg_name}
  (root: {root})
@@ -38,7 +46,10 @@ class RelengToolCyclicPackageDependency(RelengToolInvalidPackageConfiguration):
     """
     raised when a cyclic package dependency is detected
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 cyclic package dependency detected: {pkg_name}
  ({path})
@@ -51,7 +62,10 @@ class RelengToolInvalidPackageKeyValue(RelengToolInvalidPackageConfiguration):
     """
     raised when a package key is using an unsupported value
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 package configuration has an invalid value: {pkg_name}
  (key: {pkg_key}, expects: {expected_type})
@@ -62,7 +76,10 @@ class RelengToolMissingPackageRevision(RelengToolInvalidPackageConfiguration):
     """
     raised when a required package revision has not been defined
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 package defines vcs-type ({vcs_type}) but no version/revision: {pkg_name}
  (missing either key: {pkg_key1}, {pkg_key2})
@@ -73,7 +90,10 @@ class RelengToolInvalidPackageScript(RelengToolInvalidPackageConfiguration):
     """
     raised when a package script has an issue loading (e.g. syntax error)
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 {traceback}
 unable to load package script: {script}
@@ -85,7 +105,10 @@ class RelengToolMissingLocalDirectory(RelengToolInvalidPackageConfiguration):
     """
     raised when a package script cannot be found
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown local directory for package: {pkg_name}
 
@@ -104,7 +127,10 @@ class RelengToolMissingPackageScript(RelengToolInvalidPackageConfiguration):
     """
     raised when a package script cannot be found
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown package provided: {pkg_name}
 '''.strip().format(**args))
@@ -114,7 +140,10 @@ class RelengToolMissingPackageSite(RelengToolInvalidPackageConfiguration):
     """
     raised when a package site has not been defined with a vcs-type set
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 package defines vcs-type ({vcs_type}) but no site: {pkg_name}
  (key: {pkg_key})
@@ -125,7 +154,10 @@ class RelengToolPathPackageTraversal(RelengToolInvalidPackageConfiguration):
     """
     raised when a path traversal configuration is detected
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 package defines a path traversal: {pkg_name}
  (key: {pkg_key})
@@ -136,7 +168,10 @@ class RelengToolUnknownExtractType(RelengToolInvalidPackageConfiguration):
     """
     raised when a package defined an unknown extract type
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown extract type value provided
  (package: {pkg_name}, key: {pkg_key})
@@ -147,7 +182,10 @@ class RelengToolUnknownGitObjectFormat(RelengToolInvalidPackageConfiguration):
     """
     raised when a package defined an unknown git object format
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown git object format provided
  (package: {pkg_name}, key: {pkg_key})
@@ -158,7 +196,10 @@ class RelengToolUnknownInstallType(RelengToolInvalidPackageConfiguration):
     """
     raised when a package defined an unknown install type
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown install type value provided
  (package: {pkg_name}, key: {pkg_key})
@@ -169,7 +210,10 @@ class RelengToolUnknownPackageType(RelengToolInvalidPackageConfiguration):
     """
     raised when a package defined an unknown package type
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown package type value provided
  (package: {pkg_name}, key: {pkg_key})
@@ -180,7 +224,10 @@ class RelengToolUnknownPythonSetupType(RelengToolInvalidPackageConfiguration):
     """
     raised when a package defined an unknown python setup type
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown python setup type value provided
  (package: {pkg_name}, key: {pkg_key})
@@ -191,7 +238,10 @@ class RelengToolUnknownVcsType(RelengToolInvalidPackageConfiguration):
     """
     raised when a package defined an unknown vcs type
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 unknown vcs type value provided
  (package: {pkg_name}, key: {pkg_key})

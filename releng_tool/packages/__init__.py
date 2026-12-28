@@ -8,6 +8,7 @@ from releng_tool.util.interpret import interpret_dict
 from releng_tool.util.interpret import interpret_opts
 from releng_tool.util.interpret import interpret_seq
 from releng_tool.util.strccenum import StrCcEnum
+from typing import Any
 import hashlib
 import os
 
@@ -51,7 +52,10 @@ class PkgKeyType(StrCcEnum):
     STRS = 'strs'
 
 
-def clamp_jobs(pkg: RelengPackage, jobs: int) -> int | None:
+def clamp_jobs(
+    pkg: RelengPackage,
+    jobs: int,
+) -> int | None:
     """
     determine the jobs to use for a package's configuration/build stage
 
@@ -88,7 +92,9 @@ def clamp_jobs(pkg: RelengPackage, jobs: int) -> int | None:
     return final_jobs
 
 
-def pkg_cache_key(site):
+def pkg_cache_key(
+    site: str,
+) -> str:
     """
     generate a cache key for a provided package's site
 
@@ -101,7 +107,10 @@ def pkg_cache_key(site):
     return hashlib.sha1(site.encode('utf_8')).hexdigest()  # noqa: S324
 
 
-def pkg_key(pkg, type_):
+def pkg_key(
+    pkg: str,
+    type_: str,
+) -> str:
     """
     generate a package key for a given type string
 
@@ -125,7 +134,10 @@ def pkg_key(pkg, type_):
     return f'{clean.upper()}_{type_}'
 
 
-def raw_value_parse(value: object, type_: PkgKeyType) -> object:
+def raw_value_parse(
+    value: object,
+    type_: PkgKeyType,
+) -> Any:  # noqa: ANN401
     """
     accepts a raw value for a package type and verifies/parses the result
 

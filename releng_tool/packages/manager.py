@@ -2,8 +2,8 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from collections.abc import Mapping
 from dataclasses import dataclass
-from dataclasses import field
 from pathlib import Path
 from releng_tool.defs import DEFAULT_CMAKE_BUILD_TYPE
 from releng_tool.defs import DEFAULT_ENTRY
@@ -15,6 +15,7 @@ from releng_tool.defs import PythonSetupType
 from releng_tool.defs import Rpk
 from releng_tool.defs import VcsType
 from releng_tool.fetch.git import GitObjectFormat
+from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages import PkgKeyType
 from releng_tool.packages import pkg_cache_key
 from releng_tool.packages import pkg_key
@@ -38,6 +39,7 @@ from releng_tool.packages.exceptions import RelengToolUnknownPythonSetupType
 from releng_tool.packages.exceptions import RelengToolUnknownVcsType
 from releng_tool.packages.package import RelengPackage
 from releng_tool.packages.site import site_vcs
+from releng_tool.registry import RelengRegistry
 from releng_tool.util.env import env_wrap
 from releng_tool.util.env import extend_script_env
 from releng_tool.util.io import interpret_stem_extension
@@ -52,6 +54,8 @@ from releng_tool.util.sort import CyclicTopologicalSortError
 from releng_tool.util.sort import TopologicalSorter
 from releng_tool.util.string import expand
 from typing import Any
+from typing import Never
+from typing import TypeVar
 from urllib.parse import urlparse
 import os
 import pickle
@@ -61,6 +65,8 @@ import re
 import sys
 import traceback
 
+
+T = TypeVar('T')
 
 #: default strip-count value for packages
 DEFAULT_STRIP_COUNT = 1
@@ -82,9 +88,9 @@ class RelengLoadedPackage:
         globals: extracted environment/globals from the package script
         package: the package instance from a load
     """
-    dependencies: list[str] = field(default_factory=list)
-    globals: dict[str, Any] | None = None
-    package: RelengPackage | None = None
+    dependencies: list[str]
+    globals: dict[str, Any]
+    package: RelengPackage
 
 
 class RelengPackageManager:
@@ -101,21 +107,27 @@ class RelengPackageManager:
     Args:
         opts: options used to configure the package manager (same as engine)
         registry: registry for extension information (same as engine)
-        dvcs_cache (optional): whether or not to permit dvcs caching
+        dvcs_cache: whether or not to permit dvcs caching
 
     Attributes:
         opts: options used to configure the package manager
         registry: registry for extension information
         script_env: package script environment dictionary
     """
-    def __init__(self, opts, registry, dvcs_cache=False):
+    def __init__(
+        self,
+        opts: RelengEngineOptions,
+        registry: RelengRegistry,
+        *,
+        dvcs_cache: bool = False,
+    ) -> None:
         self.opts = opts
         self.registry = registry
-        self.script_env = {}
-        self._dvcs_cache = {}
+        self.script_env: dict[str, Any] = {}
+        self._dvcs_cache: dict[str, str] = {}
         self._dvcs_cache_enabled = dvcs_cache
         self._dvcs_cache_fname = os.path.join(opts.cache_dir, DVCS_CACHE_FNAME)
-        self._key_types = {}
+        self._key_types: dict[Rpk, PkgKeyType] = {}
 
         # load any cached dvcs information
         self._load_dvcs_cache()
@@ -203,7 +215,10 @@ class RelengPackageManager:
         for key in Rpk:
             assert key in self._key_types, f'key {key} is missing'
 
-    def load(self, names):
+    def load(
+        self,
+        names: list[str],
+    ) -> list[RelengPackage]:
         """
         load one or more packages from the provided collection of names
 
@@ -228,15 +243,15 @@ class RelengPackageManager:
             RelengToolInvalidPackageConfiguration: when an error has been
                                                     detected loading the package
         """
-        pkgs = {}
-        final_deps = {}
+        pkgs: dict[str, RelengPackage] = {}
+        final_deps: dict[RelengPackage, list[str]] = {}
 
         # cycle through all pending packages until the complete list is known
         names_left = list(names)
         while names_left:
             name = names_left.pop(0)
 
-            ple = RelengLoadedPackage()
+            ple: RelengLoadedPackage | None = None
 
             # attempt to load the package from a user defined external directory
             for pkg_dir in self.opts.extern_pkg_dirs:
@@ -249,7 +264,7 @@ class RelengPackageManager:
 
             # if a package location has not been found, finally check the
             # default package directory
-            if not ple.package:
+            if not ple:
                 pkg_script = os.path.join(self.opts.default_pkg_dir, name, name)
                 pkg_script, _ = opt_file(pkg_script)
 
@@ -285,11 +300,13 @@ class RelengPackageManager:
                 pkg.deps.append(pkgs[dep])
 
         debug('sorting packages...')
-        def fetch_deps(pkg):
+        def fetch_deps(
+            pkg: RelengPackage,
+        ) -> list[RelengPackage]:
             return pkg.deps
 
         sorter = TopologicalSorter(fetch_deps)
-        sorted_pkgs = []
+        sorted_pkgs: list[RelengPackage] = []
 
         try:
             for pkg in pkgs.values():
@@ -306,7 +323,11 @@ class RelengPackageManager:
 
         return sorted_pkgs
 
-    def load_package(self, name, script):
+    def load_package(
+        self,
+        name: str,
+        script: str,
+    ) -> RelengLoadedPackage:
         """
         load a package definition
 
@@ -345,7 +366,7 @@ class RelengPackageManager:
             env = self.load_package_script(name, script)
         elif is_defless_package(Path(pkg_def_dir), name):
             debug('found package hint; treating as package ({})', name)
-            env = self.script_env.copy()
+            env = dict(self.script_env)
         else:
             raise RelengToolMissingPackageScript({
                 'pkg_name': name,
@@ -600,9 +621,10 @@ explicit url vcs-type with files is deprecated: {}
 
         # dependencies
         # (use 'NEEDS' as the primary; fallback to 'DEPS')
-        deps = self._fetch(Rpk.NEEDS)
-        if deps is None:
-            deps = self._fetch(Rpk.DEPS, default=[])
+        deps: list[str] = []
+        raw_deps = self._fetch(Rpk.NEEDS) or self._fetch(Rpk.DEPS)
+        if raw_deps is not None:
+            deps = raw_deps
 
         # ignore cache
         pkg_devmode_ignore_cache = self._fetch(Rpk.DEVMODE_IGNORE_CACHE)
@@ -845,16 +867,17 @@ explicit url vcs-type with files is deprecated: {}
             # set to the path to use, or is set to `None` to indicate at this
             # package should not be retrieved locally
             if name in opts.local_srcs:
-                if opts.local_srcs[name]:
-                    pkg_build_dir = opts.local_srcs[name]
+                if (local_src := opts.local_srcs.get(name)):
+                    assert local_src
+                    pkg_build_dir = local_src
                     pkg_local_srcs = True
 
             # check if the "global" local sources path exists; either set to
             # a specific path, or set to `None` to indicate that it will use
             # the parent path based off the root directory
             elif GBL_LSRCS in opts.local_srcs:
-                if opts.local_srcs[GBL_LSRCS]:
-                    container_dir = opts.local_srcs[GBL_LSRCS]
+                if (local_src := opts.local_srcs.get(GBL_LSRCS)):
+                    container_dir = local_src
                 else:
                     container_dir = os.path.dirname(opts.root_dir)
 
@@ -939,6 +962,7 @@ explicit url vcs-type with files is deprecated: {}
         # cache will actually be stored in a different container.
         pkg_cache_dir = os.path.join(opts.cache_dir, name)
         if is_pkg_dvcs:
+            assert pkg_site
             ckey = pkg_cache_key(pkg_site)
 
             pkg_cache_dirname = name
@@ -970,8 +994,8 @@ explicit url vcs-type with files is deprecated: {}
 
         # relax hash check if a both operating in a development mode, this
         # package has development mode sources and is an internal package
-        pkg_hash_relaxed = opts.devmode and pkg_devmode and \
-            (pkg_is_internal or pkg_devmode_skip_ic)
+        pkg_hash_relaxed = bool(opts.devmode and pkg_devmode and \
+            (pkg_is_internal or pkg_devmode_skip_ic))
 
         # ######################################################################
         # (package type - shared)
@@ -1021,7 +1045,7 @@ explicit url vcs-type with files is deprecated: {}
         # there is an alternative hash file for this revision; if so, use it
         # over the default one
         pkg_hash_file = Path(pkg_def_dir) / f'{name}.hash'
-        if pkg_devmode:
+        if pkg_devmode and pkg_revision:
             devfix = re.sub('\\W', '_', pkg_revision)
             alt_hash_file = pkg_hash_file.with_name(
                 pkg_hash_file.name + f'-{devfix}')
@@ -1335,7 +1359,7 @@ explicit url vcs-type with files is deprecated: {}
             ctx[pkg_key(name, 'DEFDIR')] = P(pkg_def_dir)
             ctx[pkg_key(name, 'NAME')] = name
             ctx[pkg_key(name, 'REVISION')] = pkg_revision
-        os.environ[pkg_key(name, Rpk.VERSION)] = pkg_version
+        os.environ[pkg_key(name, Rpk.VERSION)] = pkg_version or ''
 
         # (internals)
         prefix = '.releng_tool-stage-'
@@ -1344,16 +1368,16 @@ explicit url vcs-type with files is deprecated: {}
             opts.build_dir, '.releng-tool', f'{prefix}fetch-{pkg_nv}')
 
         outdir = pkg.build_output_dir
-        pkg._ff_bootstrap = os.path.join(outdir, prefix + 'bootstrap')
-        pkg._ff_build = os.path.join(outdir, prefix + 'build')
-        pkg._ff_configure = os.path.join(outdir, prefix + 'configure')
-        pkg._ff_extract = os.path.join(outdir, prefix + 'extract')
-        pkg._ff_fetch = ff_fetch
-        pkg._ff_fetch_post = os.path.join(outdir, prefix + 'fetch-post')
-        pkg._ff_install = os.path.join(outdir, prefix + 'install')
-        pkg._ff_license = os.path.join(outdir, prefix + 'license')
-        pkg._ff_patch = os.path.join(outdir, prefix + 'patch')
-        pkg._ff_post = os.path.join(outdir, prefix + 'post')
+        pkg._ff_bootstrap = os.path.join(outdir, prefix + 'bootstrap')  # type: ignore[attr-defined]
+        pkg._ff_build = os.path.join(outdir, prefix + 'build')  # type: ignore[attr-defined]
+        pkg._ff_configure = os.path.join(outdir, prefix + 'configure')  # type: ignore[attr-defined]
+        pkg._ff_extract = os.path.join(outdir, prefix + 'extract')  # type: ignore[attr-defined]
+        pkg._ff_fetch = ff_fetch  # type: ignore[attr-defined]
+        pkg._ff_fetch_post = os.path.join(outdir, prefix + 'fetch-post')  # type: ignore[attr-defined]
+        pkg._ff_install = os.path.join(outdir, prefix + 'install')  # type: ignore[attr-defined]
+        pkg._ff_license = os.path.join(outdir, prefix + 'license')  # type: ignore[attr-defined]
+        pkg._ff_patch = os.path.join(outdir, prefix + 'patch')  # type: ignore[attr-defined]
+        pkg._ff_post = os.path.join(outdir, prefix + 'post')  # type: ignore[attr-defined]
 
         # dump package attributes if running in a debug mode
         if opts.debug:
@@ -1373,7 +1397,11 @@ explicit url vcs-type with files is deprecated: {}
             dependencies=deps,
         )
 
-    def load_package_script(self, name, script):
+    def load_package_script(
+        self,
+        name: str,
+        script: str,
+    ) -> dict[str, Any]:
         """
         load a package script
 
@@ -1399,7 +1427,7 @@ explicit url vcs-type with files is deprecated: {}
         # exists
         interim_ids = set()
         for k, v in self._key_types.items():
-            interim_obj = None
+            interim_obj: Any = None
 
             if v in (PkgKeyType.DICT_STR_PSTR, PkgKeyType.OPTS):
                 interim_obj = {}
@@ -1440,8 +1468,14 @@ explicit url vcs-type with files is deprecated: {}
 
         return env
 
-    def _fetch(self, key, default=None, allow_expand=False,
-            expand_extra=None):
+    def _fetch(
+        self,
+        key: Rpk,
+        default: T | None = None,
+        *,
+        allow_expand: bool = False,
+        expand_extra: Mapping[str, str] | None = None,
+    ) -> T | None:
         """
         fetch a configuration value from a provided key
 
@@ -1454,9 +1488,9 @@ explicit url vcs-type with files is deprecated: {}
 
         Args:
             key: the key
-            default (optional): default value to use if the key does not exist
-            allow_expand (optional): whether or not to expand the value
-            expand_extra (optional): extra expand defines to use
+            default: default value to use if the key does not exist
+            allow_expand: whether or not to expand the value
+            expand_extra: extra expand defines to use
 
         Returns:
             the value
@@ -1471,7 +1505,9 @@ explicit url vcs-type with files is deprecated: {}
         pkg_name = self._active_package
         pkg_key_ = pkg_key(pkg_name, key)
 
-        def raise_kv_exception(type_):
+        def raise_kv_exception(
+            type_: str,
+        ) -> Never:
             raise RelengToolInvalidPackageKeyValue({
                 'pkg_name': pkg_name,
                 'pkg_key': pkg_key_,
@@ -1498,7 +1534,9 @@ explicit url vcs-type with files is deprecated: {}
 
         return value
 
-    def _load_dvcs_cache(self):
+    def _load_dvcs_cache(
+        self,
+    ) -> None:
         """
         load any persisted dvcs cache information
 
@@ -1520,7 +1558,9 @@ explicit url vcs-type with files is deprecated: {}
             except ValueError:
                 verbose('failed to load dvcs cache database (pickle error)')
 
-    def _save_dvcs_cache(self):
+    def _save_dvcs_cache(
+        self,
+    ) -> None:
         """
         save dvcs cache information
 
@@ -1542,7 +1582,11 @@ explicit url vcs-type with files is deprecated: {}
         except OSError:
             verbose('failed to save dvcs cache')
 
-    def _register_conf(self, key, type_):
+    def _register_conf(
+        self,
+        key: Rpk,
+        type_: PkgKeyType,
+    ) -> None:
         """
         register an expected configure type for a provided configuration key
 
@@ -1559,7 +1603,11 @@ explicit url vcs-type with files is deprecated: {}
         assert key not in self._key_types, f'key {key} is registered'
         self._key_types[key] = type_
 
-    def _obsolete(self, name, key):
+    def _obsolete(
+        self,
+        name: str,
+        key: Rpk,
+    ) -> None:
         """
         warn about the use of an obsolete configuration key
 
