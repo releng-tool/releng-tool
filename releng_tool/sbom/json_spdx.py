@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.util.log import verbose
 from releng_tool.util.spdx import spdx_parse
+from typing import Any
+from typing import TYPE_CHECKING
 import json
 import os
+
+if TYPE_CHECKING:
+    from releng_tool.sbom import SbomManager
 
 
 # spdx license list version used
@@ -14,7 +20,10 @@ SPDX_LLVERSION = '3.29'
 SPDX_SPEC = 'SPDX-2.3'
 
 
-def generate_json_spdx(sbom, cache):
+def generate_json_spdx(
+    sbom: SbomManager,
+    cache: dict[str, Any],
+) -> None:
     """
     generate a SPDX compliant JSON format sbom file
 
@@ -30,7 +39,7 @@ def generate_json_spdx(sbom, cache):
     uid = cache['report-id']
     doc_namespace = f'https://spdx.org/spdxdocs/{prj_name}-{uid}'
 
-    spdx_cache = {}
+    spdx_cache: dict[str, Any] = {}
     spdx_cache['SPDXID'] = 'SPDXRef-DOCUMENT'
     spdx_cache['spdxVersion'] = SPDX_SPEC
     spdx_cache['name'] = prj_name
@@ -52,7 +61,7 @@ def generate_json_spdx(sbom, cache):
     ]
 
     for entry in package_entries:
-        data = cache.get(entry, None)
+        data = cache.get(entry)
         if not data:
             continue
 

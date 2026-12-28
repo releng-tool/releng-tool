@@ -8,6 +8,8 @@ from releng_tool import __version__ as releng_version
 from releng_tool.defs import PackageInstallType
 from releng_tool.defs import SbomFormatType
 from releng_tool.defs import VcsType
+from releng_tool.packages import RelengPackage
+from releng_tool.opts import RelengEngineOptions
 from releng_tool.sbom.csv import generate_csv
 from releng_tool.sbom.html import generate_html
 from releng_tool.sbom.json import generate_json
@@ -24,6 +26,7 @@ from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import warn
+from typing import Any
 import hashlib
 import uuid
 
@@ -47,11 +50,17 @@ class SbomManager:
         generated: list of generated sbom files
         opts: options used to configure the engine
     """
-    def __init__(self, opts):
-        self.generated = []
+    def __init__(
+        self,
+        opts: RelengEngineOptions,
+    ) -> None:
+        self.generated: list[str] = []
         self.opts = opts
 
-    def build_cache(self, pkgs):
+    def build_cache(
+        self,
+        pkgs: list[RelengPackage],
+    ) -> dict[str, Any]:
         """
         compile a cache of sbom information
 
@@ -67,7 +76,7 @@ class SbomManager:
             the sbom cache
         """
 
-        cache = {}
+        cache: dict[str, Any] = {}
         cache['type'] = 'releng-tool-sbom'
         cache['report-id'] = str(uuid.uuid4())
         cache['packages'] = {}
@@ -165,7 +174,10 @@ class SbomManager:
 
         return cache
 
-    def generate(self, cache):
+    def generate(
+        self,
+        cache: dict[str, Any],
+    ) -> bool:
         """
         generate an sbom file for the project
 

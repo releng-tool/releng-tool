@@ -1,13 +1,19 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.util.log import verbose
 from releng_tool.util.spdx import ConjunctiveLicenses
 from releng_tool.util.spdx import LicenseEntries
 from releng_tool.util.spdx import spdx_parse
+from typing import Any
+from typing import TYPE_CHECKING
 import os
 import xml.dom.minidom as xml_minidom
 import xml.etree.ElementTree as ET
+
+if TYPE_CHECKING:
+    from releng_tool.sbom import SbomManager
 
 
 # spdx license list version used
@@ -17,7 +23,10 @@ SPDX_LLVERSION = '3.29'
 SPDX_SPEC = 'SPDX-2.3'
 
 
-def generate_rdf_spdx(sbom, cache):
+def generate_rdf_spdx(
+    sbom: SbomManager,
+    cache: dict[str, Any],
+) -> None:
     """
     generate a SPDX compliant RDF (XML) format sbom file
 
@@ -70,7 +79,7 @@ def generate_rdf_spdx(sbom, cache):
     ]
 
     for entry in package_entries:
-        data = cache.get(entry, None)
+        data = cache.get(entry)
         if not data:
             continue
 
@@ -109,7 +118,10 @@ def generate_rdf_spdx(sbom, cache):
             # information as none
             pkg_licenses = spdx_parse(pkg['licenses'])
             if pkg_licenses:
-                def process_nested_licenses(base, licenses):
+                def process_nested_licenses(
+                    base: ET.Element,
+                    licenses: list[str],
+                ) -> None:
                     if isinstance(licenses, ConjunctiveLicenses):
                         root_entry_type = 'spdx:ConjunctiveLicenseSet'
                     else:
@@ -124,7 +136,10 @@ def generate_rdf_spdx(sbom, cache):
                         else:
                             process_license_withex(res, license_entry)
 
-                def process_license_withex(root, license_entry):
+                def process_license_withex(
+                    root: ET.Element,
+                    license_entry: str,
+                ) -> None:
                     license_parts = license_entry.split(' WITH ')
 
                     if len(license_parts) > 1:
@@ -141,7 +156,10 @@ def generate_rdf_spdx(sbom, cache):
                     else:
                         process_license_orlater(root, license_parts[0])
 
-                def process_license_orlater(root, license_entry):
+                def process_license_orlater(
+                    root: ET.Element,
+                    license_entry: str,
+                ) -> None:
                     resource = rdf_license_burl + license_entry.strip('+')
 
                     if license_entry.endswith('+'):
@@ -176,7 +194,11 @@ def generate_rdf_spdx(sbom, cache):
     sbom.generated.append(sbom_file)
 
 
-def XML_ELEMENT(root, name, text=None):
+def XML_ELEMENT(
+    root: ET.Element,
+    name: str,
+    text: str | None =None,
+) -> ET.Element:
     """
     helper to build an xml element
 

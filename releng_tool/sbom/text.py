@@ -1,11 +1,20 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.util.log import verbose
+from typing import Any
+from typing import TYPE_CHECKING
 import os
 
+if TYPE_CHECKING:
+    from releng_tool.sbom import SbomManager
 
-def generate_text(sbom, cache):
+
+def generate_text(
+    sbom: SbomManager,
+    cache: dict[str, Any],
+) -> None:
     """
     generate a text format sbom file
 
@@ -31,7 +40,7 @@ def generate_text(sbom, cache):
 
         has_pkg_data = False
         for entry, desc in package_entries.items():
-            data = cache.get(entry, None)
+            data = cache.get(entry)
             if not data:
                 continue
 

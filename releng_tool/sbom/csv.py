@@ -1,12 +1,21 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.util.log import verbose
+from typing import Any
+from typing import TYPE_CHECKING
 import csv
 import os
 
+if TYPE_CHECKING:
+    from releng_tool.sbom import SbomManager
 
-def generate_csv(sbom, cache):
+
+def generate_csv(
+    sbom: SbomManager,
+    cache: dict[str, Any],
+) -> None:
     """
     generate a csv format sbom file
 
@@ -36,7 +45,7 @@ def generate_csv(sbom, cache):
         package_entries['host-packages'] = True
 
         for entry, host_pkg in package_entries.items():
-            data = cache.get(entry, None)
+            data = cache.get(entry)
             if not data:
                 continue
 

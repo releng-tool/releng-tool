@@ -1,12 +1,21 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.util.log import verbose
+from typing import Any
+from typing import TYPE_CHECKING
 import os
 import xml.etree.ElementTree as ET
 
+if TYPE_CHECKING:
+    from releng_tool.sbom import SbomManager
 
-def generate_html(sbom, cache):
+
+def generate_html(
+    sbom: SbomManager,
+    cache: dict[str, Any],
+) -> None:
     """
     generate an html format sbom file
 
@@ -51,9 +60,9 @@ def generate_html(sbom, cache):
     props.set('class', 'entries')
 
     for key, val in properties.items():
-        entry = ET.SubElement(props, 'div')
-        ET.SubElement(entry, 'div').text = val
-        ET.SubElement(entry, 'div').text = cache[key]
+        div = ET.SubElement(props, 'div')
+        ET.SubElement(div, 'div').text = val
+        ET.SubElement(div, 'div').text = cache[key]
 
     # process packages
     package_entries = {}
@@ -62,7 +71,7 @@ def generate_html(sbom, cache):
 
     has_pkg_data = False
     for entry, desc in package_entries.items():
-        data = cache.get(entry, None)
+        data = cache.get(entry)
         if not data:
             continue
 
@@ -89,15 +98,15 @@ def generate_html(sbom, cache):
                 prop_data = pkg.get(key)
                 if prop_data:
                     has_pkg_info = True
-                    entry = ET.SubElement(pkg_props, 'div')
-                    ET.SubElement(entry, 'div').text = val
-                    ET.SubElement(entry, 'div').text = prop_data
+                    div = ET.SubElement(pkg_props, 'div')
+                    ET.SubElement(div, 'div').text = val
+                    ET.SubElement(div, 'div').text = prop_data
 
             if pkg['licenses']:
                 has_pkg_info = True
-                entry = ET.SubElement(pkg_props, 'div')
-                ET.SubElement(entry, 'div').text = 'Licenses'
-                licenses_root = ET.SubElement(entry, 'div')
+                div = ET.SubElement(pkg_props, 'div')
+                ET.SubElement(div, 'div').text = 'Licenses'
+                licenses_root = ET.SubElement(div, 'div')
                 licenses_list = ET.SubElement(licenses_root, 'ul')
 
                 for pkg_license in pkg['licenses']:
@@ -117,8 +126,8 @@ def generate_html(sbom, cache):
                     ET.SubElement(ph_data, 'div').text = ph['hash']
 
             if not has_pkg_info:
-                entry = ET.SubElement(pkg_data, 'div')
-                no_details = ET.SubElement(entry, 'div')
+                div = ET.SubElement(pkg_data, 'div')
+                no_details = ET.SubElement(div, 'div')
                 no_details.set('class', 'clean')
                 no_details.text = '(no details)'
 

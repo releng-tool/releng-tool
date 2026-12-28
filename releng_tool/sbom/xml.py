@@ -1,13 +1,22 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.util.log import verbose
+from typing import Any
+from typing import TYPE_CHECKING
 import os
 import xml.dom.minidom as xml_minidom
 import xml.etree.ElementTree as ET
 
+if TYPE_CHECKING:
+    from releng_tool.sbom import SbomManager
 
-def generate_xml(sbom, cache):
+
+def generate_xml(
+    sbom: SbomManager,
+    cache: dict[str, Any],
+) -> None:
     """
     generate an XML format sbom file
 
@@ -33,7 +42,7 @@ def generate_xml(sbom, cache):
     ]
 
     for entry in package_entries:
-        data = cache.get(entry, None)
+        data = cache.get(entry)
         if not data:
             continue
 

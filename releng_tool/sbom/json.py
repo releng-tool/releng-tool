@@ -1,12 +1,21 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.util.log import verbose
+from typing import Any
+from typing import TYPE_CHECKING
 import json
 import os
 
+if TYPE_CHECKING:
+    from releng_tool.sbom import SbomManager
 
-def generate_json(sbom, cache):
+
+def generate_json(
+    sbom: SbomManager,
+    cache: dict[str, Any],
+) -> None:
     """
     generate a JSON format sbom file
 
