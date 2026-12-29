@@ -50,13 +50,13 @@ def interpret_opts(obj, classinfo):
     dictionary is provided, typically the same dictionary is returned. All
     keys in the resulting dictionary will be of a str class type. All values
     in the resulting dictionary will be of a class type based on the provided
-    class hint or an ``VOID`` value. If any object is of a non-matching
+    class hint or a ``VOID`` value. If any object is of a non-matching
     class type, this call will always return ``None``. Providing an empty
     dictionary will return the same dictionary.
 
     An option value is a string-based key which may or may not have
     an associated value assigned to it. The value will either be set to an
-    expected type, hold an ``VOID`` value indicating the option does not
+    expected type, hold a ``VOID`` value indicating the option does not
     associate with a given value or holds a ``None`` value typically
     indicating the option does not apply (e.g. "subject to removal").
 
