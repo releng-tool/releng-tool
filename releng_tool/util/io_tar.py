@@ -29,7 +29,7 @@ def tar_cachefile(src: Path, target: Path, arcname: str,
     """
 
     # ensure cache file's parent directory exists
-    if not mkdir(Path(target).parent):
+    if not mkdir(target.parent):
         return False
 
     def tar_filter(info):
@@ -46,7 +46,7 @@ def tar_cachefile(src: Path, target: Path, arcname: str,
         return info
 
     # build archive
-    with open(target, 'wb') as f:
+    with target.open('wb') as f:
         with gzip.GzipFile(fileobj=f, mode='wb', mtime=0,
                 filename=f'{arcname}.tar') as gz:
             with tarfile.open(fileobj=gz, mode='w|') as tar:
