@@ -657,7 +657,10 @@ explicit url vcs-type with files is deprecated: {}
                 })
 
         # host tools provided
-        pkg_host_provides = self._fetch(Rpk.HOST_PROVIDES)
+        pkg_host_provides: set[Path] = set()
+        raw_pkg_host_provides = self._fetch(Rpk.HOST_PROVIDES)
+        if raw_pkg_host_provides:
+            pkg_host_provides = {Path(p) for p in raw_pkg_host_provides if p}
 
         # ignore patches
         pkg_ignore_patches = self._fetch(Rpk.IGNORE_PATCHES)
@@ -1257,7 +1260,7 @@ explicit url vcs-type with files is deprecated: {}
 
         if pkg_host_provides and pkg_install_type != PackageInstallType.HOST:
             verbose('non-host package providing host package: {}', name)
-            pkg_host_provides = None
+            pkg_host_provides = set()
 
         # ######################################################################
         # build the package

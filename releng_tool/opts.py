@@ -161,7 +161,7 @@ class RelengEngineOptions:
     only_mirror: bool
     out_dir: str
     pkg_action: PkgAction | None
-    prerequisites: list[str]
+    prerequisites: list[Path]
     profiles: list[str]
     quirks: list[str]
     release: bool

@@ -3,6 +3,7 @@
 
 from inspect import signature
 from collections.abc import Sequence
+from pathlib import Path
 from releng_tool.defs import ConfKey
 from releng_tool.defs import GlobalAction
 from releng_tool.defs import PkgAction
@@ -323,7 +324,7 @@ Expected: {}''', key, value, expected)
         if prerequisites is None:
             notify_invalid_type(ConfKey.PREREQUISITES, 'str or list(str)')
             return False
-        opts.prerequisites.extend(prerequisites)
+        opts.prerequisites.extend(Path(p) for p in prerequisites if p)
 
     raw_quirks = fetch(ConfKey.QUIRKS)
     if raw_quirks is not None:

@@ -150,7 +150,7 @@ class RelengPackage:
     git_verify_revision: bool | None
     hash_file: Path
     hash_relaxed: bool
-    host_provides: set[str] | None
+    host_provides: set[Path]
     ignore_patches: Any
     install_defs: dict[str, str] | None
     install_env: dict[str, str] | None

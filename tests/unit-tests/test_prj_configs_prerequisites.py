@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.exceptions import RelengToolInvalidConfigurationSettings
 from tests.support.default_engine_test import TestDefaultEngineBase
 
@@ -36,9 +37,9 @@ releng_config(
         self.engine.run()
 
         opts = self.engine.opts
-        self.assertIn('bin1', opts.prerequisites)
-        self.assertIn('bin2', opts.prerequisites)
-        self.assertIn('bin3', opts.prerequisites)
+        self.assertIn(Path('bin1'), opts.prerequisites)
+        self.assertIn(Path('bin2'), opts.prerequisites)
+        self.assertIn(Path('bin3'), opts.prerequisites)
 
     def test_prjconfig_prerequisites_cfgcall_valid_str(self):
         self.newprjcfg('''\
@@ -53,7 +54,7 @@ releng_config(
         self.engine.run()
 
         opts = self.engine.opts
-        self.assertIn('myapp', opts.prerequisites)
+        self.assertIn(Path('myapp'), opts.prerequisites)
 
     def test_prjconfig_prerequisites_global_invalid(self):
         self.setprjcfg('prerequisites', 1)
@@ -70,13 +71,13 @@ releng_config(
         self.engine.run()
 
         opts = self.engine.opts
-        self.assertIn('bin1', opts.prerequisites)
-        self.assertIn('bin2', opts.prerequisites)
-        self.assertIn('bin3', opts.prerequisites)
+        self.assertIn(Path('bin1'), opts.prerequisites)
+        self.assertIn(Path('bin2'), opts.prerequisites)
+        self.assertIn(Path('bin3'), opts.prerequisites)
 
     def test_prjconfig_prerequisites_global_valid_str(self):
         self.setprjcfg('prerequisites', 'myapp')
         self.engine.run()
 
         opts = self.engine.opts
-        self.assertIn('myapp', opts.prerequisites)
+        self.assertIn(Path('myapp'), opts.prerequisites)
