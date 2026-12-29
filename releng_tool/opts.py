@@ -140,7 +140,7 @@ class RelengEngineOptions:
     devmode: Any
     dl_dir: str
     environment: dict[str, str]
-    extern_pkg_dirs: list[str]
+    extern_pkg_dirs: Sequence[str]
     extract_override: dict[str, str]
     ff_devmode: Path
     ff_local_srcs: Path
@@ -167,7 +167,7 @@ class RelengEngineOptions:
     release: bool
     revisions: dict[str, str] | None
     root_dir: str
-    sbom_format: list[str]
+    sbom_format: Sequence[str]
     spdx: dict[str, dict[str, dict[str, Any]]]
     staging_dir: Any
     symbols_dir: Path

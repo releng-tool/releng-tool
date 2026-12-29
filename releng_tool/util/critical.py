@@ -4,7 +4,6 @@
 from collections.abc import Callable
 from functools import wraps
 from releng_tool.exceptions import RelengToolCriticalException
-from typing import Any
 from typing import ParamSpec
 from typing import TypeVar
 import inspect
@@ -53,7 +52,9 @@ def critical_handler(
     return _decorator
 
 
-def raise_for_critical(flag: Any = True) -> None:
+def raise_for_critical(
+    flag: object = True,
+) -> None:
     """
     raise for a critical exit state
 

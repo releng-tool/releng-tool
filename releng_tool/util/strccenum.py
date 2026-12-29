@@ -6,6 +6,7 @@
 # than Python 3.12, `StrEnum` with containment check support may not be
 # available. Instead, use a compatibility variant for what this tool needs.
 
+from collections.abc import Iterator
 import sys
 
 
@@ -19,10 +20,15 @@ else:
         Provides the ability for an enum-like class to be treated as a
         container for its defined class variables.
         """
-        def __contains__(cls, item):
+        def __contains__(
+            cls,
+            item: str,
+        ) -> bool:
             return item in cls.__iter__()  # pylint: disable=E1120
 
-        def __iter__(cls):
+        def __iter__(
+            cls,
+        ) -> Iterator[object]:
             return iter([
                 val for name, val in vars(cls).items()
                 if not name.startswith('_')

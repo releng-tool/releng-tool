@@ -17,7 +17,11 @@ RELENG_TOOL_LEGACY_EXTENSIONS = [
 ]
 
 
-def opt_file(file, *, warn_deprecated: bool = True) -> tuple[str, bool]:
+def opt_file(
+    file: str,
+    *,
+    warn_deprecated: bool = True,
+) -> tuple[str, bool]:
     """
     return a file (and existence) to opt for based a given file path
 

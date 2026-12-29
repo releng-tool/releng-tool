@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from inspect import signature
+from collections.abc import Sequence
 from releng_tool.defs import ConfKey
 from releng_tool.defs import GlobalAction
 from releng_tool.defs import PkgAction
@@ -24,8 +25,11 @@ import ssl
 import traceback
 
 
-def get_package_names(opts: RelengEngineOptions, settings: dict[str, Any],
-        cfg_args: dict[str, Any]) -> list[str]:
+def get_package_names(
+    opts: RelengEngineOptions,
+    settings: dict[str, Any],
+    cfg_args: dict[str, Any],
+) -> list[str]:
     """
     acquire list of project package names to process
 
@@ -46,7 +50,7 @@ def get_package_names(opts: RelengEngineOptions, settings: dict[str, Any],
         RelengToolInvalidConfigurationSettings: invalid package list is detected
         RelengToolMissingPackagesError: no packages are detected
     """
-    pkg_names: list[str] = []
+    pkg_names: Sequence[str] = []
     bad_pkgs_value = False
 
     is_linting = opts.gbl_action == GlobalAction.LINT or \
@@ -127,8 +131,12 @@ Should have a package list such as:
     return list(dict.fromkeys(pkg_names))
 
 
-def process_settings(opts: RelengEngineOptions, registry: RelengRegistry,
-        settings: dict[str, Any], cfg_args: dict[str, Any]) -> bool:
+def process_settings(
+    opts: RelengEngineOptions,
+    registry: RelengRegistry,
+    settings: dict[str, Any],
+    cfg_args: dict[str, Any],
+) -> bool:
     """
     process global settings provided from the user
 
@@ -147,7 +155,10 @@ def process_settings(opts: RelengEngineOptions, registry: RelengRegistry,
         the settings have been detected
     """
 
-    def notify_invalid_type(key, expected):
+    def notify_invalid_type(
+        key: ConfKey,
+        expected: str,
+    ) -> None:
         err('''\
 invalid configuration type provided
 
@@ -157,7 +168,11 @@ following key entry and re-try again.
 Key: {}
 Expected Type: {}''', key, expected)
 
-    def notify_invalid_value(key, value, expected):
+    def notify_invalid_value(
+        key: ConfKey,
+        value: object,
+        expected: str,
+    ) -> None:
         err('''\
 invalid configuration value provided
 
@@ -300,7 +315,7 @@ Expected: {}''', key, value, expected)
         if v is None:
             notify_invalid_type(ConfKey.OVERRIDE_TOOLS, 'dict(str,str)')
             return False
-        opts.extract_override = v
+        opts.extract_override = v  # type: ignore[assignment]
 
     raw_prerequisites = fetch(ConfKey.PREREQUISITES)
     if raw_prerequisites is not None:
@@ -326,7 +341,7 @@ Expected: {}''', key, value, expected)
         if revz is None:
             notify_invalid_type(ConfKey.REVISIONS, 'dict(str,str)')
             return False
-        opts.revisions = revz
+        opts.revisions = revz  # type: ignore[assignment]
 
     raw_sbom_format = fetch(ConfKey.SBOM_FORMAT)
     if raw_sbom_format is not None:
@@ -395,13 +410,14 @@ Expected: {}''', key, value, expected)
             return False
         opts.extern_pkg_dirs = epd
 
-    ext_names = []
+    ext_names: Sequence[str] = []
     raw_extensions = fetch(ConfKey.EXTENSIONS)
     if raw_extensions is not None:
-        ext_names = interpret_seq(raw_extensions, str)
-        if ext_names is None:
+        raw_ext_names = interpret_seq(raw_extensions, str)
+        if raw_ext_names is None:
             notify_invalid_type(ConfKey.EXTENSIONS, 'str or list(str)')
             return False
+        ext_names = raw_ext_names
 
     # load extensions; stop if there was an issue
     extensions_loaded = registry.load_all_extensions(ext_names)

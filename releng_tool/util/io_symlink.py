@@ -91,7 +91,9 @@ def symlink(
             with ``critical=True``
     """
 
-    def symlink_failure(msg):
+    def symlink_failure(
+        msg: str,
+    ) -> bool:
         if not quiet:
             err('unable to create symbolic link\n'
                 '    {}', msg)

@@ -31,7 +31,12 @@ RELENG_LOG_VERBOSE_FLAG = False
 RELENG_LOG_WERROR_FLAG = False
 
 
-def log(msg: str = '', *args, end: str = '\n', expand: bool = True) -> None:
+def log(
+    msg: str = '',
+    *args: object,
+    end: str = '\n',
+    expand: bool = True,
+) -> None:
     """
     log a message
 
@@ -57,7 +62,10 @@ def log(msg: str = '', *args, end: str = '\n', expand: bool = True) -> None:
     __log('', '', msg, *args, end=end, expand=expand)
 
 
-def debug(msg: str, *args) -> None:
+def debug(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log a debug message
 
@@ -83,7 +91,10 @@ def debug(msg: str, *args) -> None:
         __log('(debug) ', '\033[2m', msg, *args)
 
 
-def debug_extended(msg: str, *args) -> None:
+def debug_extended(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log an extended debug message
 
@@ -100,7 +111,10 @@ def debug_extended(msg: str, *args) -> None:
         __log('(debug-extended) ', '\033[2m', msg, *args)
 
 
-def err(msg: str, *args) -> None:
+def err(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log an error message
 
@@ -124,7 +138,10 @@ def err(msg: str, *args) -> None:
     __log('(error) ', '\033[1;31m', msg, *args)
 
 
-def hint(msg: str, *args) -> None:
+def hint(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log a hint message
 
@@ -150,7 +167,8 @@ def hint(msg: str, *args) -> None:
     __log('', '\033[1;36m', msg, *args)
 
 
-def is_api_log_mode() -> bool:
+def is_api_log_mode(
+) -> bool:
     """
     return whether releng-tool has been configured for api mode
 
@@ -165,7 +183,8 @@ def is_api_log_mode() -> bool:
     return RELENG_LOG_APIMODE_FLAG
 
 
-def is_colorized() -> bool:
+def is_colorized(
+) -> bool:
     """
     return whether releng-tool has been configured for colorization
 
@@ -178,7 +197,9 @@ def is_colorized() -> bool:
     return not RELENG_LOG_NOCOLOR_FLAG
 
 
-def is_debug(tag: str | None = None) -> bool:
+def is_debug(
+    tag: str | None = None,
+) -> bool:
     """
     report if the instance is configured with debug messaging
 
@@ -207,7 +228,9 @@ def is_debug(tag: str | None = None) -> bool:
     return RELENG_LOG_DEBUG_FLAG
 
 
-def is_verbose(tag: str | None = None) -> bool:
+def is_verbose(
+    tag: str | None = None,
+) -> bool:
     """
     report if the instance is configured with verbose messaging
 
@@ -236,7 +259,10 @@ def is_verbose(tag: str | None = None) -> bool:
     return RELENG_LOG_VERBOSE_FLAG
 
 
-def note(msg: str, *args) -> None:
+def note(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log a notification message
 
@@ -260,7 +286,10 @@ def note(msg: str, *args) -> None:
     __log('', '\033[7m', msg, *args)
 
 
-def success(msg: str, *args) -> None:
+def success(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log a success message
 
@@ -284,7 +313,10 @@ def success(msg: str, *args) -> None:
     __log('(success) ', '\033[1;32m', msg, *args)
 
 
-def verbose(msg: str, *args) -> None:
+def verbose(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log a verbose message
 
@@ -310,7 +342,10 @@ def verbose(msg: str, *args) -> None:
         __log('(verbose) ', '\033[2m', msg, *args)
 
 
-def warn(msg: str, *args) -> None:
+def warn(
+    msg: str,
+    *args: object,
+) -> None:
     """
     log a warning message
 
@@ -342,7 +377,9 @@ def warn(msg: str, *args) -> None:
     __log('(warn) ', '\033[1;35m', msg, *args)
 
 
-def warn_wrap(msg: str) -> str:
+def warn_wrap(
+    msg: str,
+) -> str:
     """
     wrap a message with a warning color hint
 
@@ -371,7 +408,7 @@ def __log(
     prefix: str,
     color: str,
     msg: str,
-    *args,
+    *args: object,
     end: str = '\n',
     expand: bool = True,
 ) -> None:

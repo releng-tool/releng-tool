@@ -32,7 +32,9 @@ def tar_cachefile(src: Path, target: Path, arcname: str,
     if not mkdir(target.parent):
         return False
 
-    def tar_filter(info):
+    def tar_filter(
+        info: tarfile.TarInfo,
+    ) -> tarfile.TarInfo | None:
         # if an exclude filter is set, check to see if this entry should
         # be ignored
         if exclude and info.name.endswith(exclude):

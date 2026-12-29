@@ -9,9 +9,9 @@ import re
 
 
 def expand(
-    obj: Any,
+    obj: object,
     kv: Mapping[str, str] | None = None,
-) -> Any:
+) -> Any:  # noqa: ANN401
     """
     perform variable expansion on strings
 
@@ -117,7 +117,7 @@ def expand(
 
 
 def is_sequence_not_string(
-    obj: Any,
+    obj: object,
 ) -> bool:
     """
     return whether or not the provided object is a non-string sequence

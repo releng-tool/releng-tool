@@ -18,7 +18,6 @@ from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.string import expand as expand_util
-from typing import Any
 from typing import cast
 import io
 import os
@@ -32,7 +31,7 @@ def execute(
     args_str: bool = False,
     capture: list[str] | None = None,
     critical: bool = True,
-    cwd: str | bytes | os.PathLike | None = None,
+    cwd: str | bytes | os.PathLike[str] | None = None,
     env: Mapping[str, str] | None = None,
     env_update: Mapping[str, str] | None = None,
     expand: bool = True,
@@ -131,7 +130,7 @@ def execute_rv(
     *args: str | os.PathLike[str],
     args_str: bool = False,
     critical: bool = False,
-    cwd: str | bytes | os.PathLike | None = None,
+    cwd: str | bytes | os.PathLike[str] | None = None,
     env: Mapping[str, str | os.PathLike[str]] | None = None,
     env_update: Mapping[str, str | os.PathLike[str]] | None = None,
     expand: bool = True,
@@ -229,7 +228,7 @@ def _execute(
     args_str: bool = False,
     capture: list[str] | None = None,
     critical: bool = True,
-    cwd: str | bytes | os.PathLike | None = None,
+    cwd: str | bytes | os.PathLike[str] | None = None,
     env: Mapping[str, str | os.PathLike[str]] | None = None,
     env_update: Mapping[str, str | os.PathLike[str]] | None = None,
     expand: bool = True,
@@ -294,7 +293,8 @@ def _execute(
     #  - Force any `None` arguments to empty strings, as a subprocess request
     #    will not accept it; ideally, a call should not be passing a `None`
     #    entry, but providing flexibility when it has been done
-    cmd_args: list[str] = (
+    CmdArgType = Sequence[str | bytes | os.PathLike[str] | os.PathLike[bytes]]
+    cmd_args: CmdArgType = (
         [_execute_flex(arg) for arg in args]
         if isinstance(args, Iterable) and not isinstance(args, (str, bytes))
         else [_execute_flex(args)]
@@ -352,6 +352,7 @@ def _execute(
                 debug(env_str)
 
         try:
+            run_args: CmdArgType | str
             if args_str:
                 run_args = ' '.join(os.fsdecode(arg) for arg in cmd_args)
             else:
@@ -428,7 +429,7 @@ def _execute(
 
 
 def _execute_flex(
-    val: Any,
+    val: object,
 ) -> str:
     """
     flexible argument/environment conversion

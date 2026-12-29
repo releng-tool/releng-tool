@@ -135,7 +135,7 @@ def pkg_key(
 
 
 def raw_value_parse(
-    value: object,
+    value: Any,  # noqa: ANN401
     type_: PkgKeyType,
 ) -> Any:  # noqa: ANN401
     """

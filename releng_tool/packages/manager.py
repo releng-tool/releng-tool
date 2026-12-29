@@ -1449,6 +1449,8 @@ explicit url vcs-type with files is deprecated: {}
                 'script': script,
                 'traceback': traceback.format_exc(),
             }) from ex
+        else:
+            assert env
 
         # if an interim configuration has not been used, automatically remove
         # them from the environment as if it was ``None`` in the first place

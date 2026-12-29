@@ -190,11 +190,17 @@ def spdx_parse(
 
 
 class LicenseEntries(list):
-    def __init__(self, *args, **kwargs):
+    def __init__(
+        self,
+        *args: object,
+        **kwargs: object,
+    ) -> None:
         super().__init__(*args, **kwargs)
-        self.conjunctive = None
+        self.conjunctive: bool | None = None
 
-    def __str__(self):
+    def __str__(
+        self,
+    ) -> str:
         parts = []
 
         for entry in self:
@@ -205,23 +211,37 @@ class LicenseEntries(list):
 
         return self._str_operator().join(parts)
 
-    def _str_operator(self) -> str:
+    def _str_operator(
+        self,
+    ) -> str:
         raise NotImplementedError  # pragma: no cover
 
 
 class ConjunctiveLicenses(LicenseEntries):
-    def __init__(self, *args, **kwargs):
+    def __init__(
+        self,
+        *args: object,
+        **kwargs: object,
+    ) -> None:
         super().__init__(*args, **kwargs)
         self.conjunctive = True
 
-    def _str_operator(self) -> str:
+    def _str_operator(
+        self,
+    ) -> str:
         return ' AND '
 
 
 class DisjunctiveLicenses(LicenseEntries):
-    def __init__(self, *args, **kwargs):
+    def __init__(
+        self,
+        *args: object,
+        **kwargs: object,
+    ) -> None:
         super().__init__(*args, **kwargs)
         self.conjunctive = False
 
-    def _str_operator(self) -> str:
+    def _str_operator(
+        self,
+    ) -> str:
         return ' OR '

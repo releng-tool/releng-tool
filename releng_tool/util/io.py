@@ -2,10 +2,12 @@
 # Copyright releng-tool
 
 from collections.abc import Mapping
+from collections.abc import Sequence
 from releng_tool.support import releng_script_envs
 from releng_tool.util.log import err
 from runpy import run_path
 from shlex import quote
+from typing import Any
 import os
 import subprocess
 import sys
@@ -24,7 +26,9 @@ MULTIPART_EXTENSIONS = [
 ]
 
 
-def cmd_arg_to_str(arg):
+def cmd_arg_to_str(
+    arg: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+) -> str:
     """
     convert an argument to a platform escaped string
 
@@ -51,7 +55,9 @@ def cmd_arg_to_str(arg):
     return quote(arg)
 
 
-def cmd_args_to_str(args):
+def cmd_args_to_str(
+    args: Sequence[str | bytes | os.PathLike[str] | os.PathLike[bytes]],
+) -> str:
     """
     convert an argument list to a platform escaped string
 
@@ -186,7 +192,9 @@ def prepare_definitions(
     return final
 
 
-def prepend_shebang_interpreter(args):
+def prepend_shebang_interpreter(
+    args: Sequence[str | bytes | os.PathLike[str] | os.PathLike[bytes]],
+) -> Sequence[str | bytes | os.PathLike[str] | os.PathLike[bytes]]:
     """
     prepend interpreter program (if any) to argument list
 
@@ -222,7 +230,14 @@ def prepend_shebang_interpreter(args):
     return args
 
 
-def run_script(script, globals_, subject=None, catch=True, ignore=None):
+def run_script(
+    script: str,
+    globals_: Mapping[str, object],
+    subject: str | None = None,
+    *,
+    catch: bool = True,
+    ignore: tuple[type[Exception], ...] | None = None,
+) -> dict[str, Any] | None:
     """
     execute the provided script and provide the resulting globals module
 

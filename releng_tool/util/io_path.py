@@ -38,7 +38,7 @@ def register_env_path(
     force: bool = False,
     key: str = 'PATH',
     prepend: bool = False,
-):
+) -> bool:
     """
     register a provided directory into an environment path
 
@@ -117,7 +117,7 @@ def register_python_path(
     critical: bool = True,  # noqa: ARG001
     force: bool = False,
     prepend: bool = False,
-):
+) -> bool:
     """
     register a provided directory into python's module search path
 

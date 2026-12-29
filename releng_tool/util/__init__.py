@@ -12,8 +12,8 @@ D = TypeVar('D')
 
 def global_define(
     var: str,
-    default: Any | None = None,
-) -> Any:
+    default: object | None = None,
+) -> Any:  # noqa: ANN401
     """
     enforce a define/variable in the global context
 

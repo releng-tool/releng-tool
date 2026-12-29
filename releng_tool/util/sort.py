@@ -15,7 +15,7 @@ class TopologicalSorter(Generic[T]):
     def __init__(
         self,
         sort_func: Callable[[T], Iterable[T]],
-    ):
+    ) -> None:
         """
         utility used to generate a topological sorted list
 

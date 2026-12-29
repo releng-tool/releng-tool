@@ -3,9 +3,20 @@
 
 from collections.abc import Sequence
 from releng_tool.defs import VOID
+from types import UnionType
+from typing import Never
+from typing import TypeVar
+from typing import cast
 
 
-def interpret_dict(obj, classinfo):
+T = TypeVar('T')
+ClassInfo = type[T] | tuple[type[T], ...] | UnionType
+
+
+def interpret_dict(
+    obj: object,
+    classinfo: ClassInfo[T],
+) -> dict[str, T | None] | None:
     """
     interpret a dictionary for a class hint, if any, from the provided object
 
@@ -25,24 +36,23 @@ def interpret_dict(obj, classinfo):
         dictionary of zero or more entries; otherwise ``None``
     """
 
-    rv = None
+    if not isinstance(obj, dict):
+        return None
 
-    if isinstance(obj, dict):
-        rv = obj
+    for key, value in obj.items():
+        if not isinstance(key, str):
+            return None
 
-        for key, value in obj.items():
-            if not isinstance(key, str):
-                rv = None
-                break
+        if value is not None and not isinstance(value, classinfo):
+            return None
 
-            if value is not None and not isinstance(value, classinfo):
-                rv = None
-                break
-
-    return rv
+    return obj
 
 
-def interpret_opts(obj, classinfo):
+def interpret_opts(
+    obj: object,
+    classinfo: ClassInfo[T],
+) -> dict[object, T | frozenset[Never] | None] | None:
     """
     interpret a dictionary of option values with a class hint
 
@@ -86,22 +96,27 @@ def interpret_opts(obj, classinfo):
         dictionary of options; otherwise ``None``
     """
 
-    rv = None
-
     if isinstance(obj, dict):
         rv = interpret_dict(obj, classinfo)
-    elif isinstance(obj, classinfo):
-        rv = {
+        return cast(dict[object, T | frozenset[Never] | None] | None, rv)
+
+    if isinstance(obj, classinfo):
+        return {
             obj: VOID,
         }
-    elif isinstance(obj, Sequence):
-        if all(isinstance(child, classinfo) for child in obj):
-            rv = dict.fromkeys(obj, VOID)
 
-    return rv
+    if isinstance(obj, Sequence):
+        seq = cast(Sequence[object], obj)
+        if all(isinstance(child, classinfo) for child in seq):
+            return dict.fromkeys(seq, VOID)
+
+    return None
 
 
-def interpret_seq(obj, classinfo):
+def interpret_seq(
+    obj: object,
+    classinfo: ClassInfo[T],
+) -> Sequence[T] | None:
     """
     interpret a sequence for a class hint, if any, from the provided object
 
@@ -121,12 +136,12 @@ def interpret_seq(obj, classinfo):
         sequence of zero or more objects; otherwise ``None``
     """
 
-    rv = None
-
     if isinstance(obj, classinfo):
-        rv = [obj]
-    elif isinstance(obj, Sequence):
-        if all(isinstance(child, classinfo) for child in obj):
-            rv = obj
+        return [obj]
 
-    return rv
+    if isinstance(obj, Sequence):
+        seq = cast(Sequence[object], obj)
+        if all(isinstance(child, classinfo) for child in seq):
+            return cast(Sequence[T], seq)
+
+    return None

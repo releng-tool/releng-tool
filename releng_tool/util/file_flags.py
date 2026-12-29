@@ -10,6 +10,7 @@
 # intent would be to configure the one (or multiple) file flag state and have
 # the running instance shutdown.
 
+from pathlib import Path
 from releng_tool.util.io_touch import touch
 from releng_tool.util.log import err
 from releng_tool.util.strccenum import StrCcEnum
@@ -32,7 +33,9 @@ class FileFlag(StrCcEnum):
     NO_EXIST = 'no_exist'
 
 
-def check_file_flag(file):
+def check_file_flag(
+    file: str | Path,
+) -> FileFlag:
     """
     check a file flag
 
@@ -45,10 +48,15 @@ def check_file_flag(file):
         ``FileFlag.EXISTS`` if the flag is enabled; ``FileFlag.NO_EXIST`` if the
             flag is not enabled
     """
-    return process_file_flag(file, None)
+    return process_file_flag(file)
 
 
-def process_file_flag(file, flag, quiet=False):
+def process_file_flag(
+    file: str | Path,
+    *,
+    flag: bool | None = None,
+    quiet: bool = False,
+) -> FileFlag:
     """
     process a file flag event
 

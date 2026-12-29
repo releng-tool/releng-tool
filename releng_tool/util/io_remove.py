@@ -12,7 +12,11 @@ import os
 import stat
 
 
-def path_remove(path: str | bytes | os.PathLike, quiet=False) -> bool:
+def path_remove(
+    path: str | bytes | os.PathLike,
+    *,
+    quiet: bool = False,
+) -> bool:
     """
     remove the provided path
 
@@ -64,7 +68,9 @@ def path_remove(path: str | bytes | os.PathLike, quiet=False) -> bool:
     return True
 
 
-def _path_remove_dir(dir_: Path) -> None:
+def _path_remove_dir(
+    dir_: Path,
+) -> None:
     """
     remove the provided directory (recursive)
 
@@ -106,7 +112,9 @@ def _path_remove_dir(dir_: Path) -> None:
     dir_.rmdir()
 
 
-def _path_remove_file(path: Path) -> None:
+def _path_remove_file(
+    path: Path,
+) -> None:
     """
     remove the provided file
 
