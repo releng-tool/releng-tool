@@ -192,7 +192,7 @@ class TestMainlineArgs(RelengToolTestCase):
             opts = engine.call_args.args[0]
             self.assertTrue(opts.force)
 
-    def test_mainline_args_fwd(self):
+    def test_mainline_args_fwd_set(self):
         with self._setup() as engine:
             main([
                 '--',
@@ -200,6 +200,15 @@ class TestMainlineArgs(RelengToolTestCase):
             ])
             opts = engine.call_args.args[0]
             self.assertIn('--custom-argument', opts.forward_args)
+
+    def test_mainline_args_fwd_unset(self):
+        with self._setup() as engine:
+            main([
+                '--',
+            ])
+            opts = engine.call_args.args[0]
+            self.assertIsNotNone(opts.forward_args)
+            self.assertFalse(opts.forward_args)
 
     def test_mainline_args_help_default(self):
         with redirect_stdout() as stream:

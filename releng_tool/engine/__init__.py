@@ -160,10 +160,10 @@ class RelengEngine:
             return initialize_sample(opts)
 
         # share detected forward argument, unless this action takes input
-        if GlobalAction.takes_input(gaction) or PkgAction.takes_input(pa):
+        forward_args = opts.forward_args or []
+        if not GlobalAction.takes_input(gaction) and \
+                not PkgAction.takes_input(pa):
             forward_args = []
-        else:
-            forward_args = opts.forward_args
 
         start_time = datetime.now().replace(microsecond=0)  # noqa: DTZ005
         gbls: dict[str, Any] = {
