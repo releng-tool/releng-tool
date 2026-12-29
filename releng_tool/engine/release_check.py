@@ -1,13 +1,23 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
+from collections.abc import Sequence
 from releng_tool.exceptions import RelengToolReleaseCheckError
+from releng_tool.packages.package import RelengPackage
 from releng_tool.util.log import debug
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
 
-def release_mode_check(engine, pkgs) -> None:
+def release_mode_check(
+    engine: RelengEngine,
+    pkgs: Sequence[RelengPackage],
+) -> None:
     """
     perform a release mode check
 

@@ -305,6 +305,7 @@ class RelengBuildOptions(RelengAssembledOptions):
         build_defs: command line definitions to apply
         build_env: environment variables to use
         build_opts: command line options to apply
+        install_type: installation type (host, staging, target or images)
         jobs: number of calculated jobs to allow at a given time
         jobsconf: number of jobs to allow at a given time (0: auto)
     """
@@ -314,6 +315,7 @@ class RelengBuildOptions(RelengAssembledOptions):
         self.build_defs = None
         self.build_env = None
         self.build_opts = None
+        self.install_type = None
         self.jobs = 1
         self.jobsconf = 0
 

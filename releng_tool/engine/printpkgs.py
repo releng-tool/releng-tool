@@ -6,7 +6,9 @@ from releng_tool.packages.package import RelengPackage
 from releng_tool.util.log import log
 
 
-def printpkgs(pkgs: list[RelengPackage]):
+def printpkgs(
+    pkgs: list[RelengPackage],
+) -> None:
     """
     request to print project names to the output stream
 

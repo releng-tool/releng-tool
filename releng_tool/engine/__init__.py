@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Mapping
 from datetime import UTC
 from datetime import datetime
 from difflib import get_close_matches
@@ -37,9 +38,11 @@ from releng_tool.exceptions import RelengToolMissingConfigurationError
 from releng_tool.exceptions import RelengToolUnknownAction
 from releng_tool.lint import lint
 from releng_tool.opts import RELENG_CONF_NAME
+from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages.exceptions import RelengToolMissingPackageScript
 from releng_tool.packages.exceptions import RelengToolStageFailure
 from releng_tool.packages.manager import RelengPackageManager
+from releng_tool.packages.package import RelengPackage
 from releng_tool.packages.pipeline import PipelineResult
 from releng_tool.packages.pipeline import RelengPackagePipeline
 from releng_tool.prerequisites import RelengPrerequisites
@@ -93,7 +96,10 @@ class RelengEngine:
         registry: extension registry
         stats: statistics tracker
     """
-    def __init__(self, opts):
+    def __init__(
+        self,
+        opts: RelengEngineOptions,
+    ) -> None:
         self.registry = RelengRegistry()
         self.opts = opts
         self.pkgman = RelengPackageManager(opts, self.registry, dvcs_cache=True)
@@ -139,7 +145,9 @@ class RelengEngine:
         if opts.debug_extended or 'releng.log.execute_env' in opts.quirks:
             releng_log_tag('execute-env')
 
-    def run(self) -> bool:
+    def run(
+        self,
+    ) -> bool:
         """
         run the engine
 
@@ -238,8 +246,7 @@ class RelengEngine:
             # provided a `--root-dir` argument; suggest to them that this
             # may be the case
             if opts.target_action and os.path.isdir(opts.target_action):
-                script_name = os.path.join(
-                    self.opts.target_action, RELENG_CONF_NAME)
+                script_name = os.path.join(opts.target_action, RELENG_CONF_NAME)
                 _, conf_point_exists = opt_file(script_name)
                 if conf_point_exists:
                     extra = '\n\nMissing a "--root-dir" argument?'
@@ -303,7 +310,9 @@ class RelengEngine:
         # project-specific options; we will store options in a dictionary
         # and process it during the settings stage
         cfg_args: dict[str, Any] = {}
-        def releng_config(**kwargs) -> None:
+        def releng_config(
+            **kwargs: object,
+        ) -> None:
             for key in kwargs:
                 if key not in ConfKey:
                     extra = ''
@@ -500,7 +509,9 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                 if pkg.name != opts.target_action:
                     continue
 
-                def pkg_verbose_clean(desc):
+                def pkg_verbose_clean(
+                    desc: str,
+                ) -> None:
                     pkg_name = pkg.name  # noqa: B023
                     verbose('{} for package: {}', desc, pkg_name)
 
@@ -513,7 +524,7 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                 rv = path_remove(pkg.build_output_dir)
 
                 if pa == PkgAction.DISTCLEAN:
-                    rv &= path_remove(pkg._ff_fetch)
+                    rv &= path_remove(pkg._ff_fetch)  # type: ignore[attr-defined]
                     if os.path.exists(pkg.cache_file):
                         pkg_verbose_clean('removing cache file')
                         rv &= path_remove(pkg.cache_file)
@@ -568,7 +579,7 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
         if self.opts.gbl_action == GlobalAction.PUNCH:
             is_action = False
         else:
-            is_action = (gaction or pa or opts.target_action is not None)
+            is_action = bool(gaction or pa or opts.target_action is not None)
 
         # determine if an explicit fetch request has been made
         only_fetch = None
@@ -604,7 +615,7 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                 # a user re-triggers a build and all ignore-cache packages
                 # will be re-fetched again (where really, we only want to
                 # have the ignore-cache flag fetch once from a cleaned state).
-                fflag = pkg._ff_fetch
+                fflag = pkg._ff_fetch  # type: ignore[attr-defined]
                 if not req_fetch and not pkg.local_srcs:
                     if check_file_flag(fflag) == FileFlag.EXISTS:
                         if os.path.exists(pkg.cache_dir) or \
@@ -612,7 +623,12 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                             continue
 
                 self.stats.track_duration_start(pkg.name, 'fetch')
-                fetched = fetch_stage(self, pkg, req_fetch, pkg.fetch_opts)
+                fetched = fetch_stage(
+                    engine=self,
+                    pkg=pkg,
+                    ignore_cache=req_fetch,
+                    extra_opts=pkg.fetch_opts,
+                )
                 self.stats.track_duration_end(pkg.name, 'fetch')
                 if not fetched:
                     return False
@@ -771,7 +787,10 @@ has failed. Ensure the following path is accessible for this user:
 
         return True
 
-    def _stage_init(self, pkg):
+    def _stage_init(
+        self,
+        pkg: RelengPackage,
+    ) -> bool:
         """
         initialize the package environment for processing
 
@@ -793,12 +812,12 @@ has failed. Ensure the following path is accessible for this user:
         # When a punch/forced request is made, clear all file flags so these
         # stages can be invoked again.
         if self.opts.gbl_action == GlobalAction.PUNCH or self.opts.force:
-            rv &= path_remove(pkg._ff_fetch)
-            rv &= path_remove(pkg._ff_bootstrap)
-            rv &= path_remove(pkg._ff_configure)
-            rv &= path_remove(pkg._ff_build)
-            rv &= path_remove(pkg._ff_install)
-            rv &= path_remove(pkg._ff_post)
+            rv &= path_remove(pkg._ff_fetch)  # type: ignore[attr-defined]
+            rv &= path_remove(pkg._ff_bootstrap)  # type: ignore[attr-defined]
+            rv &= path_remove(pkg._ff_configure)  # type: ignore[attr-defined]
+            rv &= path_remove(pkg._ff_build)  # type: ignore[attr-defined]
+            rv &= path_remove(pkg._ff_install)  # type: ignore[attr-defined]
+            rv &= path_remove(pkg._ff_post)  # type: ignore[attr-defined]
 
         # user invoking a package-specific override
         #
@@ -808,23 +827,26 @@ has failed. Ensure the following path is accessible for this user:
         elif pkg.name == self.opts.target_action:
             if (self.opts.pkg_action in
                     (PkgAction.REBUILD, PkgAction.REBUILD_ONLY)):
-                rv &= path_remove(pkg._ff_build)
-                rv &= path_remove(pkg._ff_install)
-                rv &= path_remove(pkg._ff_post)
+                rv &= path_remove(pkg._ff_build)  # type: ignore[attr-defined]
+                rv &= path_remove(pkg._ff_install)  # type: ignore[attr-defined]
+                rv &= path_remove(pkg._ff_post)  # type: ignore[attr-defined]
             elif (self.opts.pkg_action in
                     (PkgAction.RECONFIGURE, PkgAction.RECONFIGURE_ONLY)):
-                rv &= path_remove(pkg._ff_bootstrap)
-                rv &= path_remove(pkg._ff_configure)
-                rv &= path_remove(pkg._ff_build)
-                rv &= path_remove(pkg._ff_install)
-                rv &= path_remove(pkg._ff_post)
+                rv &= path_remove(pkg._ff_bootstrap)  # type: ignore[attr-defined]
+                rv &= path_remove(pkg._ff_configure)  # type: ignore[attr-defined]
+                rv &= path_remove(pkg._ff_build)  # type: ignore[attr-defined]
+                rv &= path_remove(pkg._ff_install)  # type: ignore[attr-defined]
+                rv &= path_remove(pkg._ff_post)  # type: ignore[attr-defined]
             elif self.opts.pkg_action == PkgAction.REINSTALL:
-                rv &= path_remove(pkg._ff_install)
-                rv &= path_remove(pkg._ff_post)
+                rv &= path_remove(pkg._ff_install)  # type: ignore[attr-defined]
+                rv &= path_remove(pkg._ff_post)  # type: ignore[attr-defined]
 
         return rv
 
-    def _handle_clean_request(self, gaction):
+    def _handle_clean_request(
+        self,
+        gaction: GlobalAction,
+    ) -> bool:
         """
         handle a global clean request
 
@@ -836,6 +858,9 @@ has failed. Ensure the following path is accessible for this user:
 
         Args:
             gaction: the specific clean action being requested
+
+        Returns:
+            whether the clean request was successful
         """
 
         rv = True
@@ -877,7 +902,10 @@ has failed. Ensure the following path is accessible for this user:
 
         return rv
 
-    def _post_processing(self, env):
+    def _post_processing(
+        self,
+        env: Mapping[str, object],
+    ) -> bool:
         """
         perform post-processing of a release engineering process
 
@@ -941,7 +969,9 @@ has failed. Ensure the following path is accessible for this user:
 
         return True
 
-    def _post_run_information(self) -> None:
+    def _post_run_information(
+        self,
+    ) -> None:
         """
         perform any post-run processing
 
@@ -973,7 +1003,9 @@ has failed. Ensure the following path is accessible for this user:
             for p in sorted(target_path.rglob('*')):
                 f.write(f'{p.relative_to(target_path).as_posix()}{_desc(p)}\n')
 
-    def _process_file_flags(self):
+    def _process_file_flags(
+        self,
+    ) -> bool | None:
         """
         check or configure known file flags
 

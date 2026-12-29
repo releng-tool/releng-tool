@@ -11,7 +11,9 @@ from releng_tool.util.log import warn_wrap
 import sys
 
 
-def output_state(opts: RelengEngineOptions) -> None:
+def output_state(
+    opts: RelengEngineOptions,
+) -> None:
     """
     output the state of an active releng-tool configuration
 

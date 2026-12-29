@@ -1,19 +1,30 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
+from releng_tool.packages.package import RelengPackage
 from releng_tool.util.io import run_script
 from releng_tool.util.io_opt_file import opt_file
 from releng_tool.util.io_wd import wd
 from releng_tool.util.log import note
 from releng_tool.util.log import verbose
+from typing import Any
+from typing import TYPE_CHECKING
 import os
+
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
 
 #: filename of the script to execute the post-processing operation (if any)
 POST_SCRIPT = 'post'
 
 
-def stage(engine, pkg, script_env):  # noqa: ARG001
+def stage(
+    _engine: RelengEngine,
+    pkg: RelengPackage,
+    script_env: dict[str, Any],
+) -> bool:
     """
     handles the post-processing stage for a package
 

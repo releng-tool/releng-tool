@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.api import RelengBuildOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.defs import PackageType
+from releng_tool.packages.package import RelengPackage
 from releng_tool.engine.autotools.build import build as build_autotools
 from releng_tool.engine.cargo.build import build as build_cargo
 from releng_tool.engine.cmake.build import build as build_cmake
@@ -21,9 +23,18 @@ from releng_tool.util.io_wd import wd
 from releng_tool.util.log import err
 from releng_tool.util.log import note
 from releng_tool.util.path import P
+from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
 
-def stage(engine, pkg, script_env):
+def stage(
+    engine: RelengEngine,
+    pkg: RelengPackage,
+    script_env: dict[str, Any],
+) -> bool:
     """
     handles the build stage for a package
 
@@ -67,7 +78,7 @@ def stage(engine, pkg, script_env):
     build_opts.symbols_dir = P(engine.opts.symbols_dir)
     build_opts.target_dir = P(engine.opts.target_dir)
     build_opts.version = pkg.version
-    build_opts._quirks = engine.opts.quirks
+    build_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
 
     # if package has a job-override value, use it over any global option
     total_jobs = clamp_jobs(pkg, engine.opts.jobs)
@@ -80,7 +91,9 @@ def stage(engine, pkg, script_env):
 
     builder = None
     if pkg.type in engine.registry.package_types:
-        def _(opts):
+        def _(
+            opts: RelengBuildOptions,
+        ) -> bool:
             return engine.registry.package_types[pkg.type].build(pkg.type, opts)
         builder = _
     elif pkg.type == PackageType.AUTOTOOLS:
@@ -104,7 +117,7 @@ def stage(engine, pkg, script_env):
     elif pkg.type == PackageType.XMAKE:
         builder = build_xmake
 
-    if not builder:
+    if builder is None:
         err('build type is not implemented: {}', pkg.type)
         return False
 

@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Callable
 from difflib import get_close_matches
 from releng_tool.defs import GlobalAction
 from releng_tool.defs import PkgAction
+from releng_tool.opts import RelengEngineOptions
 import os
 
 
-def _populate_possible_pkgs(opts):
+def _populate_possible_pkgs(
+    opts: RelengEngineOptions,
+) -> list[str]:
     """
     return the possible package names for this option set
 
@@ -31,7 +35,12 @@ def _populate_possible_pkgs(opts):
     return possible_pkg_names
 
 
-def suggest(opts, value, pkg_finder=_populate_possible_pkgs):
+def suggest(
+    opts: RelengEngineOptions,
+    value: str,
+    pkg_finder: Callable[[RelengEngineOptions], list[str]] \
+        = _populate_possible_pkgs,
+) -> list[str]:
     """
     determine target actions suggestions for a value that does not exist
 

@@ -20,7 +20,7 @@ def package_versions_banner(
     *,
     no_delay: bool = False,
     resolve_revisions: bool = False,
-):
+) -> None:
     """
     request to print package versions to the output stream
 

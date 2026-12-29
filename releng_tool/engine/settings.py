@@ -187,7 +187,7 @@ Expected: {}''', key, value, expected)
     is_linting = opts.gbl_action == GlobalAction.LINT or \
         opts.pkg_action == PkgAction.LINT
 
-    def fetch(key: str) -> Any:
+    def fetch(key: str) -> object:
         if cfg_args:
             if not is_linting and key in settings:
                 warn(f'project option `{key}` ignored since this project '

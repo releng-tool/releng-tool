@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from pathlib import Path
 from releng_tool.api import RelengExtractOptions
 from releng_tool.defs import VcsType
 from releng_tool.extract.archive import extract as extract_archive
 from releng_tool.extract.git import extract as extract_git
 from releng_tool.extract.mercurial import extract as extract_mercurial
+from releng_tool.packages.package import RelengPackage
 from releng_tool.util.api import replicate_package_attribs
 from releng_tool.util.hash import HashResult
 from releng_tool.util.hash import verify as verify_hashes
@@ -19,11 +21,18 @@ from releng_tool.util.log import note
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.path import P
+from typing import TYPE_CHECKING
 import os
 import shutil
 
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
-def stage(engine, pkg):
+
+def stage(
+    engine: RelengEngine,
+    pkg: RelengPackage,
+) -> bool:
     """
     handles the extraction stage for a package
 
@@ -61,8 +70,10 @@ def stage(engine, pkg):
     extract_opts.revision = pkg.revision
     extract_opts.strip_count = pkg.strip_count
     extract_opts.version = pkg.version
-    extract_opts._extract_override = engine.opts.extract_override
-    extract_opts._quirks = engine.opts.quirks
+    extract_opts._extract_override = (  # type: ignore[attr-defined]
+        engine.opts.extract_override
+    )
+    extract_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
 
     if os.path.exists(pkg.build_dir):
         warn('build directory exists before extraction; removing')

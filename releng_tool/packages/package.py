@@ -140,7 +140,7 @@ class RelengPackage:
     exclude_sbom: bool | None
     ext_modifiers: dict[str, Any] | None
     extract_type: str | None
-    fetch_opts: Any
+    fetch_opts: dict[str, Any] | None
     fixed_jobs: int | None
     git_config: dict[str, str] | None
     git_depth: int | None

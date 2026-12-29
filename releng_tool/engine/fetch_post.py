@@ -1,14 +1,23 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.defs import PackageType
+from releng_tool.packages.package import RelengPackage
 from releng_tool.tool.cargo import CARGO
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import note
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
 
-def stage(engine, pkg):  # noqa: ARG001
+def stage(
+    _engine: RelengEngine,
+    pkg: RelengPackage,
+) -> bool:
     """
     handles the fetching (post) stage for a package
 

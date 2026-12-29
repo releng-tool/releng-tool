@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.api import RelengBuildOptions
+from releng_tool.api import RelengConfigureOptions
 from releng_tool.defs import PackageInstallType
+from typing import Any
 import os
 
 #: default lib container directory
@@ -16,7 +19,9 @@ DEFAULT_LIB_DIR = 'lib'
 # found. Meson does provide `find_library` calls, where if a Meson project
 # uses these calls, releng-tool can try to assist by providing expected
 # library paths by setting the `LIBRARY_PATH` environment variable.
-def meson_prepare_environment(opts):
+def meson_prepare_environment(
+    opts: RelengBuildOptions | RelengConfigureOptions,
+) -> dict[str, Any]:
     env = {}
 
     base_locs = []

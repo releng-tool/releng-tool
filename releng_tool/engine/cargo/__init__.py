@@ -1,8 +1,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Sequence
 from pathlib import Path
 from releng_tool.defs import VcsType
+from releng_tool.opts import RelengEngineOptions
+from releng_tool.packages.package import RelengPackage
 from releng_tool.tool.cargo import CARGO
 from releng_tool.util.io_wd import wd
 from releng_tool.util.log import debug
@@ -20,7 +23,10 @@ CARGO_COMMON_TARGET = '.releng-tool-cargo-target'
 CARGO_MANIFEST = 'Cargo.toml'
 
 
-def cargo_package_clean(opts, pkg):
+def cargo_package_clean(
+    opts: RelengEngineOptions,
+    pkg: RelengPackage,
+) -> None:
     """
     perform a cargo package clean
 
@@ -85,7 +91,9 @@ def cargo_package_clean(opts, pkg):
             warn('failed to clean cargo contents: {}', pkg.name)
 
 
-def cargo_register_pkg_paths(pkgs):
+def cargo_register_pkg_paths(
+    pkgs: Sequence[RelengPackage],
+) -> None:
     """
     populate patch configuration arguments for cargo packages
 
@@ -105,12 +113,12 @@ def cargo_register_pkg_paths(pkgs):
     """
 
     # compile a list of potential path overrides to forward
-    cargo_pkgs = []
-    cargo_patches = {}
+    cargo_pkgs: list[RelengPackage] = []
+    cargo_patches: dict[str, str] = {}
 
     for pkg in pkgs:
-        cmf = os.path.join(pkg.build_tree, CARGO_MANIFEST)
-        if not os.path.exists(cmf):
+        cmf = Path(pkg.build_tree) / CARGO_MANIFEST
+        if not cmf.exists():
             debug('could not find cargo manifest for package: {}', pkg.name)
             continue
 
@@ -121,7 +129,7 @@ def cargo_register_pkg_paths(pkgs):
             f'patch.crates-io."{pkg.cargo_name}".path="{cpth}"'
 
     # extract all known dependencies from each cargo package
-    cargo_deps = {}
+    cargo_deps: dict[str, list[str]] = {}
 
     for pkg in cargo_pkgs:
         cmf = Path(pkg.build_tree) / CARGO_MANIFEST

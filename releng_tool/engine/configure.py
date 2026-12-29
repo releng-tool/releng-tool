@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from releng_tool.api import RelengConfigureOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.defs import PackageType
+from releng_tool.packages.package import RelengPackage
 from releng_tool.engine.autotools.configure import configure as conf_autotools
 from releng_tool.engine.cmake.configure import configure as conf_cmake
 from releng_tool.engine.make.configure import configure as conf_make
@@ -19,9 +21,18 @@ from releng_tool.util.io_wd import wd
 from releng_tool.util.log import err
 from releng_tool.util.log import note
 from releng_tool.util.path import P
+from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
 
-def stage(engine, pkg, script_env):
+def stage(
+    engine: RelengEngine,
+    pkg: RelengPackage,
+    script_env: dict[str, Any],
+) -> bool:
     """
     handles the configuration stage for a package
 
@@ -73,7 +84,7 @@ def stage(engine, pkg, script_env):
     configure_opts.symbols_dir = P(engine.opts.symbols_dir)
     configure_opts.target_dir = P(engine.opts.target_dir)
     configure_opts.version = pkg.version
-    configure_opts._quirks = engine.opts.quirks
+    configure_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
 
     # if package has a job-override value, use it over any global option
     total_jobs = clamp_jobs(pkg, engine.opts.jobs)
@@ -86,7 +97,9 @@ def stage(engine, pkg, script_env):
 
     configurer = None
     if pkg.type in engine.registry.package_types:
-        def _(opts):
+        def _(
+            opts: RelengConfigureOptions,
+        ) -> bool:
             return engine.registry.package_types[pkg.type].configure(
                 pkg.type, opts)
         configurer = _

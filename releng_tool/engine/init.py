@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from pathlib import Path
+from releng_tool.opts import RelengEngineOptions
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import err
 from releng_tool.util.log import log
@@ -9,7 +10,9 @@ from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 
 
-def initialize_sample(opts):
+def initialize_sample(
+    opts: RelengEngineOptions,
+) -> bool:
     """
     initialize a sample project
 

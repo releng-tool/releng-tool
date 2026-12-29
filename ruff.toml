@@ -101,7 +101,6 @@ notice-rgx = '''(?mx)
 [lint.per-file-ignores]
 # interim ignores as we slowly include typing
 'releng_tool/api/**' = [ 'ANN' ]
-'releng_tool/engine/**' = [ 'ANN' ]
 'releng_tool/apimode.py' = [ 'ANN' ]
 
 'releng_tool/api/__init__.py' = [

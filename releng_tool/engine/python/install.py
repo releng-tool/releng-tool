@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from collections import defaultdict
+from collections.abc import Mapping
 from pathlib import Path
 from releng_tool import __version__ as releng_version
 from releng_tool.api import RelengInstallOptions
@@ -13,6 +14,7 @@ from releng_tool.util.io_copy import path_copy
 from releng_tool.util.io_temp_dir import temp_dir
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
+from typing import Any
 import os
 import sys
 import sysconfig
@@ -179,7 +181,9 @@ def install(
         #
         # To deal with above, always build absolute paths based on our interim
         # path for each scheme entry for consistent results.
-        def resolve_path(v):
+        def resolve_path(
+            v: str,
+        ) -> str:
             provided_path = Path(os.path.normpath(v))
             relative_path = provided_path.relative_to(provided_path.anchor)
             final_path = os.path.normpath(f'{tmp_dir}/{relative_path}')
@@ -243,7 +247,10 @@ class RelengToolPythonInstallError(RelengToolException):
     """
     raised when a python package fails to install
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 {traceback}
 failed to install python project: {name}
@@ -255,7 +262,10 @@ class RelengToolPythonSchemeInstallTraversal(RelengToolException):
     """
     raised when a python scheme install path traversal is detected
     """
-    def __init__(self, args):
+    def __init__(
+        self,
+        args: Mapping[str, Any],
+    ) -> None:
         super().__init__('''\
 python installation scheme defines a path traversal: {pkg_name}
  (path: {path})

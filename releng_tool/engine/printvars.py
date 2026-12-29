@@ -9,7 +9,10 @@ from releng_tool.util.log import warn_wrap
 from typing import Any
 
 
-def printvars(pkgs: list[str], script_env: dict[str, Any]):
+def printvars(
+    pkgs: list[str],
+    script_env: dict[str, Any],
+) -> None:
     """
     request to print project/package variables to the output stream
 

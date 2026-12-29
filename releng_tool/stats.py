@@ -136,7 +136,7 @@ class RelengStats:
         stage: str,
         *,
         save: bool = True,
-    ) -> None:
+    ) -> int:
         """
         track a duration end
 

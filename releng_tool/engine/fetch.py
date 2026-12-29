@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from pathlib import Path
 from releng_tool.api import RelengFetchOptions
 from releng_tool.defs import VcsType
@@ -15,6 +16,7 @@ from releng_tool.fetch.rsync import fetch as fetch_rsync
 from releng_tool.fetch.scp import fetch as fetch_scp
 from releng_tool.fetch.svn import fetch as fetch_svn
 from releng_tool.fetch.url import fetch as fetch_url
+from releng_tool.packages.package import RelengPackage
 from releng_tool.tool.gpg import GPG
 from releng_tool.util.api import replicate_package_attribs
 from releng_tool.util.hash import HashResult
@@ -29,11 +31,22 @@ from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.path import P
+from typing import Any
+from typing import TYPE_CHECKING
 import os
 import shutil
 
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
-def stage(engine, pkg, ignore_cache, extra_opts):
+
+def stage(
+    *,
+    engine: RelengEngine,
+    pkg: RelengPackage,
+    ignore_cache: bool | None,
+    extra_opts: dict[str, Any] | None,
+) -> bool:
     """
     handles the fetching stage for a package
 
@@ -67,7 +80,9 @@ def stage(engine, pkg, ignore_cache, extra_opts):
     # find fetching method for the target vcs-type
     fetcher = None
     if pkg.vcs_type in engine.registry.fetch_types:
-        def _(opts):
+        def _(
+            opts: RelengFetchOptions,
+        ) -> Path | None:
             return engine.registry.fetch_types[pkg.vcs_type].fetch(
                 pkg.vcs_type, opts)
         fetcher = _
@@ -106,7 +121,7 @@ def stage(engine, pkg, ignore_cache, extra_opts):
         if pkg.vcs_type not in supported_local_fetchers:
             fetcher = None
 
-    if not fetcher:
+    if fetcher is None:
         if pkg.local_srcs:
             err('''\
 missing local sources for internal package: {0}
@@ -134,9 +149,11 @@ local sources option to use the default process).
     fetch_opts.revision = pkg.revision
     fetch_opts.site = pkg.site
     fetch_opts.version = pkg.version
-    fetch_opts._mirror = False
-    fetch_opts._quirks = engine.opts.quirks
-    fetch_opts._urlopen_context = engine.opts.urlopen_context
+    fetch_opts._mirror = False  # type: ignore[attr-defined]
+    fetch_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
+    fetch_opts._urlopen_context = (  # type: ignore[attr-defined]
+        engine.opts.urlopen_context
+    )
 
     cache_filename = os.path.basename(pkg.cache_file)
     out_dir = engine.opts.out_dir
@@ -265,9 +282,9 @@ file. Ensure that the package's public key has been registered into gpg.
                     # fetch operation as normal since we will only attempt a
                     # single fetch event
                     if pkg.is_internal or not engine.opts.only_mirror:
-                        fetch_opts._mirror = True
+                        fetch_opts._mirror = True  # type: ignore[attr-defined]
                         fetched = fetcher(fetch_opts)
-                        fetch_opts._mirror = False
+                        fetch_opts._mirror = False  # type: ignore[attr-defined]
 
                         fetch_opts.site = original_site
                     else:
@@ -287,7 +304,8 @@ file. Ensure that the package's public key has been registered into gpg.
             # checked and then be moved into the download cache
             elif fetched == interim_cache_file:
                 if perform_file_hash_check:
-                    relaxed_devmode_check = pkg.devmode and pkg.devmode_skip_ic
+                    relaxed_devmode_check = bool(
+                        pkg.devmode and pkg.devmode_skip_ic)
                     hr = verify_hashes(pkg.hash_file, Path(fetched),
                         relaxed=relaxed_devmode_check)
                     if hr == HashResult.VERIFIED:

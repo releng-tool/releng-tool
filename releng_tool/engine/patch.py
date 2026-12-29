@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from __future__ import annotations
 from glob import glob
 from releng_tool.defs import VcsType
+from releng_tool.packages.package import RelengPackage
 from releng_tool.tool.patch import PATCH
 from releng_tool.util.io import run_script
 from releng_tool.util.io_opt_file import opt_file
@@ -12,15 +14,24 @@ from releng_tool.util.log import err
 from releng_tool.util.log import log
 from releng_tool.util.log import note
 from releng_tool.util.log import verbose
+from typing import Any
+from typing import TYPE_CHECKING
 import os
 import re
+
+if TYPE_CHECKING:
+    from releng_tool.engine import RelengEngine
 
 
 #: filename of the script to execute custom patching operations (if any)
 PATCH_SCRIPT = 'patch'
 
 
-def stage(engine, pkg, script_env):
+def stage(
+    engine: RelengEngine,
+    pkg: RelengPackage,
+    script_env: dict[str, Any],
+) -> bool:
     """
     handles the patching stage for a package
 
@@ -68,7 +79,7 @@ def stage(engine, pkg, script_env):
 
     # if not patch script, check if we detect any patch files in the
     # package's folder
-    patches = None
+    patches = []
     if not has_patch_script:
         patch_glob = os.path.join(pkg.def_dir, '*.patch')
         patches = glob(patch_glob)
@@ -168,7 +179,7 @@ def stage(engine, pkg, script_env):
     for patch in patches:
         log(f'({os.path.basename(patch)})')
 
-        patch_out = []
+        patch_out: list[str] = []
         if not PATCH.execute([*patch_args, f'--input={patch}'],
                 cwd=patch_dir, capture=patch_out):
             log('\n'.join(patch_out))

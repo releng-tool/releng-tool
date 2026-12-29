@@ -7,6 +7,7 @@ from releng_tool.defs import DEFAULT_ENTRY
 from releng_tool.defs import GlobalAction
 from releng_tool.defs import PkgAction
 from releng_tool.exceptions import RelengToolCriticalException
+from releng_tool.opts import RelengEngineOptions
 from releng_tool.support import releng_include
 from releng_tool.support import require_version
 from releng_tool.util import global_define
@@ -44,11 +45,15 @@ from releng_tool.util.log import warn
 from releng_tool.util.path import P
 from releng_tool.util.platform import platform_exit
 from releng_tool.util.string import expand
+from typing import Any
 import os
 import sys
 
 
-def prepare_script_environment(env, opts):
+def prepare_script_environment(
+    env: dict[str, Any],
+    opts: RelengEngineOptions,
+) -> None:
     """
     prepare a script environment with common project values
 

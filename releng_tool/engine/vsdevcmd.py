@@ -1,25 +1,34 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import MutableMapping
 from pathlib import Path
 from releng_tool.exceptions import RelengToolMissingVsDevCmdError
 from releng_tool.tool.vswhere import VSWHERE
 from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.log import debug
 from releng_tool.util.log import verbose
+from typing import Any
 import os
 
 
-def vsdevcmd_initialize(prodstr=None, verstr=None, env=None):
+def vsdevcmd_initialize(
+    *,
+    prodstr: str | None = None,
+    verstr: bool | str | None = None,
+    env: MutableMapping[str, Any] | None = None,
+) -> dict[str, Any]:
     verbose('initializing vsdevcmd...')
 
-    args = (
+    args = [
         '-property', 'installationPath',
         '-sort',
         '-products', prodstr or '*',
-    )
+    ]
     if verstr and not isinstance(verstr, bool):
-        args += ('-version', verstr)
+        args.extend([
+            '-version', verstr,
+        ])
 
     debug('searching for visual studio installation path...')
     rv, output = VSWHERE.execute_rv(*args)
