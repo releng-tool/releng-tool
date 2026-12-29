@@ -205,15 +205,20 @@ def prepend_shebang_interpreter(args):
     """
     try:
         with open(args[0], 'rb') as f:
-            if f.read(1) == b'#' and f.read(1) == b'!':
+            if f.read(2) == b'#!':
                 MAXINTERP = 2048
                 interp = f.readline(MAXINTERP + 1).rstrip()
                 if len(interp) > MAXINTERP:
                     return args
-                interp_args = interp.split(None, 1)[:2]
-                return interp_args + [arg.encode() for arg in args]
-    except (OSError, UnicodeError):
+
+                interp_args = interp.split(maxsplit=1)
+                if not interp_args:
+                    return args
+
+                return interp_args + [os.fsencode(arg) for arg in args]
+    except (IndexError, OSError, UnicodeError):
         pass
+
     return args
 
 
