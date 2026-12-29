@@ -1,11 +1,16 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from importlib import import_module
 from inspect import signature
 from releng_tool import __version__ as releng_version
+from releng_tool.api import RelengExtractExtensionInterface
+from releng_tool.api import RelengFetchExtensionInterface
 from releng_tool.api import RelengInvalidHandlerSignatureException
 from releng_tool.api import RelengInvalidSetupException
+from releng_tool.api import RelengPackageExtensionInterface
 from releng_tool.api import RelengRegistryInterface
 from releng_tool.api import RelengVersionNotSupportedException
 from releng_tool.defs import ListenerEvent
@@ -13,6 +18,7 @@ from releng_tool.support import require_version
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import verbose
+from typing import cast
 import inspect
 
 
@@ -33,19 +39,24 @@ class RelengRegistry(RelengRegistryInterface):
         fetch_types: registered fetch handlers
         package_types: registered package handlers
     """
-    def __init__(self):
-        self.extension = []
-        self.extract_types = {}
-        self.fetch_types = {}
-        self.package_types = {}
-        self._listeners = {}
+    def __init__(
+        self,
+    ) -> None:
+        self.extension: list[str] = []
+        self.extract_types: dict[str, RelengExtractExtensionInterface] = {}
+        self.fetch_types: dict[str, RelengFetchExtensionInterface] = {}
+        self.package_types: dict[str, RelengPackageExtensionInterface] = {}
+        self._listeners: dict[str, list[EventListener]] = {}
         self._listener_id = 0
-        self._loading_extension = None
+        self._loading_extension: str | None = None
 
         # always load base/example extension
         self.load('releng_tool.ext.seed')
 
-    def load_all_extensions(self, names):
+    def load_all_extensions(
+        self,
+        names: Sequence[str],
+    ) -> bool:
         """
         load all provided extensions into the registry
 
@@ -68,7 +79,12 @@ class RelengRegistry(RelengRegistryInterface):
                 loaded = False
         return loaded
 
-    def load(self, name, ignore=True):
+    def load(
+        self,
+        name: str,
+        *,
+        ignore: bool = True,
+    ) -> bool:
         """
         load the provided extension into the registry
 
@@ -80,8 +96,7 @@ class RelengRegistry(RelengRegistryInterface):
 
         Args:
             name: name of the extension to load
-            ignore (optional): ignore if the detected extension could not be
-                                loaded (default: True)
+            ignore: ignore if the detected extension could not be loaded
 
         Returns:
             whether or not the extension was loaded in the registry
@@ -128,7 +143,11 @@ class RelengRegistry(RelengRegistryInterface):
 
         return loaded
 
-    def add_extract_type(self, name, handler):
+    def add_extract_type(
+        self,
+        name: str,
+        handler: object,
+    ) -> None:
         """
         register extraction support with a given name for this extension
 
@@ -170,22 +189,33 @@ class RelengRegistry(RelengRegistryInterface):
             raise RelengInvalidSetupException('invalid extract name provided')
 
         name_key = name.lower()
+
         if not name_key.startswith(PREFIX_REQUIREMENT):
             raise RelengInvalidSetupException('extension-defined extract types '
                 f'must be prefixed with "{PREFIX_REQUIREMENT}"')
+
         if name_key in self.extract_types:
             raise RelengInvalidSetupException(f'extension extract type {name} '
                 'is already defined by another extension')
+
         if not inspect.isclass(handler):
             raise RelengInvalidSetupException('handler is not a class')
+
         extract_type = handler()
         extract_op = getattr(extract_type, 'extract', None)
+
         if not callable(extract_op):
             raise RelengInvalidSetupException('extract type does not defined '
                 'required method(s)')
-        self.extract_types[name_key] = extract_type
 
-    def add_fetch_type(self, name, handler):
+        self.extract_types[name_key] = \
+            cast(RelengExtractExtensionInterface, extract_type)
+
+    def add_fetch_type(
+        self,
+        name: str,
+        handler: object,
+    ) -> None:
         """
         register fetch support with a given name for this extension
 
@@ -225,22 +255,33 @@ class RelengRegistry(RelengRegistryInterface):
             raise RelengInvalidSetupException('invalid fetch name provided')
 
         name_key = name.lower()
+
         if not name_key.startswith(PREFIX_REQUIREMENT):
             raise RelengInvalidSetupException('extension-defined fetch types '
                 f'must be prefixed with "{PREFIX_REQUIREMENT}"')
+
         if name_key in self.fetch_types:
             raise RelengInvalidSetupException(f'extension fetch type {name} is '
                 'already defined by another extension')
+
         if not inspect.isclass(handler):
             raise RelengInvalidSetupException('handler is not a class')
+
         fetch_type = handler()
         fetch_op = getattr(fetch_type, 'fetch', None)
+
         if not callable(fetch_op):
             raise RelengInvalidSetupException('fetch type does not defined '
                 'required method(s)')
-        self.fetch_types[name_key] = fetch_type
 
-    def add_package_type(self, name, handler):
+        self.fetch_types[name_key] = \
+            cast(RelengFetchExtensionInterface, fetch_type)
+
+    def add_package_type(
+        self,
+        name: str,
+        handler: object,
+    ) -> None:
         """
         register package support with a given name for this extension
 
@@ -281,25 +322,37 @@ class RelengRegistry(RelengRegistryInterface):
             raise RelengInvalidSetupException('invalid package name provided')
 
         name_key = name.lower()
+
         if not name_key.startswith(PREFIX_REQUIREMENT):
             raise RelengInvalidSetupException('extension-defined package types '
                 f'must be prefixed with "{PREFIX_REQUIREMENT}"')
+
         if name_key in self.package_types:
             raise RelengInvalidSetupException(f'extension package type {name} '
                 'is already defined by another extension')
+
         if not inspect.isclass(handler):
             raise RelengInvalidSetupException('handler is not a class')
+
         package_type = handler()
         build_op = getattr(package_type, 'build', None)
         configure_op = getattr(package_type, 'configure', None)
         install_op = getattr(package_type, 'install', None)
+
         if (not callable(build_op) or not callable(configure_op) or
                 not callable(install_op)):
             raise RelengInvalidSetupException('package type does not defined '
                 'required method(s)')
-        self.package_types[name_key] = package_type
 
-    def connect(self, name, handler, priority=100):
+        self.package_types[name_key] = \
+            cast(RelengPackageExtensionInterface, package_type)
+
+    def connect(
+        self,
+        name: str,
+        handler: object,
+        priority: int = 100,
+    ) -> int:
         """
         register a handler for a specific releng-tool event
 
@@ -338,7 +391,7 @@ class RelengRegistry(RelengRegistryInterface):
         Args:
             name: the name of the event to listen for
             handler: the event handler
-            priority (optional): the priority of the event handler
+            priority: the priority of the event handler
 
         Returns:
             the identifier for this connect request
@@ -362,7 +415,10 @@ class RelengRegistry(RelengRegistryInterface):
         self._listener_id += 1
         return elistener.id
 
-    def disconnect(self, listener_id):
+    def disconnect(
+        self,
+        listener_id: int,
+    ) -> None:
         """
         unregister an event handler previously configured in releng-tool
 
@@ -380,7 +436,11 @@ class RelengRegistry(RelengRegistryInterface):
                     event_listeners.remove(listener)
                     break
 
-    def emit(self, name, **kwargs):
+    def emit(
+        self,
+        name: str,
+        **kwargs: object,
+    ) -> None:
         """
         emit a releng-tool event
 
@@ -396,7 +456,7 @@ class RelengRegistry(RelengRegistryInterface):
                 handler has an invalid/unsupported signature
         """
 
-        event_listeners = self._listeners.get(name, None)
+        event_listeners = self._listeners.get(name)
         if event_listeners:
             debug('trigger event: {}', name)
             event_listeners.sort(key=lambda x: x.priority)
@@ -411,7 +471,10 @@ class RelengRegistry(RelengRegistryInterface):
                 else:
                     listener.handler(**kwargs)
 
-    def require_version(self, version):
+    def require_version(
+        self,
+        version: str,
+    ) -> None:
         """
         perform a required-version check
 
@@ -447,7 +510,13 @@ class EventListener:
         origin: the origin of this listener
         priority: the priority of this listener
     """
-    def __init__(self, origin, id_, handler, priority):
+    def __init__(
+        self,
+        origin: str | None,
+        id_: int,
+        handler: Callable,
+        priority: int,
+    ) -> None:
         self.id = id_
         self.handler = handler
         self.origin = origin
