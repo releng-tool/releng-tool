@@ -51,7 +51,7 @@ def vsdevcmd_initialize(prodstr=None, verstr=None, env=None):
     if not vsdevcmd:
         raise RelengToolMissingVsDevCmdError(
             'unable to find VsDevCmd.bat in installation path',
-            '    '.join(install_dirs),
+            '    '.join(p.as_posix() for p in install_dirs),
         )
 
     debug('detecting vsdevcmd variables')
