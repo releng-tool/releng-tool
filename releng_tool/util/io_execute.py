@@ -352,7 +352,10 @@ def _execute(
                 debug(env_str)
 
         try:
-            run_args = ' '.join(cmd_args) if args_str else cmd_args
+            if args_str:
+                run_args = ' '.join(os.fsdecode(arg) for arg in cmd_args)
+            else:
+                run_args = cmd_args
 
             # allow a caller to ignore the stderr output, if they are only
             # interested in the stdout stream
