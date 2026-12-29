@@ -82,16 +82,24 @@ def stage(engine, pkg):
         with wd(work_dir):
             extract_opts.work_dir = P(work_dir)
 
+            extract_types = engine.registry.extract_types
+            custom_extract_type = None
+            if pkg.extract_type in extract_types:
+                custom_extract_type = pkg.extract_type
+            elif pkg.vcs_type in extract_types:
+                custom_extract_type = pkg.vcs_type
+
             extracter = None
             hash_exclude = []
-            extract_types = engine.registry.extract_types
-            if pkg.extract_type and pkg.extract_type in extract_types:
-                def _(opts):
-                    return engine.registry.extract_types[pkg.vcs_type].extract(
-                        pkg.vcs_type, opts)
+            if custom_extract_type:
+                def _(
+                    opts: RelengExtractOptions,
+                ) -> bool:
+                    return extract_types[custom_extract_type].extract(
+                        custom_extract_type,
+                        opts,
+                    )
                 extracter = _
-            elif pkg.vcs_type in extract_types:
-                extracter = extract_types[pkg.vcs_type].extract
             elif pkg.vcs_type == VcsType.GIT:
                 extracter = extract_git
             elif pkg.vcs_type == VcsType.HG:
