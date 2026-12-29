@@ -77,7 +77,9 @@ def cmd_args_to_str(args):
     return cmd_str
 
 
-def interpret_stem_extension(basename):
+def interpret_stem_extension(
+    basename: str,
+) -> tuple[str, str | None]:
     """
     interpret the stem and extension from a provided basename
 
@@ -93,7 +95,6 @@ def interpret_stem_extension(basename):
      - my-file.tar.gz -> (my-file, tar.gz)
      - my.file.name.dat -> (my.file.name, dat)
      - my-file -> (my-file, None)
-     - None -> (None, None)
 
     Args:
         basename: the basename to interpret
@@ -101,10 +102,8 @@ def interpret_stem_extension(basename):
     Returns:
         a 2-tuple (stem, extension)
     """
-    if not basename:
-        return None, None
 
-    if '.' not in basename:
+    if not basename or '.' not in basename:
         return basename, None
 
     stem, ext = basename.split('.', 1)
