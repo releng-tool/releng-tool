@@ -27,7 +27,7 @@ class ApiState(dict[str, Any]):
     def __missing__(
         self,
         key: str,
-    ) -> Any:
+    ) -> "ApiSubState":
         """
         create and store an api sub-state for a missing key
 
@@ -81,7 +81,7 @@ class ApiSubState(dict[str, Any]):
     def __missing__(
         self,
         key: str,
-    ) -> Any:
+    ) -> "ApiSubState":
         """
         create and store an api sub-state for a missing key
 
@@ -98,8 +98,8 @@ class ApiSubState(dict[str, Any]):
 class ApiStateEncoder(json.JSONEncoder):
     def default(
         self,
-        obj: Any,
-    ) -> Any:
+        obj: Any,  # noqa: ANN401
+    ) -> Any:  # noqa: ANN401
         """
         converts unsupported objects into json-serializable values
 
@@ -118,7 +118,7 @@ class ApiStateEncoder(json.JSONEncoder):
         if isinstance(obj, set):
             return sorted(obj)
 
-        return json.JSONEncoder.default(self, obj)
+        return super().default(obj)
 
 
 # global api state various components can populate into
