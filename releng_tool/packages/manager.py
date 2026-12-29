@@ -1134,7 +1134,7 @@ explicit url vcs-type with files is deprecated: {}
             pkg_cargo_name = name
 
         # cargo noinstall flag
-        pkg_cargo_noinstall = self._fetch(Rpk.CARGO_NOINSTALL)
+        pkg_cargo_noinstall = bool(self._fetch(Rpk.CARGO_NOINSTALL))
 
         # cargo target
         pkg_cargo_target = self._fetch(Rpk.CARGO_TARGET)
@@ -1157,7 +1157,7 @@ explicit url vcs-type with files is deprecated: {}
                 pkg_cmake_build_type = DEFAULT_CMAKE_BUILD_TYPE
 
         # cmake noinstall flag
-        pkg_cmake_noinstall = self._fetch(Rpk.CMAKE_NOINSTALL)
+        pkg_cmake_noinstall = bool(self._fetch(Rpk.CMAKE_NOINSTALL))
 
         # ######################################################################
         # (package type - make)
@@ -1167,7 +1167,7 @@ explicit url vcs-type with files is deprecated: {}
         pkg_make_configure = self._fetch(Rpk.MAKE_CONFIGURE)
 
         # make noinstall flag
-        pkg_make_noinstall = self._fetch(Rpk.MAKE_NOINSTALL)
+        pkg_make_noinstall = bool(self._fetch(Rpk.MAKE_NOINSTALL))
 
         # ######################################################################
         # (package type - meson)
@@ -1183,7 +1183,7 @@ explicit url vcs-type with files is deprecated: {}
                 pkg_meson_build_type = DEFAULT_MESON_BUILD_TYPE
 
         # meson noinstall flag
-        pkg_meson_noinstall = self._fetch(Rpk.MESON_NOINSTALL)
+        pkg_meson_noinstall = bool(self._fetch(Rpk.MESON_NOINSTALL))
 
         # ######################################################################
         # (package type - python)
@@ -1231,14 +1231,14 @@ explicit url vcs-type with files is deprecated: {}
         # ######################################################################
 
         # scons noinstall flag
-        pkg_scons_noinstall = self._fetch(Rpk.SCONS_NOINSTALL)
+        pkg_scons_noinstall = bool(self._fetch(Rpk.SCONS_NOINSTALL))
 
         # ######################################################################
         # (package type - waf)
         # ######################################################################
 
         # waf noinstall flag
-        pkg_waf_noinstall = self._fetch(Rpk.WAF_NOINSTALL)
+        pkg_waf_noinstall = bool(self._fetch(Rpk.WAF_NOINSTALL))
 
         # ######################################################################
         # (package type - xmake)
@@ -1252,7 +1252,7 @@ explicit url vcs-type with files is deprecated: {}
                 pkg_xmake_build_type = opts.default_xmake_build_type
 
         # xmake noinstall flag
-        pkg_xmake_noinstall = self._fetch(Rpk.XMAKE_NOINSTALL)
+        pkg_xmake_noinstall = bool(self._fetch(Rpk.XMAKE_NOINSTALL))
 
         # ######################################################################
         # (post checks)

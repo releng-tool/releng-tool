@@ -122,10 +122,10 @@ class RelengPackage:
     cache_file: str
     cargo_depargs: list[str]
     cargo_name: str
-    cargo_noinstall: bool | None
+    cargo_noinstall: bool
     cargo_target: str | None
     cmake_build_type: str
-    cmake_noinstall: bool | None
+    cmake_noinstall: bool
     conf_defs: dict[str, str] | None
     conf_env: dict[str, str] | None
     conf_env_pkg: dict[str, str] | None
@@ -162,10 +162,10 @@ class RelengPackage:
     license_files: str | list[str] | None
     local_srcs: bool
     make_configure: str | None
-    make_noinstall: bool | None
+    make_noinstall: bool
     max_jobs: int | None
     meson_build_type: str
-    meson_noinstall: bool | None
+    meson_noinstall: bool
     name: str
     network_isolation: bool | None
     no_extraction: bool | None
@@ -183,7 +183,7 @@ class RelengPackage:
     python_setup_type: PythonSetupType | None
     revision: Any
     revision_forced: bool
-    scons_noinstall: bool | None
+    scons_noinstall: bool
     site: str | None
     strip_count: int | None
     type: PackageType
@@ -191,9 +191,9 @@ class RelengPackage:
     version: str | None
     vsdevcmd: bool | str | None
     vsdevcmd_products: str | None
-    waf_noinstall: bool | None
+    waf_noinstall: bool
     xmake_build_type: str | None
-    xmake_noinstall: bool | None
+    xmake_noinstall: bool
 
     def __str__(
         self,
