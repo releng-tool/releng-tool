@@ -5,12 +5,16 @@
 - **(note)** Support for Python 3.10 (EOL) has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_CONFIG` has been dropped
 - **(note)** Support for `LIBFOO_REMOTE_SCRIPTS` has been dropped
+- API extension interface is now typed
 - Adding lint check (RT201)
+- Avoid use of Windows 8.3 filenames when using `releng_tmpdir`
 - Change `releng_mkdir` to default operating with `critical=True`
 - Ensure Git submodules are fetched when sharing repositories between packages
 - Ensure Python import library cache is cleared after installing host packages
 - Expose releng-tool base exception in imports/script environments
 - Fixed broken staging/target sub-directory path helpers in Windows
+- Fixed certain execute-helper scenarios when bytes argument types are provided
+- Fixed extension triggering for custom VCS types
 - Fixed incorrect SPDX custom license warning when using numerical characters
 - Fixed unexpected failure when linting for RT106 with a `None` set license
 - Improve support processing Cargo package definitions
