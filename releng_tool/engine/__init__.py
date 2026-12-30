@@ -627,7 +627,6 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                     engine=self,
                     pkg=pkg,
                     ignore_cache=req_fetch,
-                    extra_opts=pkg.fetch_opts,
                 )
                 self.stats.track_duration_end(pkg.name, 'fetch')
                 if not fetched:

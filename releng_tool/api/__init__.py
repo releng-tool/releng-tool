@@ -353,7 +353,6 @@ class RelengFetchOptions(RelengPackageOptions):
     Attributes:
         cache_dir: directory to store cached content (if applicable)
         cache_file: file to store cached content (if applicable)
-        extra_opts: extra options that may be configured (LIBFOO_FETCH_OPTS)
         fetch_opts: command line options to apply (if applicable)
         ignore_cache: whether or not there is a hint to ignore cache information
         revision: revision to use to fetch from source control
@@ -364,7 +363,6 @@ class RelengFetchOptions(RelengPackageOptions):
         super().__init__()
         self.cache_dir = None
         self.cache_file = None
-        self.extra_opts = None
         self.fetch_opts = None
         self.ignore_cache = None
         self.revision = None

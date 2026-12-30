@@ -45,8 +45,8 @@ def fetch(
     fetch_opts = {
         '--direct-file-write': '',
     }
-    if opts.extra_opts:
-        fetch_opts.update(expand(opts.extra_opts))
+    if opts.fetch_opts:
+        fetch_opts.update(expand(opts.fetch_opts))
 
     # argument building
     LORE_HASH_LEN = 64

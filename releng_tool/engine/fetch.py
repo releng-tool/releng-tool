@@ -31,7 +31,6 @@ from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.path import P
-from typing import Any
 from typing import TYPE_CHECKING
 import os
 import shutil
@@ -45,7 +44,6 @@ def stage(
     engine: RelengEngine,
     pkg: RelengPackage,
     ignore_cache: bool | None,
-    extra_opts: dict[str, Any] | None,
 ) -> bool:
     """
     handles the fetching stage for a package
@@ -57,7 +55,6 @@ def stage(
         engine: the engine
         pkg: the package being fetched
         ignore_cache: always attempt to ignore the cache
-        extra_opts: extra options for the fetch operation (if applicable)
 
     Returns:
         ``True`` if the fetching stage is completed; ``False`` otherwise
@@ -143,7 +140,7 @@ local sources option to use the default process).
     replicate_package_attribs(fetch_opts, pkg)
     fetch_opts.cache_dir = P(pkg.cache_dir)
     fetch_opts.ext = pkg.ext_modifiers
-    fetch_opts.extra_opts = extra_opts
+    fetch_opts.fetch_opts = pkg.fetch_opts
     fetch_opts.ignore_cache = ignore_cache
     fetch_opts.name = name
     fetch_opts.revision = pkg.revision

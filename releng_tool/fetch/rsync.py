@@ -48,8 +48,8 @@ def fetch(
     fetch_opts = {
         '--recursive': '',  # default recursive call
     }
-    if opts.extra_opts:
-        fetch_opts.update(expand(opts.extra_opts))
+    if opts.fetch_opts:
+        fetch_opts.update(expand(opts.fetch_opts))
 
     # argument building
     fetch_args: list[TextOrPath] = [
