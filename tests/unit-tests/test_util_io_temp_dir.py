@@ -14,6 +14,8 @@ class TestUtilIoTempDir(RelengToolTestCase):
     def run(self, result=None):
         with tempfile.TemporaryDirectory() as tmpdir:
             self.work_dir = Path(tmpdir)
+            if sys.platform == 'win32':
+                self.work_dir = self.work_dir.resolve()
             super().run(result)
 
     def test_utilio_tempdir_encoded(self):

@@ -13,6 +13,7 @@ from releng_tool.util.io_wd import wd as work_dir
 from releng_tool.util.log import warn
 import errno
 import os
+import sys
 import tempfile
 
 
@@ -84,6 +85,11 @@ def temp_dir(
             raise FailedToPrepareBaseDirectoryError(base_dir)
 
     tmp_dir = tempfile.mkdtemp(prefix='.releng-tmp-', dir=base_dir)
+
+    # resolve Windows 8.3 filenames
+    if sys.platform == 'win32':
+        tmp_dir = os.path.realpath(tmp_dir)
+
     try:
         if wd:
             with work_dir(tmp_dir):
