@@ -1005,41 +1005,37 @@ explicit url vcs-type with files is deprecated: {}
         # ######################################################################
 
         # environment options (all stages)
-        pkg_env = self._fetch(Rpk.ENV)
+        pkg_env: dict[str, str] = self._fetch(Rpk.ENV) or {}
 
         # build definitions
-        pkg_build_defs = self._fetch(Rpk.BUILD_DEFS)
+        pkg_build_defs: dict[str, str] = self._fetch(Rpk.BUILD_DEFS) or {}
 
         # build environment options
-        pkg_build_env = dict(pkg_env) if pkg_env else None
-        pkg_build_env_pkg = self._fetch(Rpk.BUILD_ENV)
+        pkg_build_env: dict[str, str] = dict(pkg_env)
+        pkg_build_env_pkg: dict[str, str] = self._fetch(Rpk.BUILD_ENV) or {}
         if pkg_build_env_pkg:
-            if pkg_build_env is None:
-                pkg_build_env = {}
             pkg_build_env.update(pkg_build_env_pkg)
 
         # build options
-        pkg_build_opts = self._fetch(Rpk.BUILD_OPTS)
+        pkg_build_opts: dict[str, str] = self._fetch(Rpk.BUILD_OPTS) or {}
 
         # configuration definitions
-        pkg_conf_defs = self._fetch(Rpk.CONF_DEFS)
+        pkg_conf_defs: dict[str, str] = self._fetch(Rpk.CONF_DEFS) or {}
 
         # configuration environment options
-        pkg_conf_env = dict(pkg_env) if pkg_env else None
-        pkg_conf_env_pkg = self._fetch(Rpk.CONF_ENV)
+        pkg_conf_env: dict[str, str] = dict(pkg_env)
+        pkg_conf_env_pkg: dict[str, str] = self._fetch(Rpk.CONF_ENV) or {}
         if pkg_conf_env_pkg:
-            if pkg_conf_env is None:
-                pkg_conf_env = {}
             pkg_conf_env.update(pkg_conf_env_pkg)
 
         # configuration options
-        pkg_conf_opts = self._fetch(Rpk.CONF_OPTS)
+        pkg_conf_opts: dict[str, str] = self._fetch(Rpk.CONF_OPTS) or {}
 
         # extension modifiers
-        pkg_ext_modifiers = self._fetch(Rpk.EXTOPT)
+        pkg_ext_modifiers = self._fetch(Rpk.EXTOPT) or {}
 
         # fetch options
-        pkg_fetch_opts = self._fetch(Rpk.FETCH_OPTS)
+        pkg_fetch_opts = self._fetch(Rpk.FETCH_OPTS) or {}
 
         # fixed jobs
         pkg_fixed_jobs = self._fetch(Rpk.FIXED_JOBS)
@@ -1056,24 +1052,22 @@ explicit url vcs-type with files is deprecated: {}
                 pkg_hash_file = alt_hash_file
 
         # installation definitions
-        pkg_install_defs = self._fetch(Rpk.INSTALL_DEFS)
+        pkg_install_defs: dict[str, str] = self._fetch(Rpk.INSTALL_DEFS) or {}
 
         if pkg_install_defs and pkg_type == PackageType.PYTHON:
             self._obsolete(name, Rpk.INSTALL_DEFS)
 
         # installation environment options
-        pkg_install_env = dict(pkg_env) if pkg_env else None
-        pkg_install_env_pkg = self._fetch(Rpk.INSTALL_ENV)
+        pkg_install_env: dict[str, str] = dict(pkg_env)
+        pkg_install_env_pkg: dict[str, str] = self._fetch(Rpk.INSTALL_ENV) or {}
         if pkg_install_env_pkg:
-            if pkg_install_env is None:
-                pkg_install_env = {}
             pkg_install_env.update(pkg_install_env_pkg)
 
         if pkg_install_env_pkg and pkg_type == PackageType.PYTHON:
             self._obsolete(name, Rpk.INSTALL_ENV)
 
         # installation options
-        pkg_install_opts = self._fetch(Rpk.INSTALL_OPTS)
+        pkg_install_opts: dict[str, str] = self._fetch(Rpk.INSTALL_OPTS) or {}
 
         if pkg_install_opts and pkg_type == PackageType.PYTHON:
             self._obsolete(name, Rpk.INSTALL_OPTS)

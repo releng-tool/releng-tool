@@ -28,13 +28,16 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_build_defs_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.build_defs)
+        self.assertIsInstance(pkg.build_defs, dict)
+        self.assertFalse(pkg.build_defs)
 
         pkg = self.LOAD('conf-defs-valid').package
-        self.assertIsNone(pkg.build_defs)
+        self.assertIsInstance(pkg.build_defs, dict)
+        self.assertFalse(pkg.build_defs)
 
         pkg = self.LOAD('install-defs-valid').package
-        self.assertIsNone(pkg.build_defs)
+        self.assertIsInstance(pkg.build_defs, dict)
+        self.assertFalse(pkg.build_defs)
 
     def test_pkgconfig_build_defs_valid(self):
         pkg = self.LOAD('build-defs-valid').package
@@ -65,13 +68,16 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_build_env_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.build_env)
+        self.assertIsInstance(pkg.build_env, dict)
+        self.assertFalse(pkg.build_env)
 
         pkg = self.LOAD('conf-env-valid').package
-        self.assertIsNone(pkg.build_env)
+        self.assertIsInstance(pkg.build_env, dict)
+        self.assertFalse(pkg.build_env)
 
         pkg = self.LOAD('install-env-valid').package
-        self.assertIsNone(pkg.build_env)
+        self.assertIsInstance(pkg.build_env, dict)
+        self.assertFalse(pkg.build_env)
 
     def test_pkgconfig_build_env_valid(self):
         pkg = self.LOAD('build-env-valid').package
@@ -99,43 +105,56 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_build_opts_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('conf-opts-valid-dict').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('conf-opts-valid-mixed').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('conf-opts-valid-path').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('conf-opts-valid-paths').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('conf-opts-valid-str').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('conf-opts-valid-strs').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('install-opts-valid-dict').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('install-opts-valid-mixed').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('install-opts-valid-path').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('install-opts-valid-paths').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('install-opts-valid-str').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
         pkg = self.LOAD('install-opts-valid-strs').package
-        self.assertIsNone(pkg.build_opts)
+        self.assertIsInstance(pkg.build_opts, dict)
+        self.assertFalse(pkg.build_opts)
 
     def test_pkgconfig_build_opts_valid(self):
         pkg = self.LOAD('build-opts-valid-dict').package
@@ -196,13 +215,16 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_conf_defs_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.conf_defs)
+        self.assertIsInstance(pkg.conf_defs, dict)
+        self.assertFalse(pkg.conf_defs)
 
         pkg = self.LOAD('build-defs-valid').package
-        self.assertIsNone(pkg.conf_defs)
+        self.assertIsInstance(pkg.conf_defs, dict)
+        self.assertFalse(pkg.conf_defs)
 
         pkg = self.LOAD('install-defs-valid').package
-        self.assertIsNone(pkg.conf_defs)
+        self.assertIsInstance(pkg.conf_defs, dict)
+        self.assertFalse(pkg.conf_defs)
 
     def test_pkgconfig_conf_defs_valid(self):
         pkg = self.LOAD('conf-defs-valid').package
@@ -233,13 +255,16 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_conf_env_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.conf_env)
+        self.assertIsInstance(pkg.conf_env, dict)
+        self.assertFalse(pkg.conf_env)
 
         pkg = self.LOAD('build-env-valid').package
-        self.assertIsNone(pkg.conf_env)
+        self.assertIsInstance(pkg.conf_env, dict)
+        self.assertFalse(pkg.conf_env)
 
         pkg = self.LOAD('install-env-valid').package
-        self.assertIsNone(pkg.conf_env)
+        self.assertIsInstance(pkg.conf_env, dict)
+        self.assertFalse(pkg.conf_env)
 
     def test_pkgconfig_conf_env_valid(self):
         pkg = self.LOAD('conf-env-valid').package
@@ -267,43 +292,56 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_conf_opts_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('build-opts-valid-dict').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('build-opts-valid-mixed').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('build-opts-valid-path').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('build-opts-valid-paths').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('build-opts-valid-str').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('build-opts-valid-strs').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('install-opts-valid-dict').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('install-opts-valid-mixed').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('install-opts-valid-path').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('install-opts-valid-paths').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('install-opts-valid-str').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
         pkg = self.LOAD('install-opts-valid-strs').package
-        self.assertIsNone(pkg.conf_opts)
+        self.assertIsInstance(pkg.conf_opts, dict)
+        self.assertFalse(pkg.conf_opts)
 
     def test_pkgconfig_conf_opts_valid(self):
         pkg = self.LOAD('conf-opts-valid-dict').package
@@ -414,13 +452,16 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_install_defs_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.install_defs)
+        self.assertIsInstance(pkg.install_defs, dict)
+        self.assertFalse(pkg.install_defs)
 
         pkg = self.LOAD('build-defs-valid').package
-        self.assertIsNone(pkg.install_defs)
+        self.assertIsInstance(pkg.install_defs, dict)
+        self.assertFalse(pkg.install_defs)
 
         pkg = self.LOAD('conf-defs-valid').package
-        self.assertIsNone(pkg.install_defs)
+        self.assertIsInstance(pkg.install_defs, dict)
+        self.assertFalse(pkg.install_defs)
 
     def test_pkgconfig_install_defs_valid(self):
         pkg = self.LOAD('install-defs-valid').package
@@ -451,13 +492,16 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_install_env_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.install_env)
+        self.assertIsInstance(pkg.install_env, dict)
+        self.assertFalse(pkg.install_defs)
 
         pkg = self.LOAD('build-env-valid').package
-        self.assertIsNone(pkg.install_env)
+        self.assertIsInstance(pkg.install_env, dict)
+        self.assertFalse(pkg.install_defs)
 
         pkg = self.LOAD('conf-env-valid').package
-        self.assertIsNone(pkg.install_env)
+        self.assertIsInstance(pkg.install_env, dict)
+        self.assertFalse(pkg.install_defs)
 
     def test_pkgconfig_install_env_valid(self):
         pkg = self.LOAD('install-env-valid').package
@@ -485,43 +529,56 @@ class TestPkgConfigsStageOpts(TestPkgConfigsBase):
 
     def test_pkgconfig_install_opts_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('build-opts-valid-dict').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('build-opts-valid-mixed').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('build-opts-valid-path').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('build-opts-valid-paths').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('build-opts-valid-str').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('build-opts-valid-strs').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('conf-opts-valid-dict').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('conf-opts-valid-mixed').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('conf-opts-valid-path').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('conf-opts-valid-paths').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('conf-opts-valid-str').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
         pkg = self.LOAD('conf-opts-valid-strs').package
-        self.assertIsNone(pkg.install_opts)
+        self.assertIsInstance(pkg.install_opts, dict)
+        self.assertFalse(pkg.install_opts)
 
     def test_pkgconfig_install_opts_valid(self):
         pkg = self.LOAD('install-opts-valid-dict').package

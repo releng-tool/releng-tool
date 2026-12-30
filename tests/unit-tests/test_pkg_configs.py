@@ -52,7 +52,8 @@ class TestPkgConfigs(TestPkgConfigsBase):
 
     def test_pkgconfig_fetch_opts_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.fetch_opts)
+        self.assertIsInstance(pkg.fetch_opts, dict)
+        self.assertFalse(pkg.fetch_opts)
 
     def test_pkgconfig_fetch_opts_valid(self):
         pkg = self.LOAD('fetch-opts-valid-dict').package

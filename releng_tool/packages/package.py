@@ -110,11 +110,11 @@ class RelengPackage:
 
     asc_file: Path
     autotools_autoreconf: bool | None
-    build_defs: dict[str, str] | None
+    build_defs: dict[str, str]
     build_dir: str
-    build_env: dict[str, str] | None
-    build_env_pkg: dict[str, str] | None
-    build_opts: dict[str, str] | list[str] | None
+    build_env: dict[str, str]
+    build_env_pkg: dict[str, str]
+    build_opts: dict[str, str]
     build_output_dir: str
     build_subdir: str | None
     build_tree: str
@@ -126,10 +126,10 @@ class RelengPackage:
     cargo_target: str | None
     cmake_build_type: str
     cmake_noinstall: bool
-    conf_defs: dict[str, str] | None
-    conf_env: dict[str, str] | None
-    conf_env_pkg: dict[str, str] | None
-    conf_opts: dict[str, str] | list[str] | None
+    conf_defs: dict[str, str]
+    conf_env: dict[str, str]
+    conf_env_pkg: dict[str, str]
+    conf_opts: dict[str, str]
     def_dir: str
     def_file: Path
     deps: list[Self]
@@ -138,9 +138,9 @@ class RelengPackage:
     devmode_patches: Any
     devmode_skip_ic: bool | None
     exclude_sbom: bool | None
-    ext_modifiers: dict[str, Any] | None
+    ext_modifiers: dict[str, Any]
     extract_type: str | None
-    fetch_opts: dict[str, Any] | None
+    fetch_opts: dict[str, Any]
     fixed_jobs: int | None
     git_config: dict[str, str] | None
     git_depth: int | None
@@ -152,10 +152,10 @@ class RelengPackage:
     hash_relaxed: bool
     host_provides: set[Path]
     ignore_patches: Any
-    install_defs: dict[str, str] | None
-    install_env: dict[str, str] | None
-    install_env_pkg: dict[str, str] | None
-    install_opts: dict[str, str] | list[str] | None
+    install_defs: dict[str, str]
+    install_env: dict[str, str]
+    install_env_pkg: dict[str, str]
+    install_opts: dict[str, str]
     install_type: PackageInstallType | None
     is_internal: bool
     license: str | list[str] | None

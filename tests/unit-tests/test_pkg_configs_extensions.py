@@ -18,7 +18,8 @@ class TestPkgConfigsExtensions(TestPkgConfigsBase):
 
     def test_pkgconfig_ext_mods_missing(self):
         pkg = self.LOAD('missing').package
-        self.assertIsNone(pkg.ext_modifiers)
+        self.assertIsInstance(pkg.ext_modifiers, dict)
+        self.assertFalse(pkg.ext_modifiers)
 
     def test_pkgconfig_ext_mods_valid(self):
         pkg = self.LOAD('ext-mods-valid-empty').package
