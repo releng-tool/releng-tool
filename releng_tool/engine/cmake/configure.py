@@ -7,6 +7,7 @@ from releng_tool.defs import PackageInstallType
 from releng_tool.tool.cmake import CMAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_wd import wd
 from releng_tool.util.log import debug
@@ -169,7 +170,7 @@ def configure(
             fp.write(f'set({k} "{v}" CACHE INTERNAL "releng-tool generated")\n')
 
     # argument building
-    cmake_args = [
+    cmake_args: list[TextOrPath] = [
         # add releng-tool's initial cache outside of `cmake_opts`, since we
         # do not want a package to replace it; and to ensure a package can
         # define their own `-C` argument for their own purpose

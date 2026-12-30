@@ -3,8 +3,9 @@
 
 from collections.abc import Iterable
 from collections.abc import Mapping
-from collections.abc import Sequence
 from pathlib import Path
+from releng_tool.util.io_execute import ExecuteInput
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_execute import _execute
 from releng_tool.util.io_execute import execute
 from releng_tool.util.log import debug
@@ -57,11 +58,11 @@ class RelengTool:
 
     def execute(
         self,
-        args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
+        args: ExecuteInput,
         *,
         capture: list[str] | None = None,
-        cwd: str | bytes | os.PathLike | None = None,
-        env: Mapping[str, str | os.PathLike[str]] | None = None,
+        cwd: TextOrPath | None = None,
+        env: Mapping[str, TextOrPath] | None = None,
         quiet: bool | None = None,
     ) -> bool:
         """
@@ -92,9 +93,9 @@ class RelengTool:
 
     def execute_rv(
         self,
-        *args: str | os.PathLike[str],
-        cwd: str | bytes | os.PathLike | None = None,
-        env: Mapping[str, str | os.PathLike[str]] | None = None,
+        *args: TextOrPath,
+        cwd: TextOrPath | None = None,
+        env: Mapping[str, TextOrPath] | None = None,
     ) -> tuple[int, str]:
         """
         execute the host tool with the provided arguments (if any)
@@ -122,11 +123,11 @@ class RelengTool:
 
     def _execute(
         self,
-        args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
+        args: ExecuteInput,
         *,
         capture: list[str] | None = None,
-        cwd: str | bytes | os.PathLike | None = None,
-        env: Mapping[str, str | os.PathLike[str]] | None = None,
+        cwd: TextOrPath | None = None,
+        env: Mapping[str, TextOrPath] | None = None,
         quiet: bool | None = None,
     ) -> int:
         """
@@ -152,7 +153,7 @@ class RelengTool:
                 + str(args))
             return 1
 
-        final_env: dict[str, str | os.PathLike[str]] | None = None
+        final_env: dict[str, TextOrPath] | None = None
         if self.include or self.sanitize or env:
             final_env = dict(os.environ)
             if self.sanitize:
@@ -165,7 +166,7 @@ class RelengTool:
 
         final_env = expand(final_env)
 
-        final_args: list[str | os.PathLike[str]] = list(self._invoked_tool())
+        final_args: list[TextOrPath] = list(self._invoked_tool())
         if args:
             if isinstance(args, Iterable) and not isinstance(args, (str, bytes)):
                 final_args.extend(args)

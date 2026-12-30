@@ -6,6 +6,7 @@ from pathlib import Path
 from releng_tool.tool.xmake import XMAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
@@ -56,7 +57,7 @@ def build(
         xmake_args.append(f'--jobs={opts.jobs}')
 
     # default environment
-    env = {
+    env: dict[str, TextOrPath] = {
         'XMAKE_CONFIGDIR': opts.build_output_dir,
         'XMAKE_GLOBALDIR': f'{opts.build_base_dir}/.releng-tool-xmake-global',
     }

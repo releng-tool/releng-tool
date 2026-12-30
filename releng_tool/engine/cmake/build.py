@@ -5,6 +5,7 @@ from releng_tool.api import RelengBuildOptions
 from releng_tool.tool.cmake import CMAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
@@ -44,7 +45,7 @@ def build(
         cmake_opts.update(expand(opts.build_opts))
 
     # argument building
-    cmake_args = [
+    cmake_args: list[TextOrPath] = [
         # tell cmake to invoke build process in the output directory
         '--build', opts.build_output_dir,
     ]

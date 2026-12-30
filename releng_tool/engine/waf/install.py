@@ -5,6 +5,7 @@ from releng_tool.api import RelengInstallOptions
 from releng_tool.tool.waf import WAF
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
@@ -57,7 +58,7 @@ def install(
     # install to each destination
     for dest_dir in opts.dest_dirs:
         env['DESTDIR'] = dest_dir
-        waf_args_tmp = list(waf_args)
+        waf_args_tmp: list[TextOrPath] = list(waf_args)
         waf_args_tmp.extend(['--destdir', dest_dir])
         if not WAF.execute(waf_args_tmp, env=env):
             err('failed to install waf project: {}', opts.name)

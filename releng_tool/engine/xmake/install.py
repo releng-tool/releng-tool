@@ -5,6 +5,7 @@ from releng_tool.api import RelengInstallOptions
 from releng_tool.tool.xmake import XMAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
@@ -50,7 +51,7 @@ def install(
     xmake_args.extend(prepare_arguments(xmake_opts))
 
     # default environment
-    xmake_env = {
+    xmake_env: dict[str, TextOrPath] = {
         'XMAKE_CONFIGDIR': opts.build_output_dir,
         'XMAKE_GLOBALDIR': f'{opts.build_base_dir}/.releng-tool-xmake-global',
     }

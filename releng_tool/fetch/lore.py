@@ -5,6 +5,7 @@ from pathlib import Path
 from releng_tool.api import RelengFetchOptions
 from releng_tool.tool.lore import LORE
 from releng_tool.util.io import prepare_arguments
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_tar import tar_cachefile
 from releng_tool.util.log import err
 from releng_tool.util.log import log
@@ -51,7 +52,7 @@ def fetch(
     LORE_HASH_LEN = 64
     rev_arg = '--revision' if len(revision) == LORE_HASH_LEN else '--branch'
 
-    fetch_args = [
+    fetch_args: list[TextOrPath] = [
         'clone',
         site,
         work_dir,

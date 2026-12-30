@@ -5,6 +5,7 @@ from releng_tool.api import RelengInstallOptions
 from releng_tool.tool.meson import MESON
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
@@ -42,7 +43,7 @@ def install(
         meson_opts.update(expand(opts.install_opts))
 
     # argument building
-    meson_args = [
+    meson_args: list[TextOrPath] = [
         'install',
         '-C', opts.build_output_dir,
         # do not perform a rebuild for this install invoke
@@ -60,7 +61,7 @@ def install(
     # install to each destination
     for dest_dir in opts.dest_dirs:
         env['DESTDIR'] = dest_dir
-        meson_args_tmp = list(meson_args)
+        meson_args_tmp: list[TextOrPath] = list(meson_args)
         meson_args_tmp.extend(['--destdir', dest_dir])
         if not MESON.execute(meson_args_tmp, env=env):
             err('failed to install meson project: {}', opts.name)

@@ -6,6 +6,7 @@ from releng_tool.engine.cargo import CARGO_COMMON_TARGET
 from releng_tool.tool.cargo import CARGO
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
@@ -50,7 +51,7 @@ def install(
         cargo_opts.update(expand(opts.install_opts))
 
     # argument building
-    cargo_args = [
+    cargo_args: list[TextOrPath] = [
         'install',
         # controlled dependencies
         '--locked',

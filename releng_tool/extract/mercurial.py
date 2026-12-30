@@ -3,6 +3,7 @@
 
 from releng_tool.api import RelengExtractOptions
 from releng_tool.tool.hg import HG
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.log import log
 
@@ -32,10 +33,16 @@ def extract(
         err('unable to extract package; mercurial (hg) is not installed')
         return False
 
+    extract_args: list[TextOrPath] = [
+        '--verbose',
+        'clone',
+        '--rev', revision,
+        cache_dir,
+        work_dir,
+    ]
+
     log(f'checking out revision ({revision}) into work tree')
-    if not HG.execute(['--verbose', 'clone', '--rev', revision,
-            cache_dir, work_dir],
-            cwd=work_dir):
+    if not HG.execute(extract_args, cwd=work_dir):
         err('unable to checkout revision')
         return False
 

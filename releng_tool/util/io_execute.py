@@ -18,6 +18,7 @@ from releng_tool.util.log import log
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.string import expand as expand_util
+from typing import TypeAlias
 from typing import cast
 import io
 import os
@@ -25,13 +26,17 @@ import subprocess
 import sys
 
 
+TextOrPath: TypeAlias = str | bytes | os.PathLike[str] | os.PathLike[bytes]
+ExecuteInput: TypeAlias = TextOrPath | Sequence[TextOrPath]
+
+
 def execute(
-    args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
+    args: ExecuteInput,
     *,
     args_str: bool = False,
     capture: list[str] | None = None,
     critical: bool = True,
-    cwd: str | bytes | os.PathLike[str] | None = None,
+    cwd: TextOrPath | None = None,
     env: Mapping[str, str] | None = None,
     env_update: Mapping[str, str] | None = None,
     expand: bool = True,
@@ -127,12 +132,12 @@ def execute(
 
 def execute_rv(
     command: str,
-    *args: str | os.PathLike[str],
+    *args: TextOrPath,
     args_str: bool = False,
     critical: bool = False,
-    cwd: str | bytes | os.PathLike[str] | None = None,
-    env: Mapping[str, str | os.PathLike[str]] | None = None,
-    env_update: Mapping[str, str | os.PathLike[str]] | None = None,
+    cwd: TextOrPath | None = None,
+    env: Mapping[str, TextOrPath] | None = None,
+    env_update: Mapping[str, TextOrPath] | None = None,
     expand: bool = True,
     ignore_stderr: bool = False,
     newline: str = '\n',
@@ -223,14 +228,14 @@ def execute_rv(
 
 @critical_handler(invert=True)
 def _execute(
-    args: str | os.PathLike[str] | Sequence[str | os.PathLike[str]],
+    args: ExecuteInput,
     *,
     args_str: bool = False,
     capture: list[str] | None = None,
     critical: bool = True,
-    cwd: str | bytes | os.PathLike[str] | None = None,
-    env: Mapping[str, str | os.PathLike[str]] | None = None,
-    env_update: Mapping[str, str | os.PathLike[str]] | None = None,
+    cwd: TextOrPath | None = None,
+    env: Mapping[str, TextOrPath] | None = None,
+    env_update: Mapping[str, TextOrPath] | None = None,
     expand: bool = True,
     ignore_stderr: bool = False,
     quiet: bool | None = None,
@@ -285,18 +290,13 @@ def _execute(
             ``critical=True``
     """
 
-    # flexible execute request
-    #
-    # Prepares a list of string arguments. This process does a couple of
-    # things:
-    #  - Converts PathLike's into string.
-    #  - Force any `None` arguments to empty strings, as a subprocess request
-    #    will not accept it; ideally, a call should not be passing a `None`
-    #    entry, but providing flexibility when it has been done
-    CmdArgType = Sequence[str | bytes | os.PathLike[str] | os.PathLike[bytes]]
-    cmd_args: CmdArgType = (
+    # flexible execute request (prepare a list of string arguments)
+    cmd_args: Sequence[TextOrPath] = (
+        # if provided an iterable, build a new list of arguments of string
+        # arguments
         [_execute_flex(arg) for arg in args]
         if isinstance(args, Iterable) and not isinstance(args, (str, bytes))
+        # for a single item, build a new list with the single string argument
         else [_execute_flex(args)]
     )
 
@@ -352,7 +352,7 @@ def _execute(
                 debug(env_str)
 
         try:
-            run_args: CmdArgType | str
+            run_args: Sequence[TextOrPath] | str
             if args_str:
                 run_args = ' '.join(os.fsdecode(arg) for arg in cmd_args)
             else:

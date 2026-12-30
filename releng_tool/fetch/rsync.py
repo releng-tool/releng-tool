@@ -6,6 +6,7 @@ from releng_tool.api import RelengFetchOptions
 from releng_tool.tool.rsync import RSYNC
 from releng_tool.util.io import interpret_stem_extension
 from releng_tool.util.io import prepare_arguments
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_tar import tar_cachefile
 from releng_tool.util.log import err
 from releng_tool.util.log import log
@@ -51,7 +52,7 @@ def fetch(
         fetch_opts.update(expand(opts.extra_opts))
 
     # argument building
-    fetch_args = [
+    fetch_args: list[TextOrPath] = [
     ]
     fetch_args.extend(prepare_arguments(fetch_opts))
 

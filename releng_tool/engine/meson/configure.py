@@ -8,6 +8,7 @@ from releng_tool.engine.meson import meson_prepare_environment
 from releng_tool.tool.meson import MESON
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 import os
@@ -91,7 +92,7 @@ def configure(
         meson_env.update(opts.conf_env)
 
     # argument building
-    meson_args = [
+    meson_args: list[TextOrPath] = [
         'setup',
     ]
     meson_args.extend(prepare_definitions(meson_defs, '-D'))

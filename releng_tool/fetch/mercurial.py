@@ -4,6 +4,7 @@
 from pathlib import Path
 from releng_tool.api import RelengFetchOptions
 from releng_tool.tool.hg import HG
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import err
 from releng_tool.util.log import log
@@ -56,7 +57,9 @@ def fetch_default(
     revision = opts.revision
     site = opts.site
 
-    hg_dir = ['--repository', cache_dir]
+    hg_dir: list[TextOrPath] = [
+        '--repository', cache_dir,
+    ]
 
     # check if we have the target revision; if so, full stop
     if os.path.isdir(cache_dir) and not opts.ignore_cache:
@@ -115,7 +118,14 @@ def fetch_local_srcs(
 
     note('fetching {}...', name)
 
-    if not HG.execute(['--verbose', 'clone', site, target_dir]):
+    fetch_args: list[TextOrPath] = [
+        '--verbose',
+        'clone',
+        site,
+        target_dir,
+    ]
+
+    if not HG.execute(fetch_args):
         err('unable to clone mercurial repository')
         return None
 

@@ -7,6 +7,7 @@ from releng_tool.engine.xmake import detect_default_xmake_arch
 from releng_tool.tool.xmake import XMAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 import os
@@ -86,7 +87,7 @@ def configure(
         xmake_opts.update(expand(opts.conf_opts))
 
     # environment
-    xmake_env = {
+    xmake_env: dict[str, TextOrPath] = {
         'XMAKE_CONFIGDIR': opts.build_output_dir,
         'XMAKE_GLOBALDIR': f'{opts.build_base_dir}/.releng-tool-xmake-global',
     }
@@ -94,7 +95,7 @@ def configure(
         xmake_env.update(opts.conf_env)
 
     # argument building
-    xmake_args = [
+    xmake_args: list[TextOrPath] = [
         'config',
         # use -o over `--builddir` to support legacy installs with `--buildir`
         '-o', opts.build_output_dir,

@@ -5,6 +5,7 @@ from releng_tool.api import RelengInstallOptions
 from releng_tool.tool.cmake import CMAKE
 from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
 
@@ -47,14 +48,14 @@ def install(
         cmake_opts.update(expand(opts.install_opts))
 
     # argument building
-    cmake_args = [
+    cmake_args: list[TextOrPath] = [
         '--build', opts.build_output_dir,
     ]
     cmake_args.extend(prepare_definitions(cmake_defs, '-D'))
     cmake_args.extend(prepare_arguments(cmake_opts))
 
     # default environment
-    env = {
+    env: dict[str, TextOrPath] = {
         # always force an install to avoid possible issues with file time
         # installation checks; releng-tool already wraps the installation
         # event with its own control flags, so forcing an install should

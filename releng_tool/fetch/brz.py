@@ -4,6 +4,7 @@
 from pathlib import Path
 from releng_tool.api import RelengFetchOptions
 from releng_tool.tool.brz import BRZ
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.log import err
 from releng_tool.util.log import log
@@ -40,7 +41,7 @@ def fetch(
     if not mkdir(cache_dir):
         return None
 
-    export_opts = [
+    export_opts: list[TextOrPath] = [
         'export',
         cache_file,
         site,
