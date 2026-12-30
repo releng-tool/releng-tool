@@ -72,13 +72,23 @@ class TestToolGpg(TestSiteToolBase):
                 self._test_tool_gpg_valid()
 
     def _test_tool_gpg_valid(self):
-        rv, out = GPG.execute_rv('--verbose', '--batch', '--passphrase', '',
+        rv, out = GPG.execute_rv(
+            '--verbose',
+            '--batch',
+            '--passphrase', '',
             '--quick-gen-key', 'gpg-key-test@releng.io',
-            'default', 'default')
+            'default',
+            'default',
+        )
         self.assertEqual(rv, 0, out)
 
-        rv, out = GPG.execute_rv('--armor', '--detach-sign', '--batch',
-            '--output', f'{self.asc_file}', f'{self.archive}')
+        rv, out = GPG.execute_rv(
+            '--armor',
+            '--detach-sign',
+            '--batch',
+            '--output', self.asc_file,
+            self.archive,
+        )
         self.assertEqual(rv, 0, out)
 
         rv = self.engine.run()
