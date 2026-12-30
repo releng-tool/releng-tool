@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -166,10 +167,10 @@ class RelengTool:
 
         final_args: list[str | os.PathLike[str]] = list(self._invoked_tool())
         if args:
-            if isinstance(args, str | os.PathLike):
-                final_args.append(args)
-            else:
+            if isinstance(args, Iterable) and not isinstance(args, (str, bytes)):
                 final_args.extend(args)
+            else:
+                final_args.append(args)
 
         return _execute(
             final_args,

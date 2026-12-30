@@ -454,7 +454,7 @@ def _execute_flex(
     if val is None:
         return ''
 
-    if isinstance(val, os.PathLike):
-        return os.fspath(val)
+    if isinstance(val, (str, bytes, os.PathLike)):
+        return os.fsdecode(val)
 
     return str(val)
