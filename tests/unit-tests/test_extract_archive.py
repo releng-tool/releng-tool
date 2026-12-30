@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from pathlib import Path
 from releng_tool.api import RelengExtractOptions
 from releng_tool.extract.archive import extract
 from releng_tool.tool.python import PYTHON
@@ -15,21 +16,20 @@ import posixpath
 class TestExtractArchive(RelengToolTestCase):
     @classmethod
     def setUpClass(cls):
-        cls.assets_dir = fetch_unittest_assets_dir()
-        cls.sample_files = os.path.join(cls.assets_dir, 'sample-files')
+        cls.assets_dir = Path(fetch_unittest_assets_dir())
+        cls.sample_files = cls.assets_dir / 'sample-files'
 
     def run(self, result=None):
         self.opts = RelengExtractOptions()
         self.opts.strip_count = 0
 
         with prepare_workdir() as work_dir:
-            self.opts.work_dir = work_dir
+            self.opts.work_dir = Path(work_dir)
 
             super().run(result)
 
     def test_extract_archive_override_invalid(self):
-        cache_file = os.path.join(self.opts.work_dir, 'mock.dat')
-        self.opts.cache_file = cache_file
+        self.opts.cache_file = self.opts.work_dir / 'mock.dat'
 
         self.opts._extract_override = {
             'dat': os.path.join(self.opts.work_dir, 'missing-cmd'),
@@ -39,8 +39,7 @@ class TestExtractArchive(RelengToolTestCase):
         self.assertFalse(extracted)
 
     def test_extract_archive_override_valid(self):
-        cache_file = os.path.join(self.opts.work_dir, 'mock.dat')
-        self.opts.cache_file = cache_file
+        self.opts.cache_file = self.opts.work_dir / 'mock.dat'
 
         override_cmd = os.path.join(self.assets_dir, 'test-invoke.py')
         self.opts._extract_override = {
@@ -60,12 +59,11 @@ class TestExtractArchive(RelengToolTestCase):
         invoke_args = data['args']
         self.assertEqual(len(invoke_args), 3)
         self.assertEqual(invoke_args[0], override_cmd)
-        self.assertEqual(invoke_args[1], cache_file)
-        self.assertEqual(invoke_args[2], self.opts.work_dir)
+        self.assertEqual(Path(invoke_args[1]), self.opts.cache_file)
+        self.assertEqual(Path(invoke_args[2]), self.opts.work_dir)
 
     def test_extract_archive_tar_default(self):
-        cache_file = os.path.join(self.sample_files, 'sample-files.tar')
-        self.opts.cache_file = cache_file
+        self.opts.cache_file = self.sample_files / 'sample-files.tar'
 
         extracted = extract(self.opts)
         self.assertTrue(extracted)
@@ -77,8 +75,7 @@ class TestExtractArchive(RelengToolTestCase):
         ])
 
     def test_extract_archive_tar_strip(self):
-        cache_file = os.path.join(self.sample_files, 'sample-files.tgz')
-        self.opts.cache_file = cache_file
+        self.opts.cache_file = self.sample_files / 'sample-files.tgz'
 
         self.opts.strip_count = 1
 
@@ -90,8 +87,7 @@ class TestExtractArchive(RelengToolTestCase):
         ])
 
     def test_extract_archive_zip_default(self):
-        cache_file = os.path.join(self.sample_files, 'sample-files.zip')
-        self.opts.cache_file = cache_file
+        self.opts.cache_file = self.sample_files / 'sample-files.zip'
 
         extracted = extract(self.opts)
         self.assertTrue(extracted)
@@ -103,8 +99,7 @@ class TestExtractArchive(RelengToolTestCase):
         ])
 
     def test_extract_archive_zip_strip(self):
-        cache_file = os.path.join(self.sample_files, 'sample-files.zip')
-        self.opts.cache_file = cache_file
+        self.opts.cache_file = self.sample_files / 'sample-files.zip'
 
         self.opts.strip_count = 1
 
