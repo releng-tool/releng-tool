@@ -59,35 +59,32 @@ def stage(
 
     pkg_install_type = NC(pkg.install_type, PackageInstallType.TARGET)
 
-    build_opts = RelengBuildOptions()
-    replicate_package_attribs(build_opts, pkg)
-    build_opts.build_base_dir = P(engine.opts.build_dir)
-    build_opts.build_defs = pkg.build_defs
-    build_opts.build_dir = P(build_dir)
-    build_opts.build_env = pkg.build_env
-    build_opts.build_opts = pkg.build_opts
-    build_opts.build_output_dir = P(pkg.build_output_dir)
-    build_opts.def_dir = P(pkg.def_dir)
-    build_opts.env = script_env
-    build_opts.ext = pkg.ext_modifiers
-    build_opts.host_dir = P(engine.opts.host_dir)
-    build_opts.install_type = pkg_install_type
-    build_opts.name = pkg.name
-    build_opts.prefix = NC(pkg.prefix, engine.opts.sysroot_prefix)
-    build_opts.staging_dir = P(engine.opts.staging_dir)
-    build_opts.symbols_dir = P(engine.opts.symbols_dir)
-    build_opts.target_dir = P(engine.opts.target_dir)
-    build_opts.version = pkg.version
-    build_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
-
     # if package has a job-override value, use it over any global option
     total_jobs = clamp_jobs(pkg, engine.opts.jobs)
-    if total_jobs:
-        build_opts.jobs = total_jobs
-        build_opts.jobsconf = total_jobs
-    else:
-        build_opts.jobs = engine.opts.jobs
-        build_opts.jobsconf = engine.opts.jobsconf
+
+    build_opts = RelengBuildOptions(
+        build_base_dir=P(engine.opts.build_dir),
+        build_defs=pkg.build_defs,
+        build_dir=P(build_dir),
+        build_env=pkg.build_env,
+        build_opts=pkg.build_opts,
+        build_output_dir=P(pkg.build_output_dir),
+        def_dir=P(pkg.def_dir),
+        env=script_env,
+        ext=pkg.ext_modifiers,
+        host_dir=P(engine.opts.host_dir),
+        install_type=pkg_install_type,
+        jobs=total_jobs or engine.opts.jobs,
+        jobsconf=total_jobs or engine.opts.jobsconf,
+        name=pkg.name,
+        prefix=NC(pkg.prefix, engine.opts.sysroot_prefix),
+        staging_dir=P(engine.opts.staging_dir),
+        symbols_dir=P(engine.opts.symbols_dir),
+        target_dir=P(engine.opts.target_dir),
+        version=pkg.version,
+    )
+    replicate_package_attribs(build_opts, pkg)
+    build_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
 
     builder = None
     if pkg.type in engine.registry.package_types:

@@ -61,20 +61,6 @@ def stage(
 
     note('extracting {}...', pkg.name)
 
-    extract_opts = RelengExtractOptions()
-    replicate_package_attribs(extract_opts, pkg)
-    extract_opts.cache_dir = P(pkg.cache_dir)
-    extract_opts.cache_file = P(pkg.cache_file)
-    extract_opts.ext = pkg.ext_modifiers
-    extract_opts.name = pkg.name
-    extract_opts.revision = pkg.revision
-    extract_opts.strip_count = pkg.strip_count
-    extract_opts.version = pkg.version
-    extract_opts._extract_override = (  # type: ignore[attr-defined]
-        engine.opts.extract_override
-    )
-    extract_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
-
     if os.path.exists(pkg.build_dir):
         warn('build directory exists before extraction; removing')
 
@@ -91,7 +77,23 @@ def stage(
     out_dir = engine.opts.out_dir
     with temp_dir(out_dir) as work_dir:
         with wd(work_dir):
-            extract_opts.work_dir = P(work_dir)
+            # prepare extract options
+            extract_opts = RelengExtractOptions(
+                cache_dir=P(pkg.cache_dir),
+                cache_file=P(pkg.cache_file),
+                def_dir=P(pkg.def_dir),
+                ext=pkg.ext_modifiers,
+                name=pkg.name,
+                revision=pkg.revision,
+                strip_count=pkg.strip_count,
+                version=pkg.version,
+                work_dir=P(work_dir),
+            )
+            replicate_package_attribs(extract_opts, pkg)
+            extract_opts._extract_override = (  # type: ignore[attr-defined]
+                engine.opts.extract_override
+            )
+            extract_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
 
             extract_types = engine.registry.extract_types
             custom_extract_type = None

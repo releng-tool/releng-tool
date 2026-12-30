@@ -59,6 +59,7 @@ def stage(
     Returns:
         ``True`` if the fetching stage is completed; ``False`` otherwise
     """
+    assert pkg.site
     assert pkg.vcs_type
     name = pkg.name
     debug('process fetch stage: ' + name)
@@ -135,30 +136,32 @@ local sources option to use the default process).
 
         return False
 
-    # prepare fetch options
-    fetch_opts = RelengFetchOptions()
-    replicate_package_attribs(fetch_opts, pkg)
-    fetch_opts.cache_dir = P(pkg.cache_dir)
-    fetch_opts.ext = pkg.ext_modifiers
-    fetch_opts.fetch_opts = pkg.fetch_opts
-    fetch_opts.ignore_cache = ignore_cache
-    fetch_opts.name = name
-    fetch_opts.revision = pkg.revision
-    fetch_opts.site = pkg.site
-    fetch_opts.version = pkg.version
-    fetch_opts._mirror = False  # type: ignore[attr-defined]
-    fetch_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
-    fetch_opts._urlopen_context = (  # type: ignore[attr-defined]
-        engine.opts.urlopen_context
-    )
-
     cache_filename = os.path.basename(pkg.cache_file)
     out_dir = engine.opts.out_dir
     with temp_dir(out_dir) as work_dir, temp_dir(out_dir) as interim_cache_dir:
         with wd(work_dir):
             interim_cache_file = Path(interim_cache_dir) / cache_filename
-            fetch_opts.cache_file = P(interim_cache_file)
-            fetch_opts.work_dir = P(work_dir)
+
+            # prepare fetch options
+            fetch_opts = RelengFetchOptions(
+                cache_dir=P(pkg.cache_dir),
+                def_dir=P(pkg.def_dir),
+                ext=pkg.ext_modifiers,
+                fetch_opts=pkg.fetch_opts,
+                ignore_cache=ignore_cache,
+                name=name,
+                revision=pkg.revision,
+                site=pkg.site,
+                version=pkg.version,
+                cache_file=P(interim_cache_file),
+                work_dir=P(work_dir),
+            )
+            replicate_package_attribs(fetch_opts, pkg)
+            fetch_opts._mirror = False  # type: ignore[attr-defined]
+            fetch_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
+            fetch_opts._urlopen_context = (  # type: ignore[attr-defined]
+                engine.opts.urlopen_context
+            )
 
             # check if file caching should be ignored
             #

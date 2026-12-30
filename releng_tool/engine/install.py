@@ -106,28 +106,29 @@ def stage(
             P(engine.opts.target_dir),
         ]
 
-    install_opts = RelengInstallOptions()
+    install_opts = RelengInstallOptions(
+        build_base_dir=P(engine.opts.build_dir),
+        build_dir=P(build_dir),
+        build_output_dir=P(pkg.build_output_dir),
+        cache_file=P(pkg.cache_file),
+        def_dir=P(pkg.def_dir),
+        dest_dirs=dest_dirs,
+        env=script_env,
+        ext=pkg.ext_modifiers,
+        host_dir=P(engine.opts.host_dir),
+        images_dir=P(engine.opts.images_dir),
+        install_defs=pkg.install_defs,
+        install_env=pkg.install_env,
+        install_opts=pkg.install_opts,
+        install_type=pkg_install_type,
+        name=pkg.name,
+        prefix=NC(pkg.prefix, engine.opts.sysroot_prefix),
+        staging_dir=P(engine.opts.staging_dir),
+        symbols_dir=P(engine.opts.symbols_dir),
+        target_dir=P(engine.opts.target_dir),
+        version=pkg.version,
+    )
     replicate_package_attribs(install_opts, pkg)
-    install_opts.build_base_dir = P(engine.opts.build_dir)
-    install_opts.build_dir = P(build_dir)
-    install_opts.build_output_dir = P(pkg.build_output_dir)
-    install_opts.cache_file = P(pkg.cache_file)
-    install_opts.def_dir = P(pkg.def_dir)
-    install_opts.dest_dirs = dest_dirs
-    install_opts.env = script_env
-    install_opts.ext = pkg.ext_modifiers
-    install_opts.host_dir = P(engine.opts.host_dir)
-    install_opts.images_dir = P(engine.opts.images_dir)
-    install_opts.install_defs = pkg.install_defs
-    install_opts.install_env = pkg.install_env
-    install_opts.install_opts = pkg.install_opts
-    install_opts.install_type = pkg_install_type
-    install_opts.name = pkg.name
-    install_opts.prefix = NC(pkg.prefix, engine.opts.sysroot_prefix)
-    install_opts.staging_dir = P(engine.opts.staging_dir)
-    install_opts.symbols_dir = P(engine.opts.symbols_dir)
-    install_opts.target_dir = P(engine.opts.target_dir)
-    install_opts.version = pkg.version
     install_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
 
     installer = None

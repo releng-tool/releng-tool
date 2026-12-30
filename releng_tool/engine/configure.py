@@ -65,35 +65,32 @@ def stage(
 
     pkg_install_type = NC(pkg.install_type, PackageInstallType.TARGET)
 
-    configure_opts = RelengConfigureOptions()
-    replicate_package_attribs(configure_opts, pkg)
-    configure_opts.build_base_dir = P(engine.opts.build_dir)
-    configure_opts.build_dir = P(build_dir)
-    configure_opts.build_output_dir = P(pkg.build_output_dir)
-    configure_opts.conf_defs = pkg.conf_defs
-    configure_opts.conf_env = pkg.conf_env
-    configure_opts.conf_opts = pkg.conf_opts
-    configure_opts.def_dir = P(pkg.def_dir)
-    configure_opts.env = script_env
-    configure_opts.ext = pkg.ext_modifiers
-    configure_opts.host_dir = P(engine.opts.host_dir)
-    configure_opts.install_type = pkg_install_type
-    configure_opts.name = pkg.name
-    configure_opts.prefix = NC(pkg.prefix, engine.opts.sysroot_prefix)
-    configure_opts.staging_dir = P(engine.opts.staging_dir)
-    configure_opts.symbols_dir = P(engine.opts.symbols_dir)
-    configure_opts.target_dir = P(engine.opts.target_dir)
-    configure_opts.version = pkg.version
-    configure_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
-
     # if package has a job-override value, use it over any global option
     total_jobs = clamp_jobs(pkg, engine.opts.jobs)
-    if total_jobs:
-        configure_opts.jobs = total_jobs
-        configure_opts.jobsconf = total_jobs
-    else:
-        configure_opts.jobs = engine.opts.jobs
-        configure_opts.jobsconf = engine.opts.jobsconf
+
+    configure_opts = RelengConfigureOptions(
+        build_base_dir=P(engine.opts.build_dir),
+        build_dir=P(build_dir),
+        build_output_dir=P(pkg.build_output_dir),
+        conf_defs=pkg.conf_defs,
+        conf_env=pkg.conf_env,
+        conf_opts=pkg.conf_opts,
+        def_dir=P(pkg.def_dir),
+        env=script_env,
+        ext=pkg.ext_modifiers,
+        host_dir=P(engine.opts.host_dir),
+        install_type=pkg_install_type,
+        jobs=total_jobs or engine.opts.jobs,
+        jobsconf=total_jobs or engine.opts.jobsconf,
+        name=pkg.name,
+        prefix=NC(pkg.prefix, engine.opts.sysroot_prefix),
+        staging_dir=P(engine.opts.staging_dir),
+        symbols_dir=P(engine.opts.symbols_dir),
+        target_dir=P(engine.opts.target_dir),
+        version=pkg.version,
+    )
+    replicate_package_attribs(configure_opts, pkg)
+    configure_opts._quirks = engine.opts.quirks  # type: ignore[attr-defined]
 
     configurer = None
     if pkg.type in engine.registry.package_types:

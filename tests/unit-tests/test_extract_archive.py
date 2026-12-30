@@ -20,11 +20,20 @@ class TestExtractArchive(RelengToolTestCase):
         cls.sample_files = cls.assets_dir / 'sample-files'
 
     def run(self, result=None):
-        self.opts = RelengExtractOptions()
-        self.opts.strip_count = 0
-
         with prepare_workdir() as work_dir:
-            self.opts.work_dir = Path(work_dir)
+            work_dir = Path(work_dir)
+
+            self.opts = RelengExtractOptions(
+                cache_dir=work_dir / 'mock-cache-dir',
+                cache_file=work_dir / 'mock-cache-file',
+                def_dir=work_dir / 'mock-def-dir',
+                ext={},
+                name='unit-test',
+                revision=None,
+                strip_count=0,
+                version='',
+                work_dir=work_dir,
+            )
 
             super().run(result)
 

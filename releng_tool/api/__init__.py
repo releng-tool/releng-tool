@@ -5,6 +5,13 @@
 # attempt to prevent the changing of the following classes, methods, etc. to
 # prevent compatibility issues as both this tool and extensions (if any) evolve.
 
+from collections.abc import Mapping
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+
 class RelengRegistryInterface:
     """
     interface of the registry passed into an extension's setup stage
@@ -17,7 +24,11 @@ class RelengRegistryInterface:
     context.
     """
 
-    def add_extract_type(self, name, handler):
+    def add_extract_type(
+        self,
+        name: str,
+        handler: object,
+    ) -> None:
         """
         register extraction support with a given name for this extension
 
@@ -55,7 +66,11 @@ class RelengRegistryInterface:
                 ``handler`` values are not supported by the releng-tool process
         """
 
-    def add_fetch_type(self, name, handler):
+    def add_fetch_type(
+        self,
+        name: str,
+        handler: object,
+    ) -> None:
         """
         register fetch support with a given name for this extension
 
@@ -91,7 +106,11 @@ class RelengRegistryInterface:
                 ``handler`` values are not supported by the releng-tool process
         """
 
-    def add_package_type(self, name, handler):
+    def add_package_type(
+        self,
+        name: str,
+        handler: object,
+    ) -> None:
         """
         register package support with a given name for this extension
 
@@ -128,7 +147,12 @@ class RelengRegistryInterface:
                 ``handler`` values are not supported by the releng-tool process
         """
 
-    def connect(self, name, handler, priority=100):
+    def connect(
+        self,
+        name: str,
+        handler: object,
+        priority: int = 100,
+    ) -> int:
         """
         register a handler for a specific releng-tool event
 
@@ -177,8 +201,12 @@ class RelengRegistryInterface:
                 ``handler`` or ``priority`` values are not supported by
                 the releng-tool process
         """
+        return -1
 
-    def disconnect(self, listener_id):
+    def disconnect(
+        self,
+        listener_id: int,
+    ) -> None:
         """
         unregister an event handler previously configured in releng-tool
 
@@ -190,7 +218,10 @@ class RelengRegistryInterface:
             listener_id: the listener identifier to unregister
         """
 
-    def require_version(self, version):
+    def require_version(
+        self,
+        version: str,
+    ) -> None:
         """
         perform a required-version check
 
@@ -215,6 +246,7 @@ class RelengRegistryInterface:
 # ##############################################################################
 
 
+@dataclass
 class RelengPackageOptions:
     """
     releng package-type options
@@ -230,14 +262,13 @@ class RelengPackageOptions:
         name: the name of the package being processed
         version: the version of the package
     """
-    def __init__(self):
-        self.def_dir = None
-        self.env = None
-        self.ext = {}
-        self.name = None
-        self.version = None
+    def_dir: Path
+    ext: Mapping[str, Any]
+    name: str
+    version: str
 
 
+@dataclass
 class RelengAssembledOptions(RelengPackageOptions):
     """
     releng assembled options
@@ -255,18 +286,18 @@ class RelengAssembledOptions(RelengPackageOptions):
         symbols_dir: directory container for symbols content
         target_dir: directory container for target content
     """
-    def __init__(self):
-        super().__init__()
-        self.build_base_dir = None
-        self.build_dir = None
-        self.build_output_dir = None
-        self.host_dir = None
-        self.prefix = None
-        self.staging_dir = None
-        self.symbols_dir = None
-        self.target_dir = None
+    build_base_dir: Path
+    build_dir: Path
+    build_output_dir: Path
+    env: Mapping[str, str]
+    host_dir: Path
+    prefix: str
+    staging_dir: Path
+    symbols_dir: Path
+    target_dir: Path
 
 
+@dataclass
 class RelengConfigureOptions(RelengAssembledOptions):
     """
     releng configure-type options
@@ -283,16 +314,15 @@ class RelengConfigureOptions(RelengAssembledOptions):
         jobs: number of calculated jobs to allow at a given time
         jobsconf: number of jobs to allow at a given time (0: auto)
     """
-    def __init__(self):
-        super().__init__()
-        self.conf_defs = None
-        self.conf_env = None
-        self.conf_opts = None
-        self.install_type = None
-        self.jobs = 1
-        self.jobsconf = 0
+    conf_defs: Mapping[str, str]
+    conf_env: Mapping[str, str]
+    conf_opts: Mapping[str, str]
+    install_type: str
+    jobs: int
+    jobsconf: int
 
 
+@dataclass
 class RelengBuildOptions(RelengAssembledOptions):
     """
     releng build-type options
@@ -309,17 +339,16 @@ class RelengBuildOptions(RelengAssembledOptions):
         jobs: number of calculated jobs to allow at a given time
         jobsconf: number of jobs to allow at a given time (0: auto)
     """
-    def __init__(self):
-        super().__init__()
-        self.build_base_dir = None
-        self.build_defs = None
-        self.build_env = None
-        self.build_opts = None
-        self.install_type = None
-        self.jobs = 1
-        self.jobsconf = 0
+    build_base_dir: Path
+    build_defs: Mapping[str, str]
+    build_env: Mapping[str, str]
+    build_opts: Mapping[str, str]
+    install_type: str
+    jobs: int
+    jobsconf: int
 
 
+@dataclass
 class RelengExtractOptions(RelengPackageOptions):
     """
     releng extract-type options
@@ -334,15 +363,14 @@ class RelengExtractOptions(RelengPackageOptions):
         strip_count: strip-count for package extraction (if applicable)
         work_dir: working directory to stage extracted content
     """
-    def __init__(self):
-        super().__init__()
-        self.cache_dir = None
-        self.cache_file = None
-        self.revision = None
-        self.strip_count = 1
-        self.work_dir = None
+    cache_dir: Path
+    cache_file: Path
+    revision: str
+    strip_count: int
+    work_dir: Path
 
 
+@dataclass
 class RelengFetchOptions(RelengPackageOptions):
     """
     releng fetch-type options
@@ -359,17 +387,16 @@ class RelengFetchOptions(RelengPackageOptions):
         site: the site (uri) to acquire a package's resources
         work_dir: working directory to stage fetched content
     """
-    def __init__(self):
-        super().__init__()
-        self.cache_dir = None
-        self.cache_file = None
-        self.fetch_opts = None
-        self.ignore_cache = None
-        self.revision = None
-        self.site = None
-        self.work_dir = None
+    cache_dir: Path
+    cache_file: Path
+    fetch_opts: Mapping[str, str]
+    ignore_cache: bool | None
+    revision: str
+    site: str
+    work_dir: Path
 
 
+@dataclass
 class RelengInstallOptions(RelengAssembledOptions):
     """
     releng install-type options
@@ -387,15 +414,13 @@ class RelengInstallOptions(RelengAssembledOptions):
         install_opts: command line options to apply
         install_type: installation type
     """
-    def __init__(self):
-        super().__init__()
-        self.cache_file = None
-        self.dest_dirs = None
-        self.images_dir = None
-        self.install_defs = None
-        self.install_env = None
-        self.install_opts = None
-        self.install_type = None
+    cache_file: Path
+    dest_dirs: Sequence[Path]
+    images_dir: Path
+    install_defs: Mapping[str, str]
+    install_env: Mapping[str, str]
+    install_opts: Mapping[str, str]
+    install_type: str
 
 
 # ##############################################################################
@@ -461,7 +486,11 @@ class RelengFetchExtensionInterface(RelengExtensionInterface):
     package definitions (for example "<PKG>_VCS_TYPE='ext-myawesomefetchtype'").
     """
 
-    def fetch(self, name, opts):
+    def fetch(
+        self,
+        name: str,
+        opts: RelengFetchOptions,
+    ) -> Path | None:
         """
         handle a custom fetch operation
 
@@ -489,9 +518,9 @@ class RelengFetchExtensionInterface(RelengExtensionInterface):
             opts: the fetch options (see ``RelengFetchOptions``)
 
         Returns:
-            ``True`` on successful fetch; otherwise ``False``
+            the cache file/directory prepared or ``None`` if no fetch occurred
         """
-        return False
+        return None
 
 
 class RelengPackageExtensionInterface(RelengExtensionInterface):
@@ -504,7 +533,11 @@ class RelengPackageExtensionInterface(RelengExtensionInterface):
     have custom steps to perform for configuring, building and installation.
     """
 
-    def build(self, name, opts):
+    def build(
+        self,
+        name: str,
+        opts: RelengBuildOptions,
+    ) -> bool:
         """
         handle a custom build operation
 
@@ -533,7 +566,11 @@ class RelengPackageExtensionInterface(RelengExtensionInterface):
         """
         return False
 
-    def configure(self, name, opts):
+    def configure(
+        self,
+        name: str,
+        opts: RelengConfigureOptions,
+    ) -> bool:
         """
         handle a custom configure operation
 
@@ -563,7 +600,11 @@ class RelengPackageExtensionInterface(RelengExtensionInterface):
         """
         return False
 
-    def install(self, name, opts):
+    def install(
+        self,
+        name: str,
+        opts: RelengInstallOptions,
+    ) -> bool:
         """
         handle a custom install operation
 
