@@ -788,6 +788,7 @@ explicit url vcs-type with files is deprecated: {}
         # find possible extension for a cache file
         #
         # non-dvcs's will be always gzip-tar'ed.
+        cache_ext = None
         if pkg_vcs_type in (
                 VcsType.BRZ,
                 VcsType.CVS,
@@ -799,12 +800,11 @@ explicit url vcs-type with files is deprecated: {}
             cache_ext = 'tgz'
         # dvcs's will not have an extension type
         elif is_pkg_dvcs:
-            cache_ext = None
+            pass
         # non-vcs type does not have an extension
         elif pkg_vcs_type in (VcsType.LOCAL, VcsType.NONE):
-            cache_ext = None
-        else:
-            cache_ext = None
+            pass
+        elif pkg_site is not None:
             url_parts = urlparse(pkg_site)
 
             if opts.cache_ext_transform:
