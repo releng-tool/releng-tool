@@ -3,11 +3,14 @@
 
 from pathlib import Path
 from releng_tool.tool.gpg import GPG
-from releng_tool.util.io_temp_dir import temp_dir
+from releng_tool.util.io_remove import path_remove
 from tests.support import fetch_unittest_assets_dir
 from tests.support.site_tool_test import TestSiteToolBase
 import os
+import subprocess
 import sys
+import tempfile
+import warnings
 
 
 class TestToolGpg(TestSiteToolBase):
@@ -60,16 +63,43 @@ class TestToolGpg(TestSiteToolBase):
         # generation and signature generation from the unit test, and the GPG
         # verification request (inside the releng-tool engine) will share the
         # same home directory.
-        if sys.platform == 'win32':
-            with temp_dir(self.engine.opts.out_dir, wd=True) as gpg_tmp:
-                os.environ['GNUPGHOME'] = '..'
-                self._test_tool_gpg_valid()
-        else:
-            # NOTE: osx will fail to implicitly start gpg-agent if the
-            # temporary directory is too long
-            with temp_dir(wd=True) as gpg_tmp:
-                os.environ['GNUPGHOME'] = gpg_tmp
-                self._test_tool_gpg_valid()
+        #
+        # Long path names will have complications as well. We never want to
+        # exceed 104 characters [1] on BSD-platforms (other platforms appear
+        # to have larger limits).
+        #
+        # [1]: https://man.openbsd.org/unix.4
+        tmp_dir = tempfile.mkdtemp()
+        gpg_tmp = tmp_dir.replace(os.sep, '/')
+        try:
+            if sys.platform == 'win32':
+                default_home = subprocess.check_output(
+                    ['gpgconf', '--list-dirs', 'homedir'],  # noqa: S607
+                ).strip()
+                if default_home.startswith(b'/'):
+                    drive, tail = os.path.splitdrive(gpg_tmp)
+                    gpg_tmp = f'/{drive[0].lower()}{tail}'
+
+            # https://man.openbsd.org/unix.4
+            MAX_UNIX_SOCKET_LEN = 104
+            if len(gpg_tmp) > MAX_UNIX_SOCKET_LEN:
+                warnings.warn(
+                    f'GNUPGHOME exceeds 104 chars ({len(gpg_tmp)}): {gpg_tmp}',
+                    stacklevel=2,
+                )
+
+            os.environ['GNUPGHOME'] = gpg_tmp
+            self._test_tool_gpg_valid()
+        finally:
+            # stop any active gpg-agent before cleanup
+            subprocess.run(
+                ['gpgconf', '--kill', 'gpg-agent'],  # noqa: S607
+                check=False,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+
+            path_remove(tmp_dir)
 
     def _test_tool_gpg_valid(self):
         rv, out = GPG.execute_rv(
