@@ -42,11 +42,11 @@ def meson_prepare_environment(
     include_locs = []
     library_locs = []
     for base_loc in base_locs:
-        prefixed_base = base_loc + opts.prefix
-        include_locs.append(os.path.join(prefixed_base, 'include'))
-        library_locs.append(os.path.join(prefixed_base, DEFAULT_LIB_DIR))
+        prefixed_base = base_loc / opts.prefix.lstrip('/')
+        include_locs.append(prefixed_base / 'include')
+        library_locs.append(prefixed_base / DEFAULT_LIB_DIR)
 
-    env['CPATH'] = os.pathsep.join(include_locs)
-    env['LIBRARY_PATH'] = os.pathsep.join(library_locs)
+    env['CPATH'] = os.pathsep.join(map(str, include_locs))
+    env['LIBRARY_PATH'] = os.pathsep.join(map(str, library_locs))
 
     return env

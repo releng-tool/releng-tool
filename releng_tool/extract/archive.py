@@ -52,8 +52,7 @@ def extract(
     strip_count = opts.strip_count
     work_dir = opts.work_dir
 
-    cache_basename = os.path.basename(cache_file)
-    __, cache_ext = interpret_stem_extension(cache_basename)
+    __, cache_ext = interpret_stem_extension(cache_file.name)
 
     is_extractable = False
     if cache_ext:
@@ -92,7 +91,7 @@ def extract(
             if TAR.exists() and (TAR.force_local or not needs_force_local):
                 tar_args = [
                     '--extract',
-                    '--file=' + cache_file,
+                    f'--file={cache_file}',
                     f'--strip-components={strip_count}',
                     '--verbose',
                 ]
@@ -115,13 +114,11 @@ def extract(
                         for member in members:
                             # do not process a tar that has a member which
                             # extracts outside of the work directory
-                            target_path = os.path.join(work_dir, member.name)
-                            target_path = os.path.abspath(target_path)
-                            common_path = os.path.commonpath(
-                                [work_dir, target_path])
-                            if common_path != work_dir:
-                                raise RelengToolOutsidePathError(
-                                    'path traversal detected')
+                            resolved_wd = work_dir.resolve()
+                            target_path = (resolved_wd / member.name).resolve()
+                            if not target_path.is_relative_to(resolved_wd):
+                                msg = 'path traversal detected'
+                                raise RelengToolOutsidePathError(msg)
 
                             # strip members from package defined count
                             if strip_count > 0:
@@ -140,9 +137,9 @@ def extract(
                             members=tar_extract(tar, strip_count))
                 except Exception as e:
                     err('unable to extract tar file\n'
-                        '    {}\n'
-                        ' (file: {})\n'
-                        ' (target: {})', e, cache_file, work_dir)
+                       f'    {e}\n'
+                       f' (file: {cache_file.as_posix()})\n'
+                       f' (target: {work_dir.as_posix()})')
                     return False
 
         # extract a zip-extension cache file using python's internal
@@ -182,20 +179,20 @@ def extract(
 
             except Exception as e:
                 err('unable to extract zip file\n'
-                    '    {}\n'
-                    ' (file: {})\n'
-                    ' (target: {})', e, cache_file, work_dir)
+                   f'    {e}\n'
+                   f' (file: {cache_file.as_posix()})\n'
+                   f' (target: {work_dir.as_posix()})')
                 return False
 
     if not is_extractable:
-        debug('file not considered extractable: ' + cache_file)
+        debug(f'file not considered extractable: {cache_file.as_posix()}')
         try:
             shutil.copy2(cache_file, work_dir)
         except OSError as e:
             err('unable to copy over cache file\n'
-                '    {}\n'
-                ' (file: {})\n'
-                ' (target: {})', e, cache_file, work_dir)
+               f'    {e}\n'
+               f' (file: {cache_file.as_posix()})\n'
+               f' (target: {work_dir.as_posix()})')
             return False
 
     return True

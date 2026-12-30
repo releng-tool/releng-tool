@@ -44,8 +44,7 @@ def install(
     # argument building
     meson_args = [
         'install',
-        '-C',
-        opts.build_output_dir,
+        '-C', opts.build_output_dir,
         # do not perform a rebuild for this install invoke
         '--no-rebuild',
     ]

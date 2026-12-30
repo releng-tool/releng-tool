@@ -76,7 +76,7 @@ def configure(
     prefix_locs = []
     sysroot_locs = []
     for base_loc in base_locs:
-        prefixed_base = Path(base_loc + prefix)
+        prefixed_base = base_loc / prefix.lstrip('/')
         sysroot_locs.append(prefixed_base.as_posix())
         cmake_modules = prefixed_base / 'share' / 'cmake' / 'Modules'
         include_locs.append((prefixed_base / 'include').as_posix())

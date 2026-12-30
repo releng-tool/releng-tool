@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
-from pathlib import Path
 from releng_tool.api import RelengConfigureOptions
 from releng_tool.defs import PackageInstallType
 from releng_tool.tool.waf import WAF
@@ -58,7 +57,7 @@ def configure(
     include_locs = []
     library_locs = []
     for base_loc in base_locs:
-        prefixed_base = Path(base_loc + prefix)
+        prefixed_base = base_loc / prefix.lstrip('/')
         include_locs.append((prefixed_base / 'include').as_posix())
         library_locs.append((prefixed_base / DEFAULT_LIB_DIR).as_posix())
 

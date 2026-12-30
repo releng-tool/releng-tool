@@ -50,8 +50,7 @@ def build(
     meson_args = [
         'compile',
         # tell meson to invoke build process in the output directory
-        '-C',
-        opts.build_output_dir,
+        '-C', opts.build_output_dir,
     ]
     meson_args.extend(prepare_definitions(meson_defs, '-D'))
     meson_args.extend(prepare_arguments(meson_opts))

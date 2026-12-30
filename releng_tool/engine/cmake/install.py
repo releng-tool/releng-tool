@@ -48,8 +48,7 @@ def install(
 
     # argument building
     cmake_args = [
-        '--build',
-        opts.build_output_dir,
+        '--build', opts.build_output_dir,
     ]
     cmake_args.extend(prepare_definitions(cmake_defs, '-D'))
     cmake_args.extend(prepare_arguments(cmake_opts))

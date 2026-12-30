@@ -127,7 +127,7 @@ def fetch_default(
     name = opts.name
     revision = opts.revision
 
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
 
     # check if we have the target revision cached; if so, package is ready
     if cache_dir.is_dir() and not opts.ignore_cache:
@@ -529,7 +529,7 @@ def _sync_git_configuration(
 
     cache_dir = opts.cache_dir
     git_config = opts._git_config  # type: ignore[attr-defined]
-    git_dir = '--git-dir=' + cache_dir
+    git_dir = f'--git-dir={cache_dir}'
     site = opts.site
 
     if not _sync_git_origin(cache_dir, site):
@@ -807,7 +807,7 @@ def _validate_cache(
 
 
 def _verify_revision(
-    git_dir: Path,
+    git_dir: str,
     revision: str,
     *,
     quiet: bool = False,

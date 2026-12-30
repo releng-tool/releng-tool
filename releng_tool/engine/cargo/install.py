@@ -8,7 +8,6 @@ from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
-import os
 
 
 def install(
@@ -62,11 +61,9 @@ def install(
         # never perform online interaction in install stage
         '--offline',
         # reference the package's output folder where the build was performed
-        '--target-dir',
-        os.path.join(opts.build_base_dir, CARGO_COMMON_TARGET),
+        '--target-dir', opts.build_base_dir / CARGO_COMMON_TARGET,
         # configure a path at the base of the root (see also `--root` below)
-        '--path',
-        '.',
+        '--path', '.',
     ]
     cargo_args.extend(cargo_depargs)
 
@@ -90,11 +87,10 @@ def install(
     else:
         # install to each destination
         for dest_dir in opts.dest_dirs:
-            prefixed_dest_dir = dest_dir + opts.prefix
+            prefixed_dest_dir = dest_dir / opts.prefix.lstrip('/')
             cargo_args_tmp = [
                 *cargo_args,
-                '--root',
-                prefixed_dest_dir,
+                '--root', prefixed_dest_dir,
             ]
             if not CARGO.execute(cargo_args_tmp, env=env):
                 err('failed to install cargo project: {}', opts.name)

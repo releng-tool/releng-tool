@@ -59,7 +59,7 @@ def install(
 
     # install to each destination
     for dest_dir in opts.dest_dirs:
-        prefixed_dest_dir = dest_dir + opts.prefix
+        prefixed_dest_dir = dest_dir / opts.prefix.lstrip('/')
         xmake_args_tmp = list(xmake_args)
         xmake_args_tmp.append(f'--installdir={prefixed_dest_dir}')
         if not XMAKE.execute(xmake_args_tmp, env=xmake_env):

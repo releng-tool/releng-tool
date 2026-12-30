@@ -9,7 +9,6 @@ from releng_tool.util.io import prepare_arguments
 from releng_tool.util.io import prepare_definitions
 from releng_tool.util.log import err
 from releng_tool.util.string import expand
-import os
 
 
 def build(
@@ -60,8 +59,7 @@ def build(
         # never perform online interaction in build stage
         '--offline',
         # configure target directory to this package's output folder
-        '--target-dir',
-        os.path.join(opts.build_base_dir, CARGO_COMMON_TARGET),
+        '--target-dir', opts.build_base_dir / CARGO_COMMON_TARGET,
     ]
     cargo_args.extend(cargo_depargs)
 

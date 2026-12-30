@@ -10,7 +10,6 @@ from releng_tool.util.log import warn
 from urllib.error import HTTPError
 from urllib.request import urlopen
 import math
-import os
 import random
 import time
 
@@ -86,7 +85,7 @@ def _fetch_attempt(
     site = opts.site
     urlopen_context = opts._urlopen_context  # type: ignore[attr-defined]
 
-    filename = os.path.basename(cache_file)
+    filename = cache_file.name
 
     read = 0
     log('requesting: ' + site)
@@ -101,7 +100,7 @@ def _fetch_attempt(
                 except ValueError:
                     pass
 
-            with open(cache_file, 'wb') as f:
+            with cache_file.open('wb') as f:
                 while True:
                     buf = rsp.read(REQUEST_READ_BLOCKSIZE)
                     if not buf:

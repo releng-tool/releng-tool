@@ -46,8 +46,7 @@ def build(
     # argument building
     cmake_args = [
         # tell cmake to invoke build process in the output directory
-        '--build',
-        opts.build_output_dir,
+        '--build', opts.build_output_dir,
     ]
     cmake_args.extend(prepare_definitions(cmake_defs, '-D'))
     cmake_args.extend(prepare_arguments(cmake_opts))

@@ -55,17 +55,17 @@ def configure(
     pkgconfig_locs = []
     prefix_locs = []
     for base_loc in base_locs:
-        prefixed_base = base_loc + prefix
-        pkgconfig_locs.append(
-            os.path.join(prefixed_base, DEFAULT_LIB_DIR, 'pkgconfig'))
-        prefix_locs.append(prefixed_base)
+        prefixed_base = base_loc / prefix.lstrip('/')
+        pkgcfg_dir = prefixed_base / DEFAULT_LIB_DIR / 'pkgconfig'
+        pkgconfig_locs.append(pkgcfg_dir.as_posix())
+        prefix_locs.append(prefixed_base.as_posix())
 
     # definitions
     meson_defs = {
         'libdir': DEFAULT_LIB_DIR,
         # common paths for releng-tool sysroots
-        'cmake_prefix_path': os.pathsep.join(prefix_locs),
-        'pkg_config_path': os.pathsep.join(pkgconfig_locs),
+        'cmake_prefix_path': os.pathsep.join(map(str, prefix_locs)),
+        'pkg_config_path': os.pathsep.join(map(str, pkgconfig_locs)),
         # do not permit downloads of dependencies by default; in theory,
         # projects could have a package definition for each dependency needed
         # for a package

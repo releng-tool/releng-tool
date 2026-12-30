@@ -57,6 +57,9 @@ def fetch(
 
     # sanity check provided arguments
     for fetch_arg in fetch_args:
+        if not isinstance(fetch_arg, str):
+            continue
+
         if '--remove-source-files' in fetch_arg:
             err('option `--remove-source-files` not permitted')
             return None
