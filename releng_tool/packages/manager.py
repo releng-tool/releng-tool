@@ -1097,9 +1097,9 @@ explicit url vcs-type with files is deprecated: {}
         # prefix
         pkg_prefix = self._fetch(Rpk.PREFIX)
         if pkg_prefix:
-            target_dir = Path(opts.target_dir).resolve(strict=False)
+            target_dir = Path(opts.target_dir).resolve()
             suffix = pkg_prefix.lstrip('/')
-            target_pdir = (target_dir / suffix).resolve(strict=False)
+            target_pdir = (target_dir / suffix).resolve()
             if not target_pdir.is_relative_to(target_dir):
                 raise RelengToolPathPackageTraversal({
                     'pkg_name': name,
