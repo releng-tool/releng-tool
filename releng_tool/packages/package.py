@@ -185,10 +185,10 @@ class RelengPackage:
     revision_forced: bool
     scons_noinstall: bool
     site: str | None
-    strip_count: int | None
+    strip_count: int
     type: PackageType
     vcs_type: VcsType
-    version: str | None
+    version: str
     vsdevcmd: bool | str | None
     vsdevcmd_products: str | None
     waf_noinstall: bool

@@ -400,7 +400,7 @@ class RelengPackageManager:
         # with this value based on various scenarios.
 
         # version
-        pkg_version = self._fetch(Rpk.VERSION, default='')
+        pkg_version = self._fetch(Rpk.VERSION) or ''
 
         pkg_version_key = pkg_key(name, Rpk.VERSION)
         expand_extra[pkg_version_key] = pkg_version
@@ -613,8 +613,9 @@ explicit url vcs-type with files is deprecated: {}
             })
 
         # archive extraction strip count
-        pkg_strip_count = self._fetch(Rpk.STRIP_COUNT,
-            default=DEFAULT_STRIP_COUNT)
+        pkg_strip_count = self._fetch(Rpk.STRIP_COUNT)
+        if pkg_strip_count is None:
+            pkg_strip_count = DEFAULT_STRIP_COUNT
 
         # build subdirectory
         pkg_build_subdir = self._fetch(Rpk.BUILD_SUBDIR)
@@ -1470,11 +1471,10 @@ explicit url vcs-type with files is deprecated: {}
     def _fetch(
         self,
         key: Rpk,
-        default: T | None = None,
         *,
         allow_expand: bool = False,
         expand_extra: Mapping[str, str] | None = None,
-    ) -> T | None:
+    ) -> Any:  # noqa: ANN401
         """
         fetch a configuration value from a provided key
 
@@ -1487,7 +1487,6 @@ explicit url vcs-type with files is deprecated: {}
 
         Args:
             key: the key
-            default: default value to use if the key does not exist
             allow_expand: whether or not to expand the value
             expand_extra: extra expand defines to use
 
@@ -1499,7 +1498,7 @@ explicit url vcs-type with files is deprecated: {}
         """
 
         type_ = self._key_types[key]
-        value = default
+        value = None
 
         pkg_name = self._active_package
         pkg_key_ = pkg_key(pkg_name, key)
