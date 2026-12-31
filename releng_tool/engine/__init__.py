@@ -17,7 +17,6 @@ from releng_tool.defs import Rpk
 from releng_tool.defs import UNSET_VALUES
 from releng_tool.defs import VcsType
 from releng_tool.engine.cargo import cargo_package_clean
-from releng_tool.engine.cargo import cargo_register_pkg_paths
 from releng_tool.engine.fetch import stage as fetch_stage
 from releng_tool.engine.init import initialize_sample
 from releng_tool.engine.license import LicenseManager
@@ -665,8 +664,6 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                 pipeline = RelengPackagePipeline(self, opts, script_env)
 
                 if not requested_preconfig:
-                    cargo_pkgs = []
-
                     for pkg in pkgs:
                         should_prepatch = False
 
@@ -689,12 +686,6 @@ unknown/unsupported option has been provided ("{key}").{extra}''')
                         prv = pipeline.process(pkg, GlobalAction.PATCH)
                         if prv == PipelineResult.ERROR:
                             return False
-
-                        if pkg.type == PackageType.CARGO:
-                            cargo_pkgs.append(pkg)
-
-                    # cargo patch any packages for local dependencies
-                    cargo_register_pkg_paths(cargo_pkgs)
 
                 # main package processing stage
                 for pkg in pkgs:

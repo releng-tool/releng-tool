@@ -14,6 +14,7 @@ from releng_tool.defs import PackageType
 from releng_tool.defs import PythonSetupType
 from releng_tool.defs import Rpk
 from releng_tool.defs import VcsType
+from releng_tool.engine.cargo import cargo_register_pkg_deps
 from releng_tool.fetch.git import GitObjectFormat
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages import PkgKeyType
@@ -299,6 +300,7 @@ class RelengPackageManager:
                 assert pkgs[dep]
                 pkg.deps.append(pkgs[dep])
 
+        # sort the loaded packages
         debug('sorting packages...')
         def fetch_deps(
             pkg: RelengPackage,
@@ -321,6 +323,10 @@ class RelengPackageManager:
         for pkg in sorted_pkgs:
             debug(' {}', pkg.name)
 
+        # for any cargo packages, compile any config-patch arguments
+        cargo_register_pkg_deps(sorted_pkgs)
+
+        # return final set of packages to be processed
         return sorted_pkgs
 
     def load_package(

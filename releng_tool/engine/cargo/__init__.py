@@ -3,18 +3,17 @@
 
 from collections.abc import Sequence
 from pathlib import Path
+from releng_tool.defs import PackageType
 from releng_tool.defs import VcsType
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages.package import RelengPackage
 from releng_tool.tool.cargo import CARGO
 from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_wd import wd
-from releng_tool.util.log import debug
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 import os
 import posixpath
-import tomllib
 
 
 # folder name (under build) where all cargo packages will target
@@ -86,7 +85,7 @@ def cargo_package_clean(
             warn('failed to clean cargo contents: {}', pkg.name)
 
 
-def cargo_register_pkg_paths(
+def cargo_register_pkg_deps(
     pkgs: Sequence[RelengPackage],
 ) -> None:
     """
@@ -98,64 +97,61 @@ def cargo_register_pkg_paths(
     Cargo library definitions and have them build as normal, however, we
     need a means to inform Cargo where to find these Cargo library
     definitions, instead of looking online. This can be achieved by
-    generating patch configurations for these packages. This call will scan
+    generating patch configurations for these packages. This call will check
     for dependencies of a Cargo package and check if the dependency is
     managed by the releng-tool project. If so, patch arguments will be
     generated and used when processing the Cargo package.
 
     Args:
-        pkgs: cargo-specific packages to scan/populate patch arguments
+        pkgs: packages to check for cargo types to populate patch arguments
     """
 
     # compile a list of potential path overrides to forward
-    cargo_pkgs: list[RelengPackage] = []
-    cargo_patches: dict[str, str] = {}
+    cargo_patch_args: dict[str, str] = {}
+    cargo_pkg_deps: dict[RelengPackage, set[str]] = {}
+
+    def resolve_deps(
+        pkg: RelengPackage,
+    ) -> set[str]:
+        if pkg in cargo_pkg_deps:
+            return cargo_pkg_deps[pkg]
+
+        cargo_pkg_deps[pkg] = set()
+
+        for dep in pkg.deps:
+            # ignore non-cargo packages
+            if dep.type != PackageType.CARGO:
+                continue
+
+            cargo_pkg_deps[pkg].add(dep.name)
+            cargo_pkg_deps[pkg].update(resolve_deps(dep))
+
+        return cargo_pkg_deps[pkg]
 
     for pkg in pkgs:
-        cmf = Path(pkg.build_tree) / CARGO_MANIFEST
-        if not cmf.exists():
-            debug('could not find cargo manifest for package: {}', pkg.name)
+        # ignore non-cargo packages
+        if pkg.type != PackageType.CARGO:
             continue
 
-        cargo_pkgs.append(pkg)
-
+        # prepare the patch argument to use for this package
         cpth = pkg.build_tree.replace(os.sep, posixpath.sep)
-        cargo_patches[pkg.cargo_name] = \
+        cargo_patch_args[pkg.name] = \
             f'patch.crates-io."{pkg.cargo_name}".path="{cpth}"'
 
-    # extract all known dependencies from each cargo package
-    cargo_deps: dict[str, list[str]] = {}
+        # compile a complete dependency tree for each cargo package
+        resolve_deps(pkg)
 
-    for pkg in cargo_pkgs:
-        cmf = Path(pkg.build_tree) / CARGO_MANIFEST
-        with cmf.open('rb') as f:
-            data = tomllib.load(f)
-
-        dependencies = data.get('dependencies', {})
-        if dependencies:
-            for dependency in dependencies:
-                cargo_deps.setdefault(pkg.cargo_name, []).append(dependency)
-
-            if pkg.cargo_name in cargo_deps:
-                debug('detected cargo dependencies ({}): {}', pkg.name,
-                    ', '.join(cargo_deps[pkg.cargo_name]))
+    # stop if no cargo packages to process
+    if not cargo_pkg_deps:
+        return
 
     # build dependency chains for each individual cargo package; we will
     # need to provide each their own patch argument set for every package
     # they depend on (explicitly and through their own dependencies)
-    for pkg in cargo_pkgs:
-        scan = cargo_deps.get(pkg.cargo_name, [])[:]
-        seen = set(scan)
-
-        while scan:
-            dependency = scan.pop()
-
-            for subdep in cargo_deps.get(dependency, []):
-                if subdep not in seen:
-                    scan.append(subdep)
-
-            patch_arg = cargo_patches.get(dependency)
+    for pkg, dep_names in cargo_pkg_deps.items():
+        for dep_name in dep_names:
+            patch_arg = cargo_patch_args.get(dep_name)
             if patch_arg:
-                verbose('prepared cargo patch ({}): {}', pkg.name, dependency)
+                verbose(f'prepared cargo patch ({pkg.name}): {dep_name}')
                 pkg.cargo_depargs.append('--config')
                 pkg.cargo_depargs.append(patch_arg)
