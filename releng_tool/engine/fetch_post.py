@@ -2,9 +2,12 @@
 # Copyright releng-tool
 
 from __future__ import annotations
+from pathlib import Path
 from releng_tool.defs import PackageType
+from releng_tool.engine.cargo import CARGO_MANIFEST
 from releng_tool.packages.package import RelengPackage
 from releng_tool.tool.cargo import CARGO
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
 from releng_tool.util.log import note
@@ -35,6 +38,11 @@ def stage(
     name = pkg.name
     debug('process fetch (post) stage: ' + name)
 
+    if pkg.build_subdir:
+        build_dir = pkg.build_subdir
+    else:
+        build_dir = pkg.build_dir
+
     # for cargo projects, vendor fetch any dependencies
     if pkg.type == PackageType.CARGO:
         note('fetching (post; cargo) {}...', name)
@@ -43,12 +51,13 @@ def stage(
             err('unable to post-fetch package; cargo is not installed')
             return False
 
-        cargo_args = [
+        cmf = Path(build_dir) / CARGO_MANIFEST
+
+        cargo_args: list[TextOrPath] = [
             'vendor',
             '$CACHE_DIR/.cargo-vendor',
             # provide an explicit cargo path (to prevent cargo from searching)
-            '--manifest-path',
-            'Cargo.toml',
+            '--manifest-path', cmf,
             # this is a shared cargo vendor path
             '--no-delete',
             # version cached dependencies (to prevent conflicts)
@@ -56,7 +65,7 @@ def stage(
         ]
         cargo_args.extend(pkg.cargo_depargs)
 
-        if not CARGO.execute(cargo_args, cwd=pkg.build_dir):
+        if not CARGO.execute(cargo_args, cwd=build_dir):
             err('failed to vendor-fetch cargo project: {}', name)
             return False
 

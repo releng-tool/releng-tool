@@ -7,6 +7,7 @@ from releng_tool.defs import VcsType
 from releng_tool.opts import RelengEngineOptions
 from releng_tool.packages.package import RelengPackage
 from releng_tool.tool.cargo import CARGO
+from releng_tool.util.io_execute import TextOrPath
 from releng_tool.util.io_wd import wd
 from releng_tool.util.log import debug
 from releng_tool.util.log import verbose
@@ -57,15 +58,16 @@ def cargo_package_clean(
     else:
         build_dir = pkg.build_dir
 
-    # only attempt to
-    if not os.path.exists(os.path.join(build_dir, CARGO_MANIFEST)):
+    cmf = Path(build_dir) / CARGO_MANIFEST
+
+    # only attempt to clean if we have a manifest file
+    if not cmf.exists():
         return
 
-    cargo_args = [
+    cargo_args: list[TextOrPath] = [
         'clean',
         # provide an explicit cargo path (to prevent cargo from searching)
-        '--manifest-path',
-        CARGO_MANIFEST,
+        '--manifest-path', cmf,
         # never perform online interaction in build stage
         '--offline',
         # configure target directory to this package's output folder
