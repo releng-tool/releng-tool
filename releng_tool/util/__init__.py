@@ -28,7 +28,11 @@ def global_define(
 
         val = releng_define('MY_DEFINE', 'default-value')
         log(val)
-        # (or)
+
+    Or:
+
+    .. code-block:: python
+
         releng_define('MY_DEFINE', 'default-value')
         log(MY_DEFINE)
 

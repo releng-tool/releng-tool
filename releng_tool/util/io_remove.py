@@ -34,7 +34,11 @@ def path_remove(
     .. code-block:: python
 
         releng_remove('my-file')
-        # (or)
+
+    Or:
+
+    .. code-block:: python
+
         releng_remove('my-directory/')
 
     Args:
