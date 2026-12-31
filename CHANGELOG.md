@@ -17,10 +17,12 @@
 - Fixed extension triggering for custom VCS types
 - Fixed incorrect SPDX custom license warning when using numerical characters
 - Fixed unexpected failure when linting for RT106 with a `None` set license
-- Improve support processing Cargo package definitions
+- Improve support processing Cargo package dependencies
 - Include commit revision for Git/HG in CycloneDX SBOMs
+- Introduce `LIBFOO_CARGO_RUST_TOOLCHAIN` to configure a Rust toolchain
 - Introduce `LIBFOO_CARGO_TARGET` to configure a Cargo target
 - Introduce `LIBFOO_NO_MIRROR` to prevent any mirror usage on a package
+- Introduce `default_cargo_rust_toolchain` project configuration
 - Introduce `default_cargo_target` project configuration
 - Introduce the `RELENG_INPUT_ACTION` environment/script variable
 - Introduce the `RELENG_QUERY` environment/script variable
