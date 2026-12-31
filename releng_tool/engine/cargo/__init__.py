@@ -71,11 +71,9 @@ def cargo_package_clean(
         # never perform online interaction in build stage
         '--offline',
         # configure target directory to this package's output folder
-        '--target-dir',
-        os.path.join(opts.build_dir, CARGO_COMMON_TARGET),
+        '--target-dir', Path(opts.build_dir) / CARGO_COMMON_TARGET,
         # clean the specific package
-        '--package',
-        pkg.cargo_name,
+        '--package', pkg.cargo_name,
     ]
 
     # controlled dependencies... but be flexible for local projects
