@@ -79,6 +79,9 @@ def cargo_package_clean(
     if not pkg.build_opts or '--profile' not in pkg.build_opts:
         cargo_args.append('--release')
 
+    if pkg.cargo_depargs:
+        cargo_args.extend(pkg.cargo_depargs)
+
     # invoke a package-specific clean
     with wd(pkg.build_tree):
         if not CARGO.execute(cargo_args):
