@@ -33,6 +33,7 @@
 - Support a `key` argument for the `releng_register_env_path` helper
 - Support global assets containers (`RELENG_GLOBAL_ASSETS_CONTAINER_DIR`)
 - Support printing package versions at end (`RELENG_PRINT_VERSIONS_AT_END`)
+- Support user paths in directory arguments
 
 ## 4.3 (2026-11-01)
 
