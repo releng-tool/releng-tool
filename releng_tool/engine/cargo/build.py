@@ -28,6 +28,7 @@ def build(
     """
 
     cargo_depargs = opts._cargo_depargs  # type: ignore[attr-defined]
+    cargo_rust_tc = opts._cargo_rust_tc  # type: ignore[attr-defined]
     cargo_target = opts._cargo_target  # type: ignore[attr-defined]
     vcs_type = opts._vcs_type  # type: ignore[attr-defined]
 
@@ -75,6 +76,10 @@ def build(
 
     cargo_args.extend(prepare_definitions(cargo_defs))
     cargo_args.extend(prepare_arguments(cargo_opts))
+
+    # if a rust toolchain is configured, make it the first argument
+    if cargo_rust_tc:
+        cargo_args.insert(0, f'+{cargo_rust_tc}')
 
     # default environment
     env = {

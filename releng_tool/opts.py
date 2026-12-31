@@ -68,6 +68,7 @@ class RelengEngineOptions:
         conf_point: releng project's configuration
         debug: whether or not debug messages are shown
         debug_extended: whether extended debug mode is enabled
+        default_cargo_rust_tc: default rust toolchain for cargo packages
         default_cargo_target: default target for cargo packages
         default_cmake_build_type: default build type for cmake packages
         default_dev_ignore_cache: default flag state for devmode ignore cache
@@ -129,6 +130,7 @@ class RelengEngineOptions:
     conf_point: str
     debug: bool
     debug_extended: bool
+    default_cargo_rust_tc: str | None
     default_cargo_target: str | None
     default_cmake_build_type: str | None
     default_dev_ignore_cache: bool | None
@@ -579,6 +581,7 @@ class RelengEngineOptions:
             conf_point=str(conf_point) if conf_point else '',
             debug=debug_flag,
             debug_extended=debug_extended,
+            default_cargo_rust_tc=None,
             default_cargo_target=None,
             default_cmake_build_type=None,
             default_dev_ignore_cache=None,

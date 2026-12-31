@@ -37,6 +37,18 @@ class TestLintRt106(TestDefaultEngineBase):
         self.assertIn('RT106', output, output)
         self.assertIn('package/minimal/minimal.rt:2:0', output, output)
 
+    def test_lint_rt106_cargo_rust_toolchain(self):
+        self.setpkgcfg('minimal', Rpk.CARGO_RUST_TOOLCHAIN, 'dummy')
+
+        with redirect_stdout() as stream:
+            rv = self.engine.run()
+
+        output = stream.getvalue()
+
+        self.assertFalse(rv, output)
+        self.assertIn('RT106', output, output)
+        self.assertIn('package/minimal/minimal.rt:2:0', output, output)
+
     def test_lint_rt106_cargo_target(self):
         self.setpkgcfg('minimal', Rpk.CARGO_TARGET, 'dummy')
 

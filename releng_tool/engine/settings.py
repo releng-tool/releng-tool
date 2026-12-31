@@ -215,6 +215,13 @@ Expected: {}''', key, value, expected)
             return False
         opts.default_internal_pkgs = is_default_internal
 
+    default_cargo_rust_tc = fetch(ConfKey.DEF_CARGO_RUST_TOOLCHAIN)
+    if default_cargo_rust_tc is not None:
+        if not isinstance(default_cargo_rust_tc, str):
+            notify_invalid_type(ConfKey.DEF_CARGO_RUST_TOOLCHAIN, 'str')
+            return False
+        opts.default_cargo_rust_tc = default_cargo_rust_tc
+
     default_cargo_target = fetch(ConfKey.DEF_CARGO_TARGET)
     if default_cargo_target is not None:
         if not isinstance(default_cargo_target, str):

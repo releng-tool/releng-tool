@@ -48,6 +48,7 @@ def rt106(
     key_checks = [
         pkg_key(pkg.name, Rpk.CARGO_NAME),
         pkg_key(pkg.name, Rpk.CARGO_NOINSTALL),
+        pkg_key(pkg.name, Rpk.CARGO_RUST_TOOLCHAIN),
         pkg_key(pkg.name, Rpk.CARGO_TARGET),
     ]
 

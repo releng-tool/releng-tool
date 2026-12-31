@@ -125,6 +125,68 @@ class TestEnginePkgCargo(RelengToolTestCase):
     @patch('releng_tool.engine.cargo.build.CARGO')
     @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
     @patch.object(CARGO, 'exists', return_value=True)
+    def test_engine_pkg_cargo_rust_toolchain_cfg(
+        self,
+        cargo_exists: MagicMock,
+        cargo_build: MagicMock,
+        cargo_install: MagicMock,
+    ):
+        with prepare_testenv(template='minimal') as engine:
+            setprjcfg(engine, 'default_cargo_rust_toolchain', 'DummyTc')
+            setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cargo')
+
+            rv = engine.run()
+            self.assertTrue(rv)
+
+            cargo_exists.assert_called_once()
+            cargo_build.execute.assert_called_once()
+            cargo_install.execute.assert_called_once()
+
+            # ensure the rust toolchain was provided in the build arguments
+            args = cargo_build.execute.call_args.args[0]
+            toolchain_arg = args[0]  # always first
+            self.assertEqual(toolchain_arg, '+DummyTc')
+
+            # ensure the rust toolchain was provided in the install arguments
+            args = cargo_install.execute.call_args.args[0]
+            toolchain_arg = args[0]  # always first
+            self.assertEqual(toolchain_arg, '+DummyTc')
+
+    @patch('releng_tool.engine.cargo.install.CARGO')
+    @patch('releng_tool.engine.cargo.build.CARGO')
+    @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
+    @patch.object(CARGO, 'exists', return_value=True)
+    def test_engine_pkg_cargo_rust_toolchain_default(
+        self,
+        cargo_exists: MagicMock,
+        cargo_build: MagicMock,
+        cargo_install: MagicMock,
+    ):
+        with prepare_testenv(template='minimal') as engine:
+            setpkgcfg(engine, 'minimal', Rpk.TYPE, 'cargo')
+            setpkgcfg(engine, 'minimal', Rpk.CARGO_RUST_TOOLCHAIN, 'DummyTc')
+
+            rv = engine.run()
+            self.assertTrue(rv)
+
+            cargo_exists.assert_called_once()
+            cargo_build.execute.assert_called_once()
+            cargo_install.execute.assert_called_once()
+
+            # ensure the rust toolchain was provided in the build arguments
+            args = cargo_build.execute.call_args.args[0]
+            toolchain_arg = args[0]  # always first
+            self.assertEqual(toolchain_arg, '+DummyTc')
+
+            # ensure the rust toolchain was provided in the install arguments
+            args = cargo_install.execute.call_args.args[0]
+            toolchain_arg = args[0]  # always first
+            self.assertEqual(toolchain_arg, '+DummyTc')
+
+    @patch('releng_tool.engine.cargo.install.CARGO')
+    @patch('releng_tool.engine.cargo.build.CARGO')
+    @patch('releng_tool.packages.pipeline.fetch_post', new=lambda *_args: True)
+    @patch.object(CARGO, 'exists', return_value=True)
     def test_engine_pkg_cargo_target_cfg(
         self,
         cargo_exists: MagicMock,

@@ -142,6 +142,7 @@ class RelengPackageManager:
             (Rpk.BUILD_SUBDIR, PkgKeyType.PSTR),
             (Rpk.CARGO_NAME, PkgKeyType.STR),
             (Rpk.CARGO_NOINSTALL, PkgKeyType.BOOL),
+            (Rpk.CARGO_RUST_TOOLCHAIN, PkgKeyType.STR),
             (Rpk.CARGO_TARGET, PkgKeyType.STR),
             (Rpk.CMAKE_BUILD_TYPE, PkgKeyType.STR),
             (Rpk.CMAKE_NOINSTALL, PkgKeyType.BOOL),
@@ -1138,6 +1139,13 @@ explicit url vcs-type with files is deprecated: {}
         pkg_cargo_noinstall = bool(self._fetch(Rpk.CARGO_NOINSTALL))
 
         # cargo target
+        pkg_cargo_rust_tc = self._fetch(Rpk.CARGO_RUST_TOOLCHAIN)
+
+        if not pkg_cargo_rust_tc:
+            if opts.default_cargo_rust_tc is not None:
+                pkg_cargo_rust_tc = opts.default_cargo_rust_tc
+
+        # cargo target
         pkg_cargo_target = self._fetch(Rpk.CARGO_TARGET)
 
         if not pkg_cargo_target:
@@ -1283,6 +1291,7 @@ explicit url vcs-type with files is deprecated: {}
             cache_file=pkg_cache_file,
             cargo_name=pkg_cargo_name,
             cargo_noinstall=pkg_cargo_noinstall,
+            cargo_rust_tc=pkg_cargo_rust_tc,
             cargo_target=pkg_cargo_target,
             cmake_build_type=pkg_cmake_build_type,
             cmake_noinstall=pkg_cmake_noinstall,
