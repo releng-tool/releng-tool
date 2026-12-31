@@ -32,7 +32,7 @@ def step(
     The following is a helper generator that aims to act like a context manager
     for invoking a step of commands once across re-invokes. This may
     be useful for scripts which contain a large number of actions. A step
-    operation accepts a name value which would typically be unique for a
+    operation accepts a key value which would typically be unique for a
     given package. Consider the following example when used in the context
     of a build script helper:
 

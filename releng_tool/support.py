@@ -32,7 +32,7 @@ def releng_include(
     .. versionchanged:: 2.7 Provided file path will now expand variables.
     .. versionchanged:: 2.7 Introduce the ``source`` argument.
 
-    The provided call will execute code at the provided file path. The path
+    This call will execute code at the provided file path. The path
     will be relative to the caller's script, unless an absolute path is
     provided. The executed script will be initialized with globals matching
     the caller's script.
