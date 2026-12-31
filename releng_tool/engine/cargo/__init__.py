@@ -53,12 +53,7 @@ def cargo_package_clean(
         pkg: the package
     """
 
-    if pkg.build_subdir:
-        build_dir = pkg.build_subdir
-    else:
-        build_dir = pkg.build_dir
-
-    cmf = Path(build_dir) / CARGO_MANIFEST
+    cmf = Path(pkg.build_tree) / CARGO_MANIFEST
 
     # only attempt to clean if we have a manifest file
     if not cmf.exists():
@@ -86,7 +81,7 @@ def cargo_package_clean(
         cargo_args.append('--release')
 
     # invoke a package-specific clean
-    with wd(build_dir):
+    with wd(pkg.build_tree):
         if not CARGO.execute(cargo_args):
             warn('failed to clean cargo contents: {}', pkg.name)
 
