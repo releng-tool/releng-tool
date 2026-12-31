@@ -132,7 +132,7 @@ __ENV_VALUE_DEFAULT: Any = _DefaultEnvSentinel()
 
 def env_value(
     key: str,
-    value: str = __ENV_VALUE_DEFAULT,
+    value: str | None = __ENV_VALUE_DEFAULT,
     *,
     overwrite: bool = True,
 ) -> str | None:
