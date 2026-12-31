@@ -12,13 +12,13 @@ def touch(
     *args: str | bytes | os.PathLike,
 ) -> bool:
     """
-    update a file's access/modifications times
+    update a file's access/modification times
 
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.2 Add support for ``*args``.
     .. versionchanged:: 2.7 Provided file will now expand variables.
 
-    Attempts to update the access/modifications times on a file. If the file
+    Attempts to update the access/modification times on a file. If the file
     does not exist, it will be created. This utility call operates in the same
     fashion as the ``touch`` system command.
 

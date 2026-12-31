@@ -56,7 +56,7 @@ Pristine clean of the releng project.
 Ensure all packages have done a patch stage.
 .TP
 \fBprerequisites\fP
-Perform only prerequisites checks.
+Perform only prerequisite checks.
 .TP
 \fBprintpkgs\fP
 Print the names of packages to be used for the configured state.
@@ -80,13 +80,13 @@ Output the active state information for a project.
 Perform all stages for the package.
 .TP
 \fB<pkg>\-build\fP
-Perform build stage for the package.
+Perform the build stage for the package.
 .TP
 \fB<pkg>\-clean\fP
 Clean build directory for package.
 .TP
 \fB<pkg>\-configure\fP
-Perform configure stage for the package.
+Perform the configure stage for the package.
 .TP
 \fB<pkg>\-distclean\fP
 Pristine clean for package.
@@ -95,19 +95,19 @@ Pristine clean for package.
 Invoke a command in the package's directory.
 .TP
 \fB<pkg>\-extract\fP
-Perform extract stage for the package.
+Perform the extract stage for the package.
 .TP
 \fB<pkg>\-fetch\fP
-Perform fetch stage for the package.
+Perform the fetch stage for the package.
 .TP
 \fB<pkg>\-fetch\-full\fP
-Perform fetch stage for the package (with post-fetch).
+Perform the fetch stage for the package (with post-fetch).
 .TP
 \fB<pkg>\-fresh\fP
 Freshly prepare a package output.
 .TP
 \fB<pkg>\-install\fP
-Perform install stage for the package.
+Perform the install stage for the package.
 .TP
 \fB<pkg>\-license\fP
 Generate license information for the package.
@@ -116,7 +116,7 @@ Generate license information for the package.
 Lint a package for quality issues.
 .TP
 \fB<pkg>\-patch\fP
-Perform patch stage for the package.
+Perform the patch stage for the package.
 .TP
 \fB<pkg>\-printvars\fP
 Print known variables for the package.
@@ -185,10 +185,10 @@ Show available quirks.
 Directory for generated images (default: <ROOT>/output/images).
 .TP
 \fB\-\-jobs\ <jobs>, \-j <jobs>\fP
-Numbers of jobs to handle (default: 0; automatic).
+Number of jobs to handle (default: 0; automatic).
 .TP
 \fB\-\-local-sources\ [[<pkg>@]<dir>], \-L [[<pkg>@]<dir>]\fP
-Use development sources from a local path, defaults to the parent of the
+Use development sources from a local path that defaults to the parent of the
 root directory; users can use the format "<pkg>@<path>" to set/override
 specific local paths per package; this argument can be provided multiple
 times.
@@ -197,7 +197,7 @@ times.
 Explicitly disable colorized output.
 .TP
 \fB\-\-only-mirror\fP
-Only fetch external projects with configured mirror.
+Only fetch external projects with a configured mirror.
 .TP
 \fB\-\-out-dir <dir>\fP
 Directory for output (builds, images, etc.) (default: <ROOT>/output).
@@ -209,7 +209,7 @@ Run with a profile. Only applicable if a project accepts profile options.
 Quiet output.
 .TP
 \fB\-\-quirk <value>\fP
-Inject in quirk into this run.
+Inject a quirk into this run.
 .TP
 \fB\-\-relaxed-args\fP
 Permit the use of unknown arguments.
