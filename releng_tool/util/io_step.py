@@ -26,7 +26,7 @@ def step(
     invoke the scoped implementation once for a step/build
 
     .. versionadded:: 3.1
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     The following is a helper generator that aims to act like a context manager

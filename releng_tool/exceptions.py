@@ -15,7 +15,7 @@ class RelengToolCriticalException(SystemExit):
     """
     base exception for all critical custom releng-tool exceptions
 
-    .. versionadded:: 4.4
+    .. versionadded:: 5.0
 
     This is a base exception used for all critical releng-tool exceptions.
 

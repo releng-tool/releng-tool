@@ -30,7 +30,7 @@ def path_move(
     .. versionchanged:: 1.4 Add support for ``nested``.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided paths will now expand variables.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     This call will attempt to move a provided file, directory's contents or
@@ -140,7 +140,7 @@ def path_move_into(
     .. versionchanged:: 1.4 Add support for ``nested``.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided paths will now expand variables.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     This call will attempt to move a provided file, directory's contents or

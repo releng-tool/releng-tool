@@ -50,9 +50,9 @@ def execute(
     .. versionchanged:: 1.13 Add support for ``expand``.
     .. versionchanged:: 1.14 Add support for ``args_str``.
     .. versionchanged:: 2.0 Add support for ``ignore_stderr``.
-    .. versionchanged:: 4.4 All optional arguments are now keyword arguments.
-    .. versionchanged:: 4.4 Arguments and environment values accept paths.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 All optional arguments are now keyword arguments.
+    .. versionchanged:: 5.0 Arguments and environment values accept paths.
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     Runs the command described by ``args`` until completion. A caller can adjust
@@ -151,8 +151,8 @@ def execute_rv(
     .. versionchanged:: 2.0 Add support for ``ignore_stderr``.
     .. versionchanged:: 3.1 Correct support for expansion by default.
     .. versionchanged:: 3.1 Add support for ``newline``.
-    .. versionchanged:: 4.4 Add support for ``critical``.
-    .. versionchanged:: 4.4 Arguments and environment values accept paths.
+    .. versionchanged:: 5.0 Add support for ``critical``.
+    .. versionchanged:: 5.0 Arguments and environment values accept paths.
 
     Runs the command ``command`` with provided ``args`` until completion. A
     caller can adjust the working directory of the executed command by

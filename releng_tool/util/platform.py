@@ -16,7 +16,7 @@ def platform_exit(
     exit out of the releng-tool process
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     Provides a convenience method to help invoke a system exit call without

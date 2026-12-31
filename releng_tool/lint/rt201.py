@@ -7,7 +7,7 @@ from releng_tool.opts import RelengEngineOptions
 import ast
 
 
-@lint_setup(code=201, ver=[4, 4])
+@lint_setup(code=201, ver=[5, 0])
 def rt201(
     state: LintState,
     opts: RelengEngineOptions,

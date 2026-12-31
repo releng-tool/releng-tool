@@ -350,7 +350,7 @@ def warn(
     log a warning message
 
     .. versionchanged:: 2.7 Provided message will now expand variables.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     Logs a warning message to the output stream with a trailing new line and (if

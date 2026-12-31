@@ -29,7 +29,7 @@ def temp_dir(
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.2 Add support for ``*args`` and ``wd``.
     .. versionchanged:: 2.7 Provided directory will now expand variables.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     Creates a temporary directory in the provided directory ``dir_`` (or system

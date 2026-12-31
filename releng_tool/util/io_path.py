@@ -43,9 +43,9 @@ def register_env_path(
     register a provided directory into an environment path
 
     .. versionadded:: 4.2
-    .. versionchanged:: 4.4 Added the ``force`` argument.
-    .. versionchanged:: 4.4 Added the ``key`` argument.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Added the ``force`` argument.
+    .. versionchanged:: 5.0 Added the ``key`` argument.
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     This call will register a provided path into an environment path. By
@@ -125,8 +125,8 @@ def register_python_path(
     .. versionchanged:: 4.2 This call was originally named
         ``releng_register_path``.
     .. versionchanged:: 4.2 Added the ``prepend`` argument.
-    .. versionchanged:: 4.4 Added the ``force`` argument.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Added the ``force`` argument.
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     This call will register a provided path into the Python module search path

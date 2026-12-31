@@ -60,8 +60,8 @@ def releng_mkdir(
     .. versionchanged:: 1.3 Returns the created path.
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided directory will now expand variables.
-    .. versionchanged:: 4.4 Defaults to ``critical=True``.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Defaults to ``critical=True``.
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     Create the provided directory. If the directory already exists, this method

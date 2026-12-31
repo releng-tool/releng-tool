@@ -19,7 +19,7 @@ def wd(dir_: str | bytes | os.PathLike) -> Iterator[str]:
 
     .. versionchanged:: 2.2 Accepts a str, bytes or os.PathLike.
     .. versionchanged:: 2.7 Provided directory will now expand variables.
-    .. versionchanged:: 4.4 Exception thrown is now based on
+    .. versionchanged:: 5.0 Exception thrown is now based on
         ``RelengToolCriticalException``.
 
     Moves the current context into the provided working directory ``dir``. When
