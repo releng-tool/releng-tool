@@ -116,8 +116,8 @@ def releng_script_envs(
 def require_version(
     minver: str | None = None,
     *,
-    maxver: str | None = None,
     critical: bool = True,
+    maxver: str | None = None,
     quiet: bool = False,
 ) -> bool:
     """
