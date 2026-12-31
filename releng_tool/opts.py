@@ -201,7 +201,8 @@ class RelengEngineOptions:
 
         # root directory
         if args and args.root_dir:
-            root_dir = Path(os.path.abspath(args.root_dir))
+            root_dir = Path(args.root_dir).expanduser()
+            root_dir = Path(os.path.abspath(root_dir))
         else:
             root_dir = Path.cwd()
 
@@ -226,6 +227,7 @@ class RelengEngineOptions:
                     hint(f'using user-defined assets container: {hinted_path}')
 
         if assets_dir:
+            assets_dir = Path(assets_dir).expanduser()
             assets_dir = Path(os.path.abspath(assets_dir))
 
         # output directory
@@ -262,6 +264,7 @@ class RelengEngineOptions:
                         images_base_dir = Path(os.path.abspath(out_dir))
 
         if out_dir:
+            out_dir = Path(out_dir).expanduser()
             out_dir = Path(os.path.abspath(out_dir))
         else:
             out_dir = root_dir / DEFAULT_OUTPUT_DIR
@@ -309,6 +312,7 @@ class RelengEngineOptions:
         if not cache_dir and assets_dir:
             cache_dir = assets_dir / DEFAULT_CACHE_DIR
         elif cache_dir:
+            cache_dir = Path(cache_dir).expanduser()
             cache_dir = Path(os.path.abspath(cache_dir))
         else:
             cache_dir = root_dir / DEFAULT_CACHE_DIR
@@ -344,6 +348,7 @@ class RelengEngineOptions:
         if not dl_dir and assets_dir:
             dl_dir = assets_dir / DEFAULT_DL_DIR
         elif dl_dir:
+            dl_dir = Path(dl_dir).expanduser()
             dl_dir = Path(os.path.abspath(dl_dir))
         else:
             dl_dir = root_dir / DEFAULT_DL_DIR
@@ -368,6 +373,7 @@ class RelengEngineOptions:
                 verbose('configured images directory from environment')
 
         if images_dir:
+            images_dir = Path(images_dir).expanduser()
             images_dir = Path(os.path.abspath(images_dir))
         elif images_base_dir:
             images_dir = images_base_dir / DEFAULT_IMAGES_DIR
