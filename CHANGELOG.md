@@ -45,7 +45,7 @@
 - Support a build variant value via an environment variable or command line
 - Support implicit build identifier from various vendor CI contexts
 - Support passing a build identifier via an environment variable
-- Update SPDX license database to v3.29
+- Updated SPDX license database to v3.29
 
 ## 4.2 (2026-08-29)
 
@@ -87,7 +87,7 @@
 - Ensure an appropriate working directory is set when using a patch-script
 - Fix Meson/Waf installs when using `staging_and_target`
 - Fix `releng_execute_rv` not expanding by default
-- Include detected revisions `printpkgs` action output
+- Include detected revisions in `printpkgs` action output
 - Include pathlib's `Path`, `os` and `sys` into script contexts
 - Introduce `releng_step` helper script function
 - Introduce support for Lore sites
@@ -163,8 +163,8 @@
 - Introduce `revisions` project configuration
 - Introduce support for Waf-based packages
 - Support exit code overrides on a successful run
-- Update SPDX license database to v3.28
-- Update `sysroot_prefix` to also accept a path-like value
+- Updated SPDX license database to v3.28
+- Updated `sysroot_prefix` to also accept a path-like value
 
 ## 2.7.0 (2026-02-08)
 
@@ -200,7 +200,7 @@
 - Ensure `CMAKE_MODULE_PATH` paths are pre-populated to avoid directory building
 - Handle trailing path-slash in a local sources package reference
 - Support a pre-defined `CMAKE_FIND_ROOT_PATH` for staging/target/host areas
-- Update SPDX license database to v3.27
+- Updated SPDX license database to v3.27
 
 ## 2.5.0 (2025-06-22)
 
@@ -309,7 +309,7 @@
 - Support injecting Visual Studio development environment variables
 - Support newer GitLab CI flag for automatic debugging mode
 - Support preallocated list/dictionary package configurations
-- Update SPDX license database to v3.26
+- Updated SPDX license database to v3.26
 - Utilize forwarded arguments as fallback for `libfoo-exec` action
 
 ## 1.3 (2024-08-19)
@@ -329,13 +329,13 @@
 - Support multiple path components in `releng_mkdir`
 - Support variable expansion for `releng_execute` arguments
 - Unknown arguments will now generate an error by default
-- Update SPDX license database to v3.25
+- Updated SPDX license database to v3.25
 
 ## 1.2 (2024-07-01)
 
 - Introduce the `punch` action to support forced rebuild of packages
 - Support automatic package preparation for compatible local-sourced packages
-- Update SPDX license database to v3.24
+- Updated SPDX license database to v3.24
 
 ## 1.1 (2024-03-29)
 
@@ -343,12 +343,12 @@
 - Support SPDX license identifier field for custom licenses
 - Support environment output directory override (`RELENG_OUTPUT_DIR`)
 - Support global output containers (`RELENG_GLOBAL_OUTPUT_CONTAINER_DIR`)
-- Update SPDX license database to v3.23
+- Updated SPDX license database to v3.23
 
 ## 1.0 (2023-12-22)
 
 - Introduce `RELENG_SCRIPT` and `RELENG_SCRIPT_DIR` variables
-- Update SPDX license database to v3.22
+- Updated SPDX license database to v3.22
 
 ## 0.17 (2023-08-06)
 
@@ -361,7 +361,7 @@
 - Support Git repository interaction in output directories for Git-based sources
 - Support ability to unconfigure development/local-sources mode
 - Support the existence of a `NO_COLOR` environment variable
-- Update SPDX license database to v3.21
+- Updated SPDX license database to v3.21
 
 ## 0.16 (2023-05-07)
 
@@ -540,7 +540,7 @@
 - Always register optional flags inside scripts (allowing developers to use
   flags like `RELENG_RECONFIGURE` without needing to check environment
   variables)
-- Fixed issued when capturing with `releng_execute` which did not suppress
+- Fixed issue when capturing with `releng_execute` which did not suppress
   output by default
 - Introduce `LIBFOO_GIT_CONFIG` for package git-specific configurations
 - Introduce a `releng-tool init` action for a quick-sample project
