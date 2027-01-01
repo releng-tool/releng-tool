@@ -23,6 +23,7 @@ GIT_SANITIZE_ENV_KEYS = [
     'SSH_ASKPASS',
     # misc
     'GIT_FLUSH',
+    'GIT_TEMPLATE_DIR',
     # perforce-related options
     'P4AUDIT',
     'P4CLIENT',
