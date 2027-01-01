@@ -8,7 +8,9 @@
 - API extension interface is now typed
 - Adding lint check (RT201)
 - Avoid use of Windows 8.3 filenames when using `releng_tmpdir`
+- Avoid user-configured Git templates impacting releng-tool Git caching
 - Change `releng_mkdir` to default operating with `critical=True`
+- Default enforce Git protocols to known-safe protocols
 - Ensure Git submodules are fetched when sharing repositories between packages
 - Ensure Python import library cache is cleared after installing host packages
 - Expose releng-tool base exception in imports/script environments
