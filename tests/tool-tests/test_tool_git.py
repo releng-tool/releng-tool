@@ -29,6 +29,12 @@ DEFAULT_BRANCH = 'test'
 class TestToolGitBase(_Base):
     OBJECT_MODE = None
 
+    def setUp(self):
+        # flag file protocol to:
+        # - restrict to only local file checks; and,
+        # - remove releng-tool's default restriction on file protocol
+        os.environ['GIT_ALLOW_PROTOCOL'] = 'file'
+
     def prepare_defconfig(self):
         self.defconfig_add('VCS_TYPE', 'git')
 

@@ -16,6 +16,7 @@ from releng_tool.util.log import note
 from releng_tool.util.log import verbose
 from releng_tool.util.log import warn
 from releng_tool.util.strccenum import StrCcEnum
+import os
 
 
 class GitExistsType(StrCcEnum):
@@ -99,10 +100,21 @@ def fetch(
         err('unable to fetch package; git is not installed')
         return None
 
-    if opts._local_srcs:  # type: ignore[attr-defined]
-        return fetch_local_srcs(opts)
+    # restrict protocols set to known-safe protocols; users can opt-out by
+    # manually configuring GIT_ALLOW_PROTOCOL
+    restrict_protocols = 'GIT_ALLOW_PROTOCOL' not in os.environ
+    if restrict_protocols:
+        os.environ['GIT_ALLOW_PROTOCOL'] = 'http:https:ssh:git'
 
-    return fetch_default(opts)
+    try:
+        if opts._local_srcs:  # type: ignore[attr-defined]
+            return fetch_local_srcs(opts)
+
+        return fetch_default(opts)
+    finally:
+        # restore any restricted protocol state, if it was automatically set
+        if restrict_protocols:
+            os.environ.pop('GIT_ALLOW_PROTOCOL', None)
 
 
 def fetch_default(
