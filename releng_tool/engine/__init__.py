@@ -209,7 +209,8 @@ class RelengEngine:
         # actions
         verbose('detecting project configuration...')
         if opts.conf_point:
-            conf_point, conf_point_exists = opt_file(opts.conf_point)
+            conf_point = opts.conf_point
+            conf_point_exists = os.path.isfile(conf_point)
         else:
             script_name = os.path.join(self.opts.root_dir, RELENG_CONF_NAME)
             conf_point, conf_point_exists = opt_file(script_name)
