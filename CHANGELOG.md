@@ -1,4 +1,4 @@
-## Development
+## 5.0 (2027-01-01)
 
 - **(note)** Last version supporting deprecated project/post-build script names
 - **(note)** Last version supporting extensionless package definitions/scripts
