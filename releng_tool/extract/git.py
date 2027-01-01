@@ -5,6 +5,7 @@ from pathlib import Path
 from releng_tool.api import RelengExtractOptions
 from releng_tool.packages import pkg_cache_key
 from releng_tool.tool.git import GIT
+from releng_tool.tool.git import RelengToolUnexpectedGitSubmoduleError
 from releng_tool.util.io_copy import path_copy_into
 from releng_tool.util.log import debug
 from releng_tool.util.log import err
@@ -73,6 +74,10 @@ def _process_submodules(
 
     Returns:
         ``True`` if submodules have been processed; ``False`` otherwise
+
+    Raises:
+        RelengToolUnexpectedGitSubmoduleError: if an unexpected issues was
+            detected processing submodule configuration
     """
 
     git_dir = f'--git-dir={cache_dir}'
@@ -97,10 +102,20 @@ def _process_submodules(
             continue
 
         submodule_path = cfg.get(sec_name, 'path')
+        if not submodule_path:
+            err('unable to determine submodule path: (empty)')
+            raise RelengToolUnexpectedGitSubmoduleError
         debug('submodule path: {}', submodule_path)
 
         submodule_url = cfg.get(sec_name, 'url')
+        if not submodule_url:
+            err('unable to determine submodule url: (empty)')
+            raise RelengToolUnexpectedGitSubmoduleError
         debug('submodule url: {}', submodule_url)
+
+        if not GIT.is_valid_submodule_path(work_dir, submodule_path):
+            err(f'invalid submodule path detected: {submodule_path}')
+            raise RelengToolUnexpectedGitSubmoduleError
 
         rev_ref = f'{revision}:{submodule_path}'
         rv, submodule_revision = GIT.execute_rv(git_dir, 'rev-parse', rev_ref)
@@ -113,7 +128,7 @@ def _process_submodules(
 
         ckey = pkg_cache_key(submodule_url)
         sm_cache_dir = opts.cache_dir.absolute().parent / ckey
-        sm_work_dir = work_dir / submodule_path
+        sm_work_dir = (work_dir / submodule_path).resolve()
 
         if not _workdir_extract(
                 opts, sm_cache_dir, sm_work_dir, submodule_revision):

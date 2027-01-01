@@ -4,9 +4,9 @@
 from dataclasses import dataclass
 from pathlib import Path
 from releng_tool.api import RelengFetchOptions
-from releng_tool.exceptions import RelengToolSilentException
 from releng_tool.packages import pkg_cache_key
 from releng_tool.tool.git import GIT
+from releng_tool.tool.git import RelengToolUnexpectedGitSubmoduleError
 from releng_tool.util.io_mkdir import mkdir
 from releng_tool.util.io_remove import path_remove
 from releng_tool.util.log import debug
@@ -635,10 +635,21 @@ def _extract_submodules(
             continue
 
         submodule_path = cfg.get(sec_name, 'path')
+        if not submodule_path:
+            err('unable to determine submodule path: (empty)')
+            raise RelengToolUnexpectedGitSubmoduleError
         verbose('detected submodule: {}', submodule_path)
 
         submodule_url = cfg.get(sec_name, 'url')
+        if not submodule_url:
+            err('unable to determine submodule url: (empty)')
+            raise RelengToolUnexpectedGitSubmoduleError
         debug('submodule url: {}', submodule_url)
+
+        dummy_path = opts.cache_dir
+        if not GIT.is_valid_submodule_path(dummy_path, submodule_path):
+            err(f'invalid submodule path detected: {submodule_path}')
+            raise RelengToolUnexpectedGitSubmoduleError
 
         rev_ref = f'{tree_ref}:{submodule_path}'
         rv, submodule_revision = GIT.execute_rv(git_dir, 'rev-parse', rev_ref)
@@ -651,15 +662,6 @@ def _extract_submodules(
         ckey = pkg_cache_key(submodule_url)
         root_cache_dir = opts.cache_dir.resolve().parent
         submodule_cache_dir = root_cache_dir / ckey
-
-        # check to make sure the submodule's path isn't pointing to a relative
-        # path outside the expected cache base
-        submodule_cache_dir_abs = submodule_cache_dir.resolve()
-        if not submodule_cache_dir_abs.is_relative_to(submodule_cache_dir):
-            err('unable to process submodule pathed outside of bare repository')
-            verbose('submodule expected base: {}', submodule_cache_dir)
-            verbose('submodule absolute path: {}', submodule_cache_dir_abs)
-            raise RelengToolUnexpectedGitSubmoduleError
 
         submodule_entry = GitSubmodule(
             cache_dir=submodule_cache_dir,
@@ -875,9 +877,3 @@ def fetch_local_srcs(
         return None
 
     return cache_dir
-
-
-class RelengToolUnexpectedGitSubmoduleError(RelengToolSilentException):
-    """
-    exception when detecting an unexpected issue when processing a submodule
-    """

@@ -2,6 +2,7 @@
 # Copyright releng-tool
 
 from releng_tool.defs import GlobalAction
+from releng_tool.tool.git import RelengToolUnexpectedGitSubmoduleError
 from releng_tool.util.io_execute import execute
 from releng_tool.util.io_execute import execute_rv
 from releng_tool.util.io_mkdir import mkdir
@@ -531,6 +532,232 @@ class TestToolGitBase(_Base):
 
             # verify expected content from main package and submodules
             self.assertTrue(os.path.exists(repo2_file3))
+
+    def test_tool_git_submodules_invalid_path_empty(self):
+        self.defconfig_add('GIT_SUBMODULES', value=True)
+        self.defconfig_add('VERSION', DEFAULT_BRANCH)
+
+        with temp_dir() as repo2:
+            # prepare additional mock repository directories
+            repo1 = self.repo_dir
+            self.prepare_repo_dir(repo2)
+
+            # dummy file on repo1
+            touch(os.path.join(repo1, 'file1'))
+            self._create_commit('add file', repo=repo1, add=True)
+
+            # dummy file on repo2
+            touch(os.path.join(repo2, 'file2'))
+            self._create_commit('add file', repo=repo2, add=True)
+
+            # add a submodule repo2 to repo1
+            self._git_repo('-c', 'protocol.file.allow=always',
+                'submodule', 'add', repo2, 'repo2', repo=repo1)
+            self._create_commit('add repo2 module', repo=repo1, add=True)
+
+            # manipulate the submodule configuration
+            self._git_repo(
+                'config',
+                '-f', '.gitmodules',
+                'submodule.repo2.path', '',
+                repo=repo1,
+            )
+            self._create_commit('tweak repo1 .gitmodules', repo=repo1, add=True)
+
+            # fetch package and submodules
+            self.engine.opts.gbl_action = GlobalAction.FETCH
+            with self.assertRaises(RelengToolUnexpectedGitSubmoduleError):
+                self.engine.run()
+
+    def test_tool_git_submodules_invalid_path_git_dir(self):
+        self.defconfig_add('GIT_SUBMODULES', value=True)
+        self.defconfig_add('VERSION', DEFAULT_BRANCH)
+
+        with temp_dir() as repo2:
+            # prepare additional mock repository directories
+            repo1 = self.repo_dir
+            self.prepare_repo_dir(repo2)
+
+            # dummy file on repo1
+            touch(os.path.join(repo1, 'file1'))
+            self._create_commit('add file', repo=repo1, add=True)
+
+            # dummy file on repo2
+            touch(os.path.join(repo2, 'file2'))
+            self._create_commit('add file', repo=repo2, add=True)
+
+            # add a submodule repo2 to repo1
+            self._git_repo('-c', 'protocol.file.allow=always',
+                'submodule', 'add', repo2, 'repo2', repo=repo1)
+            self._create_commit('add repo2 module', repo=repo1, add=True)
+
+            # test git paths
+            sm_paths = [
+                '.git',
+                '.git.',
+                'git~',
+                'module/.GiT/folder',
+                'subpath/.git:ntfs-stream',
+            ]
+
+            for sm_path in sm_paths:
+                # manipulate the submodule configuration
+                self._git_repo(
+                    'config',
+                    '-f', '.gitmodules',
+                    'submodule.repo2.path', sm_path,
+                    repo=repo1,
+                )
+                self._create_commit('tweak .gitmodules', repo=repo1, add=True)
+
+                # fetch package and submodules
+                self.engine.opts.gbl_action = GlobalAction.FETCH
+                with self.assertRaises(RelengToolUnexpectedGitSubmoduleError):
+                    self.engine.run()
+
+    def test_tool_git_submodules_invalid_path_missing(self):
+        self.defconfig_add('GIT_SUBMODULES', value=True)
+        self.defconfig_add('VERSION', DEFAULT_BRANCH)
+
+        with temp_dir() as repo2:
+            # prepare additional mock repository directories
+            repo1 = self.repo_dir
+            self.prepare_repo_dir(repo2)
+
+            # dummy file on repo1
+            touch(os.path.join(repo1, 'file1'))
+            self._create_commit('add file', repo=repo1, add=True)
+
+            # dummy file on repo2
+            touch(os.path.join(repo2, 'file2'))
+            self._create_commit('add file', repo=repo2, add=True)
+
+            # add a submodule repo2 to repo1
+            self._git_repo('-c', 'protocol.file.allow=always',
+                'submodule', 'add', repo2, 'repo2', repo=repo1)
+            self._create_commit('add repo2 module', repo=repo1, add=True)
+
+            # manipulate the submodule configuration
+            self._git_repo(
+                'config',
+                '-f', '.gitmodules',
+                'submodule.repo2.path', 'does-not-exist',
+                repo=repo1,
+            )
+            self._create_commit('tweak repo1 .gitmodules', repo=repo1, add=True)
+
+            # fetch package and submodules
+            self.engine.opts.gbl_action = GlobalAction.FETCH
+            with self.assertRaises(RelengToolUnexpectedGitSubmoduleError):
+                self.engine.run()
+
+    def test_tool_git_submodules_invalid_path_override(self):
+        self.defconfig_add('GIT_SUBMODULES', value=True)
+        self.defconfig_add('VERSION', DEFAULT_BRANCH)
+
+        with temp_dir() as repo2:
+            # prepare additional mock repository directories
+            repo1 = self.repo_dir
+            self.prepare_repo_dir(repo2)
+
+            # dummy file on repo1
+            touch(os.path.join(repo1, 'file1'))
+            self._create_commit('add file', repo=repo1, add=True)
+
+            # dummy file on repo2
+            touch(os.path.join(repo2, 'file2'))
+            self._create_commit('add file', repo=repo2, add=True)
+
+            # add a submodule repo2 to repo1
+            self._git_repo('-c', 'protocol.file.allow=always',
+                'submodule', 'add', repo2, 'repo2', repo=repo1)
+            self._create_commit('add repo2 module', repo=repo1, add=True)
+
+            # manipulate the submodule configuration
+            self._git_repo(
+                'config',
+                '-f', '.gitmodules',
+                'submodule.repo2.path', 'dir/..',
+                repo=repo1,
+            )
+            self._create_commit('tweak repo1 .gitmodules', repo=repo1, add=True)
+
+            # fetch package and submodules
+            self.engine.opts.gbl_action = GlobalAction.FETCH
+            with self.assertRaises(RelengToolUnexpectedGitSubmoduleError):
+                self.engine.run()
+
+    def test_tool_git_submodules_invalid_path_traversal(self):
+        self.defconfig_add('GIT_SUBMODULES', value=True)
+        self.defconfig_add('VERSION', DEFAULT_BRANCH)
+
+        with temp_dir() as repo2:
+            # prepare additional mock repository directories
+            repo1 = self.repo_dir
+            self.prepare_repo_dir(repo2)
+
+            # dummy file on repo1
+            touch(os.path.join(repo1, 'file1'))
+            self._create_commit('add file', repo=repo1, add=True)
+
+            # dummy file on repo2
+            touch(os.path.join(repo2, 'file2'))
+            self._create_commit('add file', repo=repo2, add=True)
+
+            # add a submodule repo2 to repo1
+            self._git_repo('-c', 'protocol.file.allow=always',
+                'submodule', 'add', repo2, 'repo2', repo=repo1)
+            self._create_commit('add repo2 module', repo=repo1, add=True)
+
+            # manipulate the submodule configuration
+            self._git_repo(
+                'config',
+                '-f', '.gitmodules',
+                'submodule.repo2.path', '../',
+                repo=repo1,
+            )
+            self._create_commit('tweak repo1 .gitmodules', repo=repo1, add=True)
+
+            # fetch package and submodules
+            self.engine.opts.gbl_action = GlobalAction.FETCH
+            with self.assertRaises(RelengToolUnexpectedGitSubmoduleError):
+                self.engine.run()
+
+    def test_tool_git_submodules_invalid_url_empty(self):
+        self.defconfig_add('GIT_SUBMODULES', value=True)
+        self.defconfig_add('VERSION', DEFAULT_BRANCH)
+
+        with temp_dir() as repo2:
+            # prepare additional mock repository directories
+            repo1 = self.repo_dir
+            self.prepare_repo_dir(repo2)
+
+            # dummy file on repo1
+            touch(os.path.join(repo1, 'file1'))
+            self._create_commit('add file', repo=repo1, add=True)
+
+            # dummy file on repo2
+            touch(os.path.join(repo2, 'file2'))
+            self._create_commit('add file', repo=repo2, add=True)
+
+            # add a submodule repo2 to repo1
+            self._git_repo('-c', 'protocol.file.allow=always',
+                'submodule', 'add', repo2, 'repo2', repo=repo1)
+            self._create_commit('add repo2 module', repo=repo1, add=True)
+
+            # manipulate the submodule configuration
+            self._git_repo(
+                'config',
+                '-f', '.gitmodules',
+                'submodule.repo2.url', '',
+                repo=repo1,
+            )
+            self._create_commit('tweak repo1 .gitmodules', repo=repo1, add=True)
+
+            # fetch package and submodules
+            self.engine.opts.gbl_action = GlobalAction.FETCH
+            with self.assertRaises(RelengToolUnexpectedGitSubmoduleError):
+                self.engine.run()
 
     def test_tool_git_unknown_branch_tag(self):
         self.defconfig_add('VERSION', 'unknown')
