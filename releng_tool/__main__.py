@@ -483,7 +483,7 @@ def usage(
  --only-mirror             Only fetch external projects with configured mirror
  --out-dir <dir>           Directory for output (builds, images, etc.)
                             (default: <ROOT>/output)
- --profile <profile>, -D <profile>
+ --profile <profile>, -P <profile>
                            Configure a profile to run with; providing this
                             option is only applicable if the project accepts
                             custom profile options; multiple profiles can be
