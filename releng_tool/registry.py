@@ -156,7 +156,7 @@ class RelengRegistry(RelengRegistryInterface):
         type is identified by the provided ``name`` value. Packages being
         processed with VCS type paired with a extension-defined fetch type or a
         package extraction override will be processed through the provided
-        `handler``.
+        ``handler``.
 
         An extension must define a proper ``name`` for the extract-type:
 

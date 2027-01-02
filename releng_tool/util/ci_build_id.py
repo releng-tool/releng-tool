@@ -36,7 +36,7 @@ BUILD_ID_MAP = {
         'GITHUB_RUN_ID', # GitHub
     ],
     'GITLAB_CI': [
-        'CI_PIPELINE_ID', # Forgejo
+        'CI_PIPELINE_ID', # GitLab
     ],
     'JENKINS_URL': [
         'BUILD_NUMBER', # Jenkins

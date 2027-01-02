@@ -281,17 +281,18 @@ def lint_setup(
     Callable[Concatenate[LintState, P], R | None],
 ]:
     """
-    compile lines of a file to ignore
+    setup a lint check
 
-    Process a file for known lines that should be ignored from linting checks.
-    This call scans for comments that include a ``noqa`` hint and return all
-    known lines in a set.
+    A decorator used to prepare a lint check. Helps register the version the
+    lint check should be enabled in as well as the lint code the check maps
+    to.
 
     Args:
-        path: the file to process
+        code: the lint code
+        ver: the version to enable this check
 
     Returns:
-        set of lines to ignore
+        the wrapped lint function
     """
 
     def decorator(
