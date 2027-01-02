@@ -1,3 +1,9 @@
+## Development
+
+- **(note)** Support for deprecated project/post-build scripts has been dropped
+- **(note)** Support for extensionless package files/scripts has been dropped
+- Correct improper lint check (RT201) on Meson default when using `release`
+
 ## 5.0 (2027-01-01)
 
 - **(note)** Last version supporting deprecated project/post-build script names
