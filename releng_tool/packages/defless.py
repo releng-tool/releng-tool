@@ -44,7 +44,7 @@ def is_defless_package(
     hint_script_exists = False
     for package_hint in package_hints:
         hint_script = pkg_def_dir / f'{name}-{package_hint}'
-        _, hint_script_exists = opt_file(str(hint_script), warn_deprecated=False)
+        _, hint_script_exists = opt_file(str(hint_script))
         if hint_script_exists:
             break
 

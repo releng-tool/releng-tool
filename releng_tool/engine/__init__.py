@@ -216,23 +216,6 @@ class RelengEngine:
             conf_point, conf_point_exists = opt_file(script_name)
 
             if not conf_point_exists:
-                deprecated_cfgs = [
-                    'releng',  # deprecated
-                ]
-
-                for dcfg in deprecated_cfgs:
-                    script_name = os.path.join(self.opts.root_dir, dcfg)
-                    conf_point, conf_point_exists = opt_file(
-                        script_name, warn_deprecated=False)
-                    if os.path.isfile(conf_point):
-                        warn('using deprecated configuration file "{}" which '
-                             'support will be removed next release -- switch '
-                             'to "{}.rt"',
-                             os.path.basename(conf_point),
-                             RELENG_CONF_NAME)
-                        break
-
-            if not conf_point_exists:
                 conf_point = 'releng-tool.rt'
 
         # track the resolved configuration point
@@ -921,25 +904,6 @@ has failed. Ensure the following path is accessible for this user:
         RELENG_POST_BUILD_NAME = 'releng-tool-post-build'
         script_name = os.path.join(self.opts.root_dir, RELENG_POST_BUILD_NAME)
         build_script, postbuild_exists = opt_file(script_name)
-
-        if not postbuild_exists:
-            deprecated_posts = [
-                'releng-post-build',
-                'releng-post',
-                'post.py',
-            ]
-
-            for deprecated_post in deprecated_posts:
-                script_name = os.path.join(self.opts.root_dir, deprecated_post)
-                build_script, postbuild_exists = opt_file(
-                    script_name, warn_deprecated=False)
-                if os.path.isfile(build_script):
-                    warn('using deprecated post-processing file "{}" which '
-                         'support will be removed next release -- switch '
-                         'to "{}.rt"',
-                         os.path.basename(build_script),
-                         RELENG_POST_BUILD_NAME)
-                    break
 
         if postbuild_exists:
             verbose('performing post-processing (build)...')
