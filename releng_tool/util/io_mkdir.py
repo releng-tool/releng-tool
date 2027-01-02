@@ -99,15 +99,6 @@ def releng_mkdir(
             when ``critical=True``
     """
 
-    final_dir = Path(path_input(dir_), *map(path_input, args))
-    try:
-        final_dir.mkdir(parents=True, exist_ok=True)
-    except OSError as e:
-        if not quiet:
-            err('unable to create directory: {}\n'
-                '    {}', final_dir, e)
-        return None
-
     return mkdir(
         dir_,
         *args,
