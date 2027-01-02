@@ -46,7 +46,7 @@ def compare_contents(first: Path, second: Path) -> str | None:
         return f'failed to load first file: {first}'
 
     try:
-        with first.open(encoding='utf_8') as file:
+        with second.open(encoding='utf_8') as file:
             content2 = strip_lines(file.readlines())
     except OSError:
         return f'failed to load second file: {second}'
