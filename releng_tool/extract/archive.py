@@ -161,11 +161,11 @@ def extract(
                         dest = os.path.join(work_dir, member_s)
 
                         # notify the user of the target member to extract
-                        log(member)
+                        log(member_s)
 
                         # if this is a directory entry, ensure the directory
                         # exists for the destination
-                        if not os.path.basename(member):
+                        if not os.path.basename(member_s):
                             mkdir(dest)
                         else:
                             # always ensure the container directory for a file
