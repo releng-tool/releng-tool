@@ -104,7 +104,7 @@ def pkg_cache_key(
     Returns:
         the cache key
     """
-    return hashlib.sha1(site.encode('utf_8')).hexdigest()  # noqa: S324
+    return hashlib.sha1(site.encode('utf_8'), usedforsecurity=False).hexdigest()
 
 
 def pkg_key(

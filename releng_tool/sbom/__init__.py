@@ -111,7 +111,7 @@ class SbomManager:
             # want to explicitly rely on a package name
             uid_str = 'releng-tool-' + pkg.name
             uid_data = uid_str.encode('utf_8')
-            uid = hashlib.sha1(uid_data).hexdigest()  # noqa: S324
+            uid = hashlib.sha1(uid_data, usedforsecurity=False).hexdigest()
 
             # build a representation of a version (fallback on revision if no
             # version value is set)
@@ -163,7 +163,7 @@ class SbomManager:
             for pkg in pkgs:
                 pid_tmp += ';' + pkg.name
             uid_data = pid_tmp.encode('utf_8')
-            pid = hashlib.sha1(uid_data).hexdigest()  # noqa: S324
+            pid = hashlib.sha1(uid_data, usedforsecurity=False).hexdigest()
             cache['releng-tool-pid'] = 'releng-tool-' + pid[:8]
 
         # after processing all packages, now is a good time to timestamp the
