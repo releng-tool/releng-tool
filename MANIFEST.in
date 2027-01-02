@@ -2,6 +2,7 @@ graft Documentation
 graft releng_tool/data
 graft scripts/completion
 graft tests
+include releng_tool/engine/xmake/init-deps.lua
 global-exclude */cache/*
 global-exclude */cache/**
 global-exclude */dl/*
