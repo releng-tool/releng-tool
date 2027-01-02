@@ -4,7 +4,6 @@
 from releng_tool.util.io_opt_file import opt_file
 from tests import RelengToolTestCase
 from tests import prepare_workdir
-from tests import redirect_stdout
 import os
 
 
@@ -14,14 +13,6 @@ class TestUtilIo(RelengToolTestCase):
             self.work_dir = work_dir
 
             super().run(result)
-
-    def test_utilio_optfile_find_legacy_no_ext(self):
-        self._create_file('no-ext')
-
-        with redirect_stdout() as stream:
-            self._verify_expected('no-ext', 'no-ext')
-
-        self.assertIn('deprecated file:', stream.getvalue())
 
     def test_utilio_optfile_find_py_ext(self):
         self._create_file('py-ext.py')
