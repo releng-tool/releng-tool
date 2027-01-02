@@ -41,6 +41,21 @@ In other environments, invoke:
 ./scripts/task-full-check.sh
 ```
 
+# Pre-release checks
+
+Verify all local files are LF before attempting to build a package:
+
+```
+./scripts/task-ensure-lf.sh
+```
+
+Compare a prospect release package against the latest release:
+
+```
+python -m build
+./scripts/task-compare-to-previous-release.sh
+```
+
 ## Release commands
 
 Prepare a release tag on the version bump commit:
