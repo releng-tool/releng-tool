@@ -52,7 +52,7 @@ releng_config(
     def test_lint_rt201_default_meson_build_type(self):
         self.newprjcfg('''\
 releng_config(
-    default_meson_build_type='release',
+    default_meson_build_type='debugoptimized',
     packages=[
         'minimal',
     ],

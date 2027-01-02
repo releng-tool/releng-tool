@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: BSD-2-Clause
 # Copyright releng-tool
 
+from releng_tool.defs import DEFAULT_CMAKE_BUILD_TYPE
+from releng_tool.defs import DEFAULT_MESON_BUILD_TYPE
 from releng_tool.lint import LintState
 from releng_tool.lint import lint_setup
 from releng_tool.opts import RelengEngineOptions
@@ -24,8 +26,8 @@ def rt201(
 
     defaults: dict[str, object] = {
         'default_internal': False,
-        'default_cmake_build_type': 'RelWithDebInfo',
-        'default_meson_build_type': 'release',
+        'default_cmake_build_type': DEFAULT_CMAKE_BUILD_TYPE,
+        'default_meson_build_type': DEFAULT_MESON_BUILD_TYPE,
         'network_isolation': False,
         'vsdevcmd': False,
     }
