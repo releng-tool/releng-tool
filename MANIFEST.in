@@ -2,7 +2,14 @@ graft Documentation
 graft releng_tool/data
 graft scripts/completion
 graft tests
+global-exclude */cache/*
+global-exclude */cache/**
+global-exclude */dl/*
+global-exclude */dl/**
+global-exclude */output/*
+global-exclude */output/**
 global-exclude *.py[cod]
 global-exclude .gitattributes
 global-exclude .gitignore
+global-exclude .releng-flag-*
 global-exclude __pycache__
