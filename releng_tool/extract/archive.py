@@ -4,7 +4,7 @@
 from collections.abc import Iterable
 from collections.abc import Iterator
 from releng_tool.api import RelengExtractOptions
-from releng_tool.exceptions import RelengToolOutsidePathError
+from releng_tool.exceptions import RelengToolException
 from releng_tool.tool.tar import TAR
 from releng_tool.util.io import interpret_stem_extension
 from releng_tool.util.io_execute import execute
@@ -53,6 +53,7 @@ def extract(
     work_dir = opts.work_dir
 
     __, cache_ext = interpret_stem_extension(cache_file.name)
+    resolved_wd = work_dir.resolve()
 
     is_extractable = False
     if cache_ext:
@@ -112,13 +113,10 @@ def extract(
                         strip_count: int = 0,
                     ) -> Iterator[tarfile.TarInfo]:
                         for member in members:
-                            # do not process a tar that has a member which
-                            # extracts outside of the work directory
-                            resolved_wd = work_dir.resolve()
+                            # pre-path traversal check
                             target_path = (resolved_wd / member.name).resolve()
                             if not target_path.is_relative_to(resolved_wd):
-                                msg = 'path traversal detected'
-                                raise RelengToolOutsidePathError(msg)
+                                raise RelengToolOutsidePathError
 
                             # strip members from package defined count
                             if strip_count > 0:
@@ -127,6 +125,11 @@ def extract(
                                 if len(parts) <= strip_count:
                                     continue
                                 member.name = parts[-1]
+
+                            # post-path traversal check
+                            target_path = (resolved_wd / member.name).resolve()
+                            if not target_path.is_relative_to(resolved_wd):
+                                raise RelengToolOutsidePathError
 
                             # notify the user of the target member to extract
                             log(member.name)
@@ -150,6 +153,11 @@ def extract(
             try:
                 with ZipFile(cache_file, 'r') as zip_:
                     for member in zip_.namelist():
+                        # pre-path traversal check
+                        target_path = (resolved_wd / member).resolve()
+                        if not target_path.is_relative_to(resolved_wd):
+                            raise RelengToolOutsidePathError
+
                         # strip members from package defined count
                         member_s = member
                         if strip_count > 0:
@@ -159,6 +167,11 @@ def extract(
                                 continue
                             member_s = parts[-1]
                         dest = os.path.join(work_dir, member_s)
+
+                        # post-path traversal check
+                        target_path = (resolved_wd / member_s).resolve()
+                        if not target_path.is_relative_to(resolved_wd):
+                            raise RelengToolOutsidePathError
 
                         # notify the user of the target member to extract
                         log(member_s)
@@ -196,3 +209,13 @@ def extract(
             return False
 
     return True
+
+
+class RelengToolOutsidePathError(RelengToolException):
+    """
+    exception thrown when path traversal detected when processing an archive
+    """
+    def __init__(
+        self,
+    ) -> None:
+        super().__init__('path traversal detected')

@@ -122,12 +122,6 @@ environment could not be prepared.
 '''.strip())
 
 
-class RelengToolOutsidePathError(RelengToolException):
-    """
-    exception thrown when unexpectedly interacting outside of a path
-    """
-
-
 class RelengToolReleaseCheckError(RelengToolException):
     """
     exception thrown when a release check fails
