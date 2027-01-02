@@ -107,7 +107,7 @@ def configure(
         # GNUInstallDirs may adjust the expected lib directory based on the
         # detected system name (as a project may not necessarily be
         # cross-compiling), which may implicitly set the library directory to
-        # `lib64`. Note that is it important to avoid providing an absolute
+        # `lib64`. Note that it is important to avoid providing an absolute
         # lib-directory, to allow CMake to inject a configurable
         # `_IMPORT_PREFIX` variable in any generated targets.
         'CMAKE_INSTALL_LIBDIR': DEFAULT_LIB_DIR,

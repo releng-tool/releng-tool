@@ -81,7 +81,7 @@ class GitTool(RelengTool):
             return False
 
         # restrict if the submodule resolves to a path that matches the base
-        # directory (inside the main paCkage)
+        # directory (inside the main package)
         if submodule_dir == resolved_base_dir:
             return False
 

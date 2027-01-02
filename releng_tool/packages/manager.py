@@ -423,7 +423,7 @@ class RelengPackageManager:
             allow_expand=True, expand_extra=expand_extra)
         if pkg_revision_raw:
             # user has a defined a series of revision entries -- find the
-            # revision value based off out current mode (i.e. if in
+            # revision value based off our current mode (i.e. if in
             # development mode, use the appropriate key; otherwise default
             # to a `*` key, if it exists)
             if isinstance(pkg_revision_raw, dict):
@@ -532,7 +532,7 @@ ignoring project-defined revision since package defined a version: {}
 
         if pkg_site_raw:
             # user has a defined a series of site entries -- find the
-            # site value based off out current mode (i.e. if in
+            # site value based off our current mode (i.e. if in
             # development mode, use the appropriate key; otherwise default
             # to a `*` key, if it exists)
             if isinstance(pkg_site_raw, dict):
@@ -567,7 +567,7 @@ ignoring project-defined revision since package defined a version: {}
         pkg_vcs_type_raw = self._fetch(Rpk.VCS_TYPE)
         if pkg_vcs_type_raw:
             # user has a defined a series of vcs-type entries -- find the
-            # vcs-type value based off out current mode (i.e. if in
+            # vcs-type value based off our current mode (i.e. if in
             # development mode, use the appropriate key; otherwise default
             # to a `*` key, if it exists)
             if isinstance(pkg_vcs_type_raw, dict):

@@ -59,7 +59,7 @@ def prepare_script_environment(
 
     A package stage will be invoked with a tailored environment variables.
     This method is used to prepare an environment dictionary with common
-    variables such the the staging directory, target directory and more.
+    variables such as the staging directory, target directory and more.
 
     Args:
         env: environment dictionary to prepare

@@ -107,7 +107,7 @@ def stage(
     elif pkg.vcs_type == VcsType.URL:
         fetcher = fetch_url
 
-    # if this package is a locally sources one and the fetcher type is not
+    # if this package is locally sourced and the fetcher type is not
     # supported, clear it
     if pkg.local_srcs:
         supported_local_fetchers = [
