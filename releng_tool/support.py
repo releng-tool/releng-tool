@@ -183,8 +183,7 @@ An minimum version value was provided: {minver}
 required releng-tool version check has failed
 
 This project has indicated a required minimum version of releng-tool to
-be installed on this system; however, an older version has been
-detected:
+be installed on this system; however, an older version has been detected:
 
     (required) {required}
     (detected) {detected}
@@ -219,8 +218,7 @@ An unexpected maximum version value was provided: {maxver}
 required releng-tool version check has failed
 
 This project has indicated a required maximum version of releng-tool to
-be installed on this system; however, an older version has been
-detected:
+be installed on this system; however, a newer version has been detected:
 
     (required) {required}
     (detected) {detected}

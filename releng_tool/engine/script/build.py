@@ -39,5 +39,5 @@ def build(
     if not run_script(build_script, env, subject='build'):
         return False
 
-    verbose('install script executed: ' + build_script)
+    verbose(f'build script executed: {build_script}')
     return True

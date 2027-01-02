@@ -40,5 +40,5 @@ def configure(
     if not run_script(configure_script, env, subject='configure'):
         return False
 
-    verbose('install script executed: ' + configure_script)
+    verbose(f'configure script executed: {configure_script}')
     return True

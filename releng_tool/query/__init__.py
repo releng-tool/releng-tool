@@ -80,7 +80,7 @@ def query(
             query_value = fmt.vformat(query_filter, (), data)
         except (AttributeError, IndexError, KeyError, TypeError, ValueError):
             debug(f'''\
-failed to bind to releng_setup hook
+failed to prepare query format
 
 {traceback.format_exc()}''')
             err(f'unexpected format string: {query_filter}')

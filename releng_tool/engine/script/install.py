@@ -40,5 +40,5 @@ def install(
     if not run_script(install_script, env, subject='install'):
         return False
 
-    verbose('install script executed: ' + install_script)
+    verbose(f'install script executed: {install_script}')
     return True
